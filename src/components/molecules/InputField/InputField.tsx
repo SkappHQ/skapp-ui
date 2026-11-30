@@ -70,6 +70,9 @@ export interface InputFieldProps
   leftIcon?: React.ReactNode;
   rightIcon?: React.ReactNode;
 
+  // Fixed text after the value, such as a domain ending (".skapp.com")
+  suffix?: React.ReactNode;
+
   // Tooltip props
   tooltipContent?: string;
   tooltipPosition?: TooltipPosition;
@@ -213,6 +216,7 @@ const STATE_STYLES = {
  * @param tooltipPosition - Position of the tooltip relative to the info icon (default: "top")
  * @param leftIcon - React element to display on the left side of the input
  * @param rightIcon - React element to display on the right side of the input
+ * @param suffix - Fixed text shown after the value, such as ".skapp.com"
  * @param className - Additional CSS classes to apply to the root container
  * @param styleOverrides - Advanced style customization for different parts of the component
  * @param customStyles - Common style customizations (borderRadius, background, border, etc.)
@@ -235,6 +239,7 @@ const InputField: FC<InputFieldProps> = ({
   fullWidth = false,
   leftIcon,
   rightIcon,
+  suffix,
   variant = "md",
   ariaLabelTooltipButton,
   ariaLabelClearButton,
@@ -555,6 +560,17 @@ const InputField: FC<InputFieldProps> = ({
               </button>
             )}
           </div>
+
+          {suffix && (
+            <span
+              className={`body2 ml-1 shrink-0 whitespace-nowrap ${
+                isDisabled ? "text-secondary-icon" : "text-secondary-text"
+              }`}
+              aria-hidden="true"
+            >
+              {suffix}
+            </span>
+          )}
 
           {/* Right Icon (hide if clear button is shown) */}
           {!showClearButton && renderIcon(rightIcon, "right")}
