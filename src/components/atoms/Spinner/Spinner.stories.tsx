@@ -1,6 +1,6 @@
 import React from "react";
 import { Meta, StoryFn } from "@storybook/react";
-import Spinner from "./Spinner";
+import Spinner, { SpinnerProps } from "./Spinner";
 
 export default {
   title: "Components/Atoms/Spinner",
@@ -27,16 +27,20 @@ export default {
         type: "color",
       },
       description:
-        "CSS colour of the spinner. Uses the theme accent colour when not set.",
+        "CSS colour of the spinner arc. Uses --color-primary-accent when not set.",
     },
   },
 } as Meta;
 
-const Template: StoryFn<{ size?: number; color?: string }> = (args) => (
-  <Spinner {...args} />
-);
+const Template: StoryFn<SpinnerProps> = (args) => <Spinner {...args} />;
 
 export const Default = Template.bind({});
 Default.args = {
   size: 20,
+};
+
+export const CustomColor = Template.bind({});
+CustomColor.args = {
+  size: 20,
+  color: "var(--color-blue-mid)",
 };
