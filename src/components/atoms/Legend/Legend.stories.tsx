@@ -24,7 +24,7 @@ A legend item component designed as a rectangle container with a colored bullet,
 ## Usage
 
 \`\`\`tsx
-import { Legend } from '@skapphq/skapp-ui';
+import { Legend } from '@skapp/skapp-ui';
 
 // Basic legend
 <Legend color="bg-blue-500" label="Frontend" />
