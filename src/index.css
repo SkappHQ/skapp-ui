@@ -1,0 +1,420 @@
+@import "tailwindcss";
+@import url("https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap");
+
+:root {
+  --color-blue-dark: #013c84;
+  --color-blue-mid: #408ce4;
+  --color-blue-text: #2a61a0;
+  --color-blue-light: #dbeafe;
+}
+
+@theme {
+  --app-font: Inter;
+
+  --color-primary: #93c5fd;
+  --color-primary-accent: var(--color-blue-mid);
+  --color-primary-text: var(--color-blue-text);
+  --color-primary-background: var(--color-blue-light);
+  --color-primary-background-dark: var(--color-blue-dark);
+
+  --font-family-sans:
+    var(--app-font), ui-sans-serif, system-ui, sans-serif, "Noto Color Emoji",
+    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+
+  --color-label-bg-seafoam: #a4d1c9;
+  --color-label-bg-sand: #ffcecf;
+  --color-label-bg-lemon: #fff085;
+  --color-label-bg-slate: #cad5e2;
+  --color-label-bg-peach: #ffd6a8;
+  --color-label-bg-mint: #b9f8cf;
+  --color-label-bg-aqua: #96f7e4;
+  --color-label-bg-indigo: #c6d2ff;
+  --color-label-bg-magenta: #f4a8ff;
+  --color-label-bg-purple: #e9d4ff;
+  --color-label-bg-bluegray: #e2e8f0;
+  --color-label-bg-sky: #b8e6fe;
+  --color-label-bg-pink: #fccee8;
+
+  --color-label-text-seafoam: #1a4a4a;
+  --color-label-text-sand: #983f40;
+  --color-label-text-lemon: #894b00;
+  --color-label-text-slate: #1d293b;
+  --color-label-text-peach: #9f2d00;
+  --color-label-text-mint: #0d542b;
+  --color-label-text-aqua: #0b4f4a;
+  --color-label-text-indigo: #372aac;
+  --color-label-text-magenta: #721378;
+  --color-label-text-purple: #4d179a;
+  --color-label-text-sky: #024a70;
+  --color-label-text-pink: #c6005c;
+  --color-label-text-bluegray: #334155;
+
+  --color-status-sky: #60a5fa;
+  --color-status-pink: #14b8a6;
+  --color-status-apricot: #fde047;
+  --color-status-sunshine: #ff9f40;
+  --color-status-teal: #ea5da3;
+  --color-status-lavender: #de7cff;
+  --color-status-gold: #9366fd;
+  --color-status-coral: #b55253;
+  --color-status-slate: #84cc16;
+  --color-status-lime: #83a0a0;
+  --color-status-rosewood: #ff3e3e;
+  --color-status-indigo: #eab308;
+
+  --color-disabled-text: #a1a1aa;
+  --color-secondary-text: #52525b;
+  --color-tertiary-text: #68707f;
+  --color-border-surface-secondary: #d1d5dc;
+  --color-body-text: #3f3f46;
+
+  --color-secondary-background: #fafafa;
+  --color-tertiary-background: #f4f4f5;
+  --color-secondary-accent: #e4e4e7;
+  --color-secondary-icon: #71717a;
+  --color-white: #ffffff;
+  --color-pale-blue: #f1f7ff;
+  --color-scrim-black: rgb(0 0 0 / 0.72);
+
+  --color-semantic-red-background: #fee2e2;
+  --color-semantic-red-text: #7f1d1d;
+  --color-semantic-red-accent: #dc2626;
+
+  --color-semantic-amber-background: #fef3c7;
+  --color-semantic-amber-text: #78350f;
+  --color-semantic-amber-accent: #b45309;
+
+  --color-semantic-green-background: #d8f999;
+  --color-semantic-green-200: #62b774;
+  --color-semantic-green-200: #62b774;
+  --color-semantic-green-text: #016630;
+  --color-semantic-green-accent: #62b774;
+  --color-semantic-success: #00a63e;
+
+  --color-chart-blue: #2b7fff;
+  --color-purple-nebula: #ad46ff;
+  --color-indigo-twilight: #7c86ff;
+  --color-sky-meridian: #00a6f4;
+  --color-mint-lagoon: #00bc7d;
+  --color-lemon-solstice: #f0b100;
+  --color-orange-ember: #ff6900;
+  --color-sand-dusk: #d26768;
+  --color-pink-aurora: #f6339a;
+  --color-bluegray-overcast: #64748b;
+
+  --color-ai-gradient-start: var(--color-blue-dark);
+  --color-ai-gradient-end: var(--color-blue-mid);
+  --color-ai-text: var(--color-blue-text);
+  --color-ai-accent: var(--color-blue-mid);
+  --color-ai-background: var(--color-blue-light);
+}
+
+.h1 {
+  font-size: 24px;
+  font-weight: 700;
+  font-family: var(--font-family-sans);
+}
+.h1b {
+  font-size: 32px;
+  font-weight: 600;
+  font-family: var(--font-family-sans);
+}
+.h2 {
+  font-size: 20px;
+  font-weight: 700;
+  font-family: var(--font-family-sans);
+}
+.h3 {
+  font-size: 18px;
+  font-weight: 700;
+  font-family: var(--font-family-sans);
+}
+.subtitle1 {
+  font-size: 16px;
+  font-weight: 500;
+  font-family: var(--font-family-sans);
+}
+.subtitle2 {
+  font-size: 16px;
+  font-weight: 600;
+  font-family: var(--font-family-sans);
+}
+.subtitle3 {
+  font-size: 14px;
+  font-weight: 500;
+  font-family: var(--font-family-sans), serif;
+}
+.subtitle4 {
+  font-size: 12px;
+  font-weight: 500;
+  font-family: var(--font-family-sans), serif;
+}
+.body1 {
+  font-size: 16px;
+  font-weight: 400;
+  font-family: var(--font-family-sans);
+}
+.body2 {
+  font-size: 14px;
+  font-weight: 400;
+  font-family: var(--font-family-sans);
+}
+.body3 {
+  font-size: 12px;
+  font-weight: 400;
+  font-family: var(--font-family-sans);
+}
+
+.hide-native-clear::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  display: none;
+}
+
+.hide-native-clear::-ms-clear,
+.hide-native-clear::-ms-reveal {
+  display: none;
+  --font-family-sans:
+    var(--app-font), ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
+    "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+}
+
+.table-custom-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.table-custom-scroll::-webkit-scrollbar-track {
+  background: #e4e4e7;
+  border-radius: 8px;
+  margin-top: 50px;
+}
+
+.table-custom-scroll::-webkit-scrollbar-thumb {
+  background: #a1a1aa;
+  border-radius: 8px;
+}
+
+.custom-scroll-no-margin::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.custom-scroll-no-margin::-webkit-scrollbar-track {
+  background: #e4e4e7;
+  border-radius: 8px;
+}
+
+.custom-scroll-no-margin::-webkit-scrollbar-thumb {
+  background: #a1a1aa;
+  border-radius: 8px;
+}
+
+/* Screen reader only utility class for accessibility */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.tiptap {
+  height: 100%;
+  padding: 16px;
+  outline: none;
+}
+
+.tiptap h1 {
+  font-size: 35px;
+  font-weight: 700;
+  line-height: 1.25;
+  margin-top: 16px;
+  margin-bottom: 8px;
+  font-family: var(--app-font), sans-serif;
+}
+
+.tiptap h2 {
+  font-size: 29px;
+  font-weight: 600;
+  line-height: 1.3;
+  margin-top: 16px;
+  margin-bottom: 8px;
+  font-family: var(--app-font), sans-serif;
+}
+
+.tiptap h3 {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.3;
+  margin-top: 16px;
+  margin-bottom: 8px;
+  font-family: var(--app-font), sans-serif;
+}
+
+.tiptap h4 {
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.4;
+  margin-top: 16px;
+  margin-bottom: 8px;
+  font-family: var(--app-font), sans-serif;
+}
+
+.tiptap h5 {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.45;
+  margin-top: 16px;
+  margin-bottom: 8px;
+  font-family: var(--app-font), sans-serif;
+}
+
+/* Links hover effect */
+.tiptap a:hover {
+  color: #2684ff;
+}
+
+/* Task list styles */
+.tiptap ul[data-type="taskList"] {
+  list-style: none;
+  margin-left: 0;
+  padding-left: 0;
+}
+
+.tiptap ul[data-type="taskList"] li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 0;
+}
+
+.tiptap ul[data-type="taskList"] li[data-checked="true"] {
+  text-decoration: line-through;
+}
+
+.tiptap ul[data-type="taskList"] li input[type="checkbox"] {
+  margin: 0;
+  margin-right: 8px;
+}
+
+/* Table selection and resizing */
+.tiptap table .selectedCell:after {
+  z-index: 2;
+  position: absolute;
+  content: "";
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background: rgba(200, 200, 255, 0.4);
+  pointer-events: none;
+}
+
+.tiptap table .column-resize-handle {
+  position: absolute;
+  right: -2px;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  z-index: 20;
+  background-color: #adf;
+  pointer-events: none;
+}
+
+/* Image resizing styles */
+.tiptap img {
+  display: block;
+  height: auto;
+  max-width: 100%;
+  border-radius: 8px;
+}
+
+.tiptap img.ProseMirror-selectednode {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+/* Image resize handles */
+.tiptap .resize-cursor {
+  cursor: nw-resize;
+}
+
+.tiptap .resize-cursor.ne {
+  cursor: ne-resize;
+}
+
+.tiptap .resize-cursor.nw {
+  cursor: nw-resize;
+}
+
+.tiptap .resize-cursor.se {
+  cursor: se-resize;
+}
+
+.tiptap .resize-cursor.sw {
+  cursor: sw-resize;
+}
+
+.tiptap img[data-resize-handle] {
+  position: relative;
+}
+
+/* Loading placeholder for images */
+.tiptap img[src=""] {
+  background: #f3f4f6;
+  border: 2px dashed #d1d5db;
+  border-radius: 8px;
+  width: 200px;
+  height: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tiptap img[src=""]:before {
+  content: "Loading image...";
+  color: #6b7280;
+  font-size: 14px;
+}
+
+/* Drop zone styles */
+.drop-zone[data-drop-target="true"] {
+  border: 2px dashed #408ce4 !important;
+  background-color: rgba(147, 197, 253, 0.1) !important;
+}
+
+.drop-zone[data-drop-target="true"]:before {
+  content: "Drop files here to upload";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(64, 140, 228, 0.9);
+  color: white;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  z-index: 10;
+  pointer-events: none;
+}
+
+/* Loading placeholder animation enhancement */
+@keyframes pulse-loader {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.loader-placeholder {
+  animation: pulse-loader 1.5s ease-in-out infinite;
+}

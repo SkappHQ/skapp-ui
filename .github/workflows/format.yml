@@ -1,0 +1,30 @@
+name: Format
+on:
+  pull_request:
+    branches: [develop, main]
+permissions:
+  contents: read
+jobs:
+  run:
+    name: Run
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Check only the files changed in the PR until existing files are formatted
+      - name: Check formatting of changed files
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git diff --name-only --diff-filter=ACMR "$BASE_SHA"...HEAD > changed-files.txt
+          if [ ! -s changed-files.txt ]; then
+            echo "No files changed"
+            exit 0
+          fi
+          xargs -d '\n' -a changed-files.txt npx prettier --check --ignore-unknown --no-error-on-unmatched-pattern

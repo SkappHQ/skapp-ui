@@ -1,0 +1,19 @@
+# Dependencies and build output
+node_modules/
+dist/
+storybook-static/
+coverage/
+*.tgz
+
+# Local config and secrets
+.npmrc
+.env*
+!.env.example
+
+# Logs and tooling
+*.log
+build-storybook.log
+chromatic.config.json
+.idea/
+.vscode/
+.DS_Store

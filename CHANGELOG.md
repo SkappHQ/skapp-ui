@@ -1,0 +1,34 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+Planned as 1.2.0, the first public release of skapp-ui as open source. It follows 1.0.7, the last private `@rootcodelabs/skapp-ui` release; there were no 1.1.x releases.
+
+### Added
+
+- Published to npm as `@skapphq/skapp-ui` under the GNU AGPL-3.0 license.
+- `exports` map with entries for the ESM bundle, TypeScript types and the stylesheet (`@skapphq/skapp-ui/tailwind.css`, or `@import "@skapphq/skapp-ui"` from CSS).
+- Source maps for the ESM bundle.
+- Public Storybook at https://skapphq.github.io/skapp-ui/.
+- Contributor documentation, Code of Conduct and trademark policy.
+
+### Changed
+
+- Peer dependencies (`@dnd-kit/*`, `react-day-picker`, `dompurify`, `tiptap-extension-resize-image`) are no longer bundled into the package; your app's installed versions are used instead.
+- Declared `@tiptap/core`, `@tiptap/pm` and `@tiptap/suggestion` as peer dependencies, since the library imports them directly.
+
+### Migrating from `@rootcodelabs/skapp-ui`
+
+Earlier versions were published privately as `@rootcodelabs/skapp-ui`. To move to the public package:
+
+1. Replace `@rootcodelabs/skapp-ui` with `@skapphq/skapp-ui` in your `package.json`, imports and CSS (`@import` / `@source`).
+2. Remove the `@rootcodelabs` registry entry from `.npmrc` if nothing else needs it.
+3. Make sure the peer dependencies listed in the README are installed.
+
+The component APIs are unchanged.
+
+[Unreleased]: https://github.com/SkappHQ/skapp-ui/commits/develop

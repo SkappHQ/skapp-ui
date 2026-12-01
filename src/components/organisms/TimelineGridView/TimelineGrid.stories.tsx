@@ -1,0 +1,303 @@
+import React, { useEffect, useRef, useState } from "react";
+import { Meta, StoryFn } from "@storybook/react";
+import TimelineGrid, {
+  TimelineGridProps,
+  TimelineGridRow,
+} from "./TimelineGrid";
+import GanttBar, { GanttBarLinkSide } from "./GanttBar";
+import GanttDependencyArrow, { GanttPoint } from "./GanttDependencyArrow";
+import { addDays } from "./utils";
+
+export default {
+  title: "Components/Organisms/TimelineGridView",
+  component: TimelineGrid,
+  parameters: {
+    layout: "padded",
+    docs: {
+      description: {
+        component:
+          "A horizontally scrolling timeline with a month row, a day row, month divider lines, optional rows and a today line (GanttTodayLine). Rows are positioned by the caller so they can mirror another list's rows; use `rowLayerRef` to keep them in line with that list's scroll. Hovering a row highlights it, here or in a list sharing `hoveredRowKey`, and rows marked `isPlaceable` show a GanttPlaceholder when `onPlaceRow` is set. Draw other content in a row with `renderRowContent`, and content spanning rows (such as GanttDependencyArrow) with `renderOverlay`.",
+      },
+    },
+  },
+  tags: ["autodocs"],
+  argTypes: {
+    zoom: {
+      control: { type: "radio" },
+      options: ["week", "month", "quarter"],
+    },
+    monthsBefore: { control: { type: "number", min: 0 } },
+    monthsAfter: { control: { type: "number", min: 0 } },
+    locale: { control: "text" },
+    headerHeight: { control: { type: "number", min: 40 } },
+    minMonthLabelWidth: { control: { type: "number", min: 0 } },
+    placeholderHint: { control: "text" },
+    placeholderDays: { control: { type: "number", min: 1 } },
+    todayButtonLabel: { control: "object" },
+  },
+  args: {
+    "aria-label": "Timeline",
+    todayButtonLabel: { back: "Back to today", forward: "Forward to today" },
+  },
+} as Meta<typeof TimelineGrid>;
+
+const ROW_HEIGHT = 60;
+
+const sampleRows: TimelineGridRow[] = Array.from({ length: 6 }, (_, index) => ({
+  key: `row-${index}`,
+  top: index * ROW_HEIGHT,
+  height: ROW_HEIGHT,
+}));
+
+const Template: StoryFn<TimelineGridProps> = (args) => (
+  <div className="flex h-[480px] w-[900px] rounded-xl border border-gray-200 bg-white">
+    <TimelineGrid {...args} />
+  </div>
+);
+
+export const Default = Template.bind({});
+Default.args = {
+  zoom: "month",
+  rows: sampleRows,
+};
+
+export const WeekZoom = Template.bind({});
+WeekZoom.args = {
+  zoom: "week",
+  rows: sampleRows,
+};
+
+const placeableRows = sampleRows.map((row, index) => ({
+  ...row,
+  isPlaceable: index % 2 === 1,
+}));
+
+/**
+ * Hover a row without dates (every second row): the placeholder follows the
+ * pointer, snapping to days, and clicking it calls `onPlaceRow` with its start.
+ */
+export const PlaceOnHover = Template.bind({});
+PlaceOnHover.args = {
+  zoom: "month",
+  rows: placeableRows,
+  placeholderHint: "Click to place",
+  onPlaceRow: (row, start) =>
+    alert(`Place ${row.key} from ${start.toDateString()}`),
+};
+
+interface SampleBar {
+  key: string;
+  label: string;
+  start: Date;
+  end: Date;
+  color: string;
+}
+
+const today = new Date();
+
+const initialBars: SampleBar[] = [
+  {
+    key: "row-0",
+    label: "Epic",
+    start: addDays(today, -2),
+    end: addDays(today, 40),
+    color: "var(--color-label-bg-purple)",
+  },
+  {
+    key: "row-1",
+    label: "Design",
+    start: addDays(today, -2),
+    end: addDays(today, 8),
+    color: "var(--color-primary-background)",
+  },
+  {
+    key: "row-2",
+    label: "Build",
+    start: addDays(today, 9),
+    end: addDays(today, 40),
+    color: "var(--color-primary-background)",
+  },
+];
+
+/** Finish-to-start link: `from` blocks `to`. */
+interface Link {
+  from: string;
+  to: string;
+}
+
+interface LinkDrag {
+  key: string;
+  side: GanttBarLinkSide;
+  /** Pointer position relative to the row layer. */
+  pointer: GanttPoint;
+}
+
+export const WithBarsAndDependencies: StoryFn<TimelineGridProps> = (args) => {
+  const [bars, setBars] = useState(initialBars);
+  const [links, setLinks] = useState<Link[]>([{ from: "row-1", to: "row-2" }]);
+  const [preview, setPreview] = useState<SampleBar | null>(null);
+  const [linkDrag, setLinkDrag] = useState<LinkDrag | null>(null);
+  const [selectedLink, setSelectedLink] = useState<string | null>(null);
+  const rowLayerRef = useRef<HTMLDivElement>(null);
+
+  const rowByKey = new Map(sampleRows.map((row) => [row.key, row]));
+  const barByKey = new Map(
+    bars.map((bar) => [bar.key, preview?.key === bar.key ? preview : bar]),
+  );
+
+  const toLayerPoint = (e: { clientX: number; clientY: number }) => {
+    const rect = rowLayerRef.current?.getBoundingClientRect();
+    return {
+      x: e.clientX - (rect?.left ?? 0),
+      y: e.clientY - (rect?.top ?? 0),
+    };
+  };
+
+  /** Removes the window listeners of an unfinished link drag. */
+  const stopLinkRef = useRef<(() => void) | null>(null);
+  useEffect(() => () => stopLinkRef.current?.(), []);
+
+  const startLink = (
+    e: React.PointerEvent<HTMLElement>,
+    key: string,
+    side: GanttBarLinkSide,
+  ) => {
+    e.preventDefault();
+    setLinkDrag({ key, side, pointer: toLayerPoint(e) });
+
+    const onMove = (ev: PointerEvent) =>
+      setLinkDrag({ key, side, pointer: toLayerPoint(ev) });
+    const stop = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onCancel);
+      stopLinkRef.current = null;
+      setLinkDrag(null);
+    };
+    const onCancel = () => stop();
+    const onUp = (ev: PointerEvent) => {
+      stop();
+      const target = document
+        .elementFromPoint(ev.clientX, ev.clientY)
+        ?.closest<HTMLElement>("[data-bar-key]")?.dataset.barKey;
+      if (!target || target === key) return;
+      const link =
+        side === "end" ? { from: key, to: target } : { from: target, to: key };
+      /** Rejects duplicates and direct reverse links; full cycle checks belong to the consuming app. */
+      setLinks((current) =>
+        current.some(
+          (l) =>
+            (l.from === link.from && l.to === link.to) ||
+            (l.from === link.to && l.to === link.from),
+        )
+          ? current
+          : [...current, link],
+      );
+    };
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onCancel);
+    stopLinkRef.current = stop;
+  };
+
+  return (
+    <div
+      className="flex h-[480px] w-[900px] rounded-xl border border-gray-200 bg-white"
+      onClick={() => setSelectedLink(null)}
+    >
+      <TimelineGrid
+        {...args}
+        rows={sampleRows}
+        rowLayerRef={rowLayerRef}
+        renderRowContent={(row, { dayWidth, getOffset }) => {
+          const bar = barByKey.get(row.key);
+          return (
+            bar && (
+              <GanttBar
+                data-bar-key={bar.key}
+                start={bar.start}
+                end={bar.end}
+                left={getOffset(bar.start)}
+                dayWidth={dayWidth}
+                label={bar.label}
+                aria-roledescription="draggable bar"
+                color={bar.color}
+                onDragChange={(range) =>
+                  setPreview(range && { ...bar, ...range })
+                }
+                onDatesChange={(start, end) =>
+                  setBars((current) =>
+                    current.map((item) =>
+                      item.key === bar.key ? { ...item, start, end } : item,
+                    ),
+                  )
+                }
+                onLinkStart={(e, side) => startLink(e, bar.key, side)}
+              />
+            )
+          );
+        }}
+        renderOverlay={({ dayWidth, getOffset }) => {
+          const pointAt = (key: string, side: GanttBarLinkSide) => {
+            const bar = barByKey.get(key);
+            const row = rowByKey.get(key);
+            if (!bar || !row) return null;
+            return {
+              x:
+                side === "end"
+                  ? getOffset(bar.end) + dayWidth
+                  : getOffset(bar.start),
+              y: row.top + row.height / 2,
+            };
+          };
+          const anchor = linkDrag && pointAt(linkDrag.key, linkDrag.side);
+
+          return (
+            <>
+              {links.map(({ from, to }) => {
+                const start = pointAt(from, "end");
+                const end = pointAt(to, "start");
+                return (
+                  start &&
+                  end && (
+                    <GanttDependencyArrow
+                      key={`${from}-${to}`}
+                      from={start}
+                      to={end}
+                      isSelected={selectedLink === `${from}-${to}`}
+                      onSelect={() => setSelectedLink(`${from}-${to}`)}
+                      label={`${from} blocks ${to}`}
+                      onRemove={() => {
+                        setLinks((current) =>
+                          current.filter((l) => l.from !== from || l.to !== to),
+                        );
+                        setSelectedLink(null);
+                      }}
+                      removeLabel={`Remove link from ${from} to ${to}`}
+                    />
+                  )
+                );
+              })}
+              {linkDrag && anchor && (
+                <GanttDependencyArrow
+                  from={linkDrag.side === "end" ? anchor : linkDrag.pointer}
+                  to={linkDrag.side === "end" ? linkDrag.pointer : anchor}
+                  isDashed
+                />
+              )}
+            </>
+          );
+        }}
+      />
+    </div>
+  );
+};
+WithBarsAndDependencies.args = { zoom: "month" };
+WithBarsAndDependencies.parameters = {
+  docs: {
+    description: {
+      story:
+        "Drag a bar to move it, or its edges to resize it; its arrows follow. Hover a bar and drag the dot at its end onto another bar to link them (this bar blocks that one), or the dot at its start (that bar blocks this one). Click an arrow to select it, then click × to remove the link.",
+    },
+  },
+};
