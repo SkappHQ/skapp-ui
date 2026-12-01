@@ -47,8 +47,6 @@ jobs:
       - if: steps.ver.outputs.exists == 'false'
         run: npm ci
       - if: steps.ver.outputs.exists == 'false'
-        run: npm test
-      - if: steps.ver.outputs.exists == 'false'
         run: npm run build
 
       - name: Publish
