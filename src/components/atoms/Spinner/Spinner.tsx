@@ -13,7 +13,10 @@ interface SpinnerProps {
 /**
  * A circular loading spinner with a grey track and an animated arc
  */
-const Spinner: React.FC<SpinnerProps> = ({ size = 20, color }) => {
+const Spinner: React.FC<SpinnerProps> = ({
+  size = 20,
+  color = "var(--color-primary-accent)",
+}) => {
   const spinnerSize = `${size}px`;
 
   return (
