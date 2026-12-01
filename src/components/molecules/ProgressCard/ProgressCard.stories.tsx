@@ -161,7 +161,7 @@ Customize ProgressBar screen reader announcements for different languages using 
 ## Usage
 
 \`\`\`tsx
-import { ProgressCard } from '@skapphq/skapp-ui';
+import { ProgressCard } from '@skapp/skapp-ui';
 
 // Single mode
 <ProgressCard

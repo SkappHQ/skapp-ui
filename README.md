@@ -2,7 +2,7 @@
 
 React component library for [Skapp](https://github.com/SkappHQ/skapp), built with TypeScript and Tailwind CSS v4.
 
-[![npm version](https://img.shields.io/npm/v/@skapphq/skapp-ui.svg)](https://www.npmjs.com/package/@skapphq/skapp-ui)
+[![npm version](https://img.shields.io/npm/v/@skapp/skapp-ui.svg)](https://www.npmjs.com/package/@skapp/skapp-ui)
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
 [![Test](https://github.com/SkappHQ/skapp-ui/actions/workflows/test.yml/badge.svg)](https://github.com/SkappHQ/skapp-ui/actions/workflows/test.yml)
 [![Build](https://github.com/SkappHQ/skapp-ui/actions/workflows/build.yml/badge.svg)](https://github.com/SkappHQ/skapp-ui/actions/workflows/build.yml)
@@ -12,7 +12,7 @@ React component library for [Skapp](https://github.com/SkappHQ/skapp), built wit
 ## Install
 
 ```bash
-npm install @skapphq/skapp-ui
+npm install @skapp/skapp-ui
 ```
 
 The package ships as an ES module with TypeScript types and a prebuilt stylesheet.
@@ -38,13 +38,13 @@ Components are styled with Tailwind CSS, and the package includes a prebuilt sty
 
 ```css
 @import "tailwindcss";
-@import "@skapphq/skapp-ui";
+@import "@skapp/skapp-ui";
 ```
 
 **Apps without Tailwind** – import the stylesheet from your entry file:
 
 ```tsx
-import "@skapphq/skapp-ui/tailwind.css";
+import "@skapp/skapp-ui/tailwind.css";
 ```
 
 Things to know:
@@ -56,7 +56,7 @@ Things to know:
 
 ```tsx
 import { useState } from "react";
-import { Avatar, ButtonV2, InputField, MailIcon } from "@skapphq/skapp-ui";
+import { Avatar, ButtonV2, InputField, MailIcon } from "@skapp/skapp-ui";
 
 export function InviteMember() {
   const [email, setEmail] = useState("");
