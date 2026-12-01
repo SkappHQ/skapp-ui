@@ -2,6 +2,9 @@ name: Publish Beta
 on:
   push:
     branches: [develop]
+    paths-ignore:
+      - ".github/**"
+      - "**/*.md"
 
 concurrency:
   group: publish-beta

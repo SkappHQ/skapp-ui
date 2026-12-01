@@ -2,6 +2,9 @@ name: Publish
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - ".github/**"
+      - "**/*.md"
 
 concurrency:
   group: publish-stable
