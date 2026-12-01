@@ -17,7 +17,7 @@ A collapsible accordion component for expanding and collapsing content.
 ## Basic Usage
 
 \`\`\`tsx
-import { Accordion } from '@skapphq/skapp-ui';
+import { Accordion } from '@skapp/skapp-ui';
 
 <Accordion
   accordianHeader="Click to expand"

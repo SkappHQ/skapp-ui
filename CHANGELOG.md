@@ -10,8 +10,8 @@ Planned as 1.2.0, the first public release of skapp-ui as open source. It follow
 
 ### Added
 
-- Published to npm as `@skapphq/skapp-ui` under the GNU AGPL-3.0 license.
-- `exports` map with entries for the ESM bundle, TypeScript types and the stylesheet (`@skapphq/skapp-ui/tailwind.css`, or `@import "@skapphq/skapp-ui"` from CSS).
+- Published to npm as `@skapp/skapp-ui` under the GNU AGPL-3.0 license.
+- `exports` map with entries for the ESM bundle, TypeScript types and the stylesheet (`@skapp/skapp-ui/tailwind.css`, or `@import "@skapp/skapp-ui"` from CSS).
 - Source maps for the ESM bundle.
 - Public Storybook at https://skapphq.github.io/skapp-ui/.
 - Contributor documentation, Code of Conduct and trademark policy.
@@ -25,7 +25,7 @@ Planned as 1.2.0, the first public release of skapp-ui as open source. It follow
 
 Earlier versions were published privately as `@rootcodelabs/skapp-ui`. To move to the public package:
 
-1. Replace `@rootcodelabs/skapp-ui` with `@skapphq/skapp-ui` in your `package.json`, imports and CSS (`@import` / `@source`).
+1. Replace `@rootcodelabs/skapp-ui` with `@skapp/skapp-ui` in your `package.json`, imports and CSS (`@import` / `@source`).
 2. Remove the `@rootcodelabs` registry entry from `.npmrc` if nothing else needs it.
 3. Make sure the peer dependencies listed in the README are installed.
 

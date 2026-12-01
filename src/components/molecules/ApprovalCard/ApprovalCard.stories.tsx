@@ -117,7 +117,7 @@ The \`userConfig\` prop prevents long user names from pushing role text to incon
 ## Usage
 
 \`\`\`tsx
-import { ApprovalCard } from '@skapphq/skapp-ui';
+import { ApprovalCard } from '@skapp/skapp-ui';
 
 <ApprovalCard
   user={{

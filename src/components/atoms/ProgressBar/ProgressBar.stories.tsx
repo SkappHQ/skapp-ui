@@ -71,7 +71,7 @@ All values are calculated and passed to your functions!
 ## Usage
 
 \`\`\`tsx
-import { ProgressBar } from '@skapphq/skapp-ui';
+import { ProgressBar } from '@skapp/skapp-ui';
 
 // Single mode
 <ProgressBar
