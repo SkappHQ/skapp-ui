@@ -12,7 +12,6 @@ concurrency:
 jobs:
   storybook:
     name: Storybook
-    # Playwright 1.55 can't install Chromium on ubuntu-latest (26.04)
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
