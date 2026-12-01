@@ -8,8 +8,8 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: write # tag + GitHub Release
-  id-token: write # npm provenance / trusted publishing
+  contents: write
+  id-token: write
 
 jobs:
   publish:
@@ -54,7 +54,7 @@ jobs:
         if: steps.ver.outputs.exists == 'false'
         run: npm publish --provenance --access public --tag latest
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }} # omit if using npm Trusted Publishing
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       - name: Tag and create GitHub Release
         if: steps.ver.outputs.exists == 'false'

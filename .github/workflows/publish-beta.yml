@@ -3,14 +3,13 @@ on:
   push:
     branches: [develop]
 
-# Serialize runs so beta numbers publish in order
 concurrency:
   group: publish-beta
   cancel-in-progress: false
 
 permissions:
   contents: read
-  id-token: write # npm provenance / trusted publishing
+  id-token: write
 
 jobs:
   publish-beta:
@@ -29,10 +28,8 @@ jobs:
       - run: npm run lint
       - run: npm test
 
-      - name: Set beta version (not committed)
+      - name: Set beta version
         run: |
-          # package.json holds the NEXT version under development, e.g. 1.2.0
-          # -> publishes 1.2.0-beta.<run number>
           BASE="$(node -p "require('./package.json').version.split('-')[0]")"
           npm version "${BASE}-beta.${GITHUB_RUN_NUMBER}" --no-git-tag-version
           echo "Publishing $(node -p "require('./package.json').version")"
@@ -42,4 +39,4 @@ jobs:
       - name: Publish
         run: npm publish --provenance --access public --tag beta
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }} # omit if using npm Trusted Publishing
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
