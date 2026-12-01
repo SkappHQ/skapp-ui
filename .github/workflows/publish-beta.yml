@@ -1,0 +1,45 @@
+name: Publish Beta
+on:
+  push:
+    branches: [develop]
+    paths-ignore:
+      - ".github/**"
+      - "**/*.md"
+
+concurrency:
+  group: publish-beta
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish-beta:
+    name: Publish beta to npm
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          registry-url: https://registry.npmjs.org
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+
+      - name: Set beta version
+        run: |
+          BASE="$(node -p "require('./package.json').version.split('-')[0]")"
+          npm version "${BASE}-beta.${GITHUB_RUN_NUMBER}" --no-git-tag-version
+          echo "Publishing $(node -p "require('./package.json').version")"
+
+      - run: npm run build
+
+      - name: Publish
+        run: npm publish --provenance --access public --tag beta
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
