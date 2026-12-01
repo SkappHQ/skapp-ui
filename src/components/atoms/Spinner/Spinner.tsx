@@ -2,15 +2,16 @@ import React from "react";
 
 interface SpinnerProps {
   size?: number;
+  color?: string;
 }
 
-const Spinner: React.FC<SpinnerProps> = ({ size = 20 }) => {
+const Spinner: React.FC<SpinnerProps> = ({ size = 20, color }) => {
   const spinnerSize = `${size}px`;
 
   return (
     <span
       className="text-primary-accent inline-block"
-      style={{ width: spinnerSize, height: spinnerSize }}
+      style={{ width: spinnerSize, height: spinnerSize, color }}
       aria-hidden="true"
     >
       <svg className="block" viewBox="22 22 44 44">
