@@ -1,0 +1,65 @@
+name: Publish
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: publish-stable
+  cancel-in-progress: false
+
+permissions:
+  contents: write # tag + GitHub Release
+  id-token: write # npm provenance / trusted publishing
+
+jobs:
+  publish:
+    name: Publish to npm
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          registry-url: https://registry.npmjs.org
+
+      - name: Read version and check npm
+        id: ver
+        run: |
+          NAME="$(node -p "require('./package.json').name")"
+          VERSION="$(node -p "require('./package.json').version")"
+          if [[ "$VERSION" == *-* ]]; then
+            echo "::error::main must hold a stable version, found $VERSION"
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if npm view "$NAME@$VERSION" version >/dev/null 2>&1; then
+            echo "$NAME@$VERSION is already on npm - nothing to publish"
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.ver.outputs.exists == 'false'
+        run: npm ci
+      - if: steps.ver.outputs.exists == 'false'
+        run: npm run lint
+      - if: steps.ver.outputs.exists == 'false'
+        run: npm test
+      - if: steps.ver.outputs.exists == 'false'
+        run: npm run build
+
+      - name: Publish
+        if: steps.ver.outputs.exists == 'false'
+        run: npm publish --provenance --access public --tag latest
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }} # omit if using npm Trusted Publishing
+
+      - name: Tag and create GitHub Release
+        if: steps.ver.outputs.exists == 'false'
+        run: |
+          gh release create "v${{ steps.ver.outputs.version }}" \
+            --target "$GITHUB_SHA" --generate-notes
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
