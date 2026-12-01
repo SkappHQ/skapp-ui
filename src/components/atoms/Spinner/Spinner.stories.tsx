@@ -24,10 +24,10 @@ export default {
     },
     color: {
       control: {
-        type: "color",
+        type: "text",
       },
       description:
-        "CSS colour of the spinner arc. Uses --color-primary-accent when not set.",
+        "Tailwind text colour class for the spinner arc. Uses text-primary-accent when not set.",
     },
   },
 } as Meta;
@@ -42,5 +42,5 @@ Default.args = {
 export const CustomColor = Template.bind({});
 CustomColor.args = {
   size: 20,
-  color: "var(--color-blue-mid)",
+  color: "text-[var(--color-blue-mid)]",
 };
