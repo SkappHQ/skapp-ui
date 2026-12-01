@@ -1,10 +1,18 @@
 import React from "react";
 
+/**
+ * Props for the Spinner component
+ */
 interface SpinnerProps {
+  /** Width and height of the spinner in pixels (default: 20) */
   size?: number;
+  /** CSS colour of the arc (default: --color-primary-accent) */
   color?: string;
 }
 
+/**
+ * A circular loading spinner with a grey track and an animated arc
+ */
 const Spinner: React.FC<SpinnerProps> = ({ size = 20, color }) => {
   const spinnerSize = `${size}px`;
 
