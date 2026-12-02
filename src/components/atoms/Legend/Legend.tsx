@@ -12,16 +12,44 @@ export interface LegendProps {
   value?: number | string;
   /** Additional CSS classes */
   className?: string;
+  /** Click handler; makes the legend item a button when provided */
+  onClick?: () => void;
 }
 
 /**
  * A legend item component with a colored bullet, text, and optional value
- * Designed as a rectangle container with padding and default styling
+ * Designed as a rectangle container with padding and default styling.
+ * When `onClick` is provided it acts as a button — Enter or Space activates.
  */
-const Legend: FC<LegendProps> = ({ color, label, value, className = "" }) => {
+const Legend: FC<LegendProps> = ({
+  color,
+  label,
+  value,
+  className = "",
+  onClick,
+}) => {
+  const stateStyles = onClick
+    ? "cursor-pointer hover:bg-secondary-accent focus-visible:ring-2 focus-visible:ring-black"
+    : "";
+
+  const interactiveProps = onClick
+    ? {
+        role: "button",
+        tabIndex: 0,
+        onClick,
+        onKeyDown: (e: React.KeyboardEvent<HTMLDivElement>) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            onClick();
+          }
+        },
+      }
+    : {};
+
   return (
     <div
-      className={`flex items-center justify-between rounded-lg px-3 py-2 ${className}`}
+      {...interactiveProps}
+      className={`flex items-center justify-between rounded-lg px-3 py-2 ${stateStyles} ${className}`}
     >
       <div className="flex items-center gap-2">
         <div className={`h-3 w-3 flex-shrink-0 rounded-full ${color}`} />
