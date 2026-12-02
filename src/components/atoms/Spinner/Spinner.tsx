@@ -1,13 +1,23 @@
 import React from "react";
 
+export enum SpinnerColor {
+  PRIMARY_ACCENT = "primary-accent",
+  BLUE_MID = "blue-mid",
+}
+
+const SPINNER_COLOR_CLASSES: Record<SpinnerColor, string> = {
+  [SpinnerColor.PRIMARY_ACCENT]: "text-primary-accent",
+  [SpinnerColor.BLUE_MID]: "text-[var(--color-blue-mid)]",
+};
+
 /**
  * Props for the Spinner component
  */
 interface SpinnerProps {
   /** Width and height of the spinner in pixels (default: 20) */
   size?: number;
-  /** Theme colour name for the arc, used as text-{color} (default: primary-accent) */
-  color?: string;
+  /** Colour of the arc (default: SpinnerColor.PRIMARY_ACCENT) */
+  color?: SpinnerColor;
 }
 
 /**
@@ -15,13 +25,13 @@ interface SpinnerProps {
  */
 const Spinner: React.FC<SpinnerProps> = ({
   size = 20,
-  color = "primary-accent",
+  color = SpinnerColor.PRIMARY_ACCENT,
 }) => {
   const spinnerSize = `${size}px`;
 
   return (
     <span
-      className={`inline-block text-${color}`}
+      className={`inline-block ${SPINNER_COLOR_CLASSES[color]}`}
       style={{ width: spinnerSize, height: spinnerSize }}
       aria-hidden="true"
     >

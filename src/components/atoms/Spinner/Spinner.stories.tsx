@@ -1,6 +1,6 @@
 import React from "react";
 import { Meta, StoryFn } from "@storybook/react";
-import Spinner, { SpinnerProps } from "./Spinner";
+import Spinner, { SpinnerColor, SpinnerProps } from "./Spinner";
 
 export default {
   title: "Components/Atoms/Spinner",
@@ -23,11 +23,10 @@ export default {
       defaultValue: 20,
     },
     color: {
-      control: {
-        type: "text",
-      },
+      control: "select",
+      options: Object.values(SpinnerColor),
       description:
-        "Theme colour name for the spinner arc, used as text-{color}. Uses primary-accent when not set.",
+        "Colour of the spinner arc. Uses SpinnerColor.PRIMARY_ACCENT when not set.",
     },
   },
 } as Meta;
@@ -42,5 +41,5 @@ Default.args = {
 export const CustomColor = Template.bind({});
 CustomColor.args = {
   size: 20,
-  color: "semantic-red-accent",
+  color: SpinnerColor.BLUE_MID,
 };
