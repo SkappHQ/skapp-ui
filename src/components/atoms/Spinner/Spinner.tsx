@@ -6,7 +6,7 @@ import React from "react";
 interface SpinnerProps {
   /** Width and height of the spinner in pixels (default: 20) */
   size?: number;
-  /** Tailwind text colour class for the arc (default: text-primary-accent) */
+  /** Theme colour name for the arc, used as text-{color} (default: primary-accent) */
   color?: string;
 }
 
@@ -15,13 +15,13 @@ interface SpinnerProps {
  */
 const Spinner: React.FC<SpinnerProps> = ({
   size = 20,
-  color = "text-primary-accent",
+  color = "primary-accent",
 }) => {
   const spinnerSize = `${size}px`;
 
   return (
     <span
-      className={`inline-block ${color}`}
+      className={`inline-block text-${color}`}
       style={{ width: spinnerSize, height: spinnerSize }}
       aria-hidden="true"
     >

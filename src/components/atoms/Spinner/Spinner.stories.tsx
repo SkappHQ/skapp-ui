@@ -27,7 +27,7 @@ export default {
         type: "text",
       },
       description:
-        "Tailwind text colour class for the spinner arc. Uses text-primary-accent when not set.",
+        "Theme colour name for the spinner arc, used as text-{color}. Uses primary-accent when not set.",
     },
   },
 } as Meta;
@@ -42,5 +42,5 @@ Default.args = {
 export const CustomColor = Template.bind({});
 CustomColor.args = {
   size: 20,
-  color: "text-[var(--color-blue-mid)]",
+  color: "semantic-red-accent",
 };
