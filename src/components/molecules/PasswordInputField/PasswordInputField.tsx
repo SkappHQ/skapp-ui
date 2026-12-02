@@ -34,7 +34,7 @@ const PasswordInputField: FC<PasswordInputFieldProps> = ({
       onClick={handleToggleVisibility}
       disabled={rest.disabled}
       aria-label={isVisible ? ariaLabels.hidePassword : ariaLabels.showPassword}
-      className="focus-visible:outline-primary-text flex size-full cursor-pointer items-center justify-center rounded focus-visible:outline-2 focus-visible:-outline-offset-2 disabled:cursor-not-allowed"
+      className="focus-visible:outline-primary-text hover:text-primary-text flex size-full cursor-pointer items-center justify-center rounded focus-visible:outline-2 focus-visible:-outline-offset-2 disabled:cursor-not-allowed disabled:hover:text-inherit"
     >
       {isVisible ? (
         <HideIcon size="100%" color="currentColor" />

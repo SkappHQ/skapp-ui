@@ -586,7 +586,7 @@ const InputField: FC<InputFieldProps> = ({
               id={suffixId}
               className={
                 styleOverrides?.suffix ||
-                `${currentSize.suffix} ${stateStyles.suffix} ml-1 shrink-0 whitespace-nowrap`
+                `${currentSize.suffix} ${stateStyles.suffix} ml-1 shrink-0 cursor-text whitespace-nowrap`
               }
               onClick={handleSuffixClick}
             >

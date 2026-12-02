@@ -15,6 +15,7 @@ export interface OtpInputProps {
   hasError?: boolean;
   disabled?: boolean;
   errorId?: string;
+  ariaLabel: string;
   getBoxAriaLabel: (position: number) => string;
   autoFocus?: boolean;
   className?: string;
@@ -43,6 +44,7 @@ const BOX_BORDER_STYLES = {
  * @param hasError - Show the error border and mark every box aria-invalid (default: false)
  * @param disabled - Disable every box (default: false)
  * @param errorId - Id of the error message, linked through aria-describedby while hasError is set
+ * @param ariaLabel - Accessible name of the box group, e.g. "Verification code"
  * @param getBoxAriaLabel - Accessible name for the box at a 1-based position, e.g. (position) => `Digit ${position} of 6`
  * @param autoFocus - Focus the first box on mount (default: false). To refocus after a wrong code, change the component's `key` so it remounts
  * @param className - Extra classes for the box row
@@ -56,6 +58,7 @@ const OtpInput: FC<OtpInputProps> = ({
   hasError = false,
   disabled = false,
   errorId,
+  ariaLabel,
   getBoxAriaLabel,
   autoFocus = false,
   className = "",
@@ -109,10 +112,16 @@ const OtpInput: FC<OtpInputProps> = ({
 
     if (typed.length === 0) return;
 
-    // A filled box receives the old character plus the new one; keep the new one.
+    // Typing into a filled box gives the old character plus the new one, on
+    // either side of it depending on the caret; keep the new one. Anything
+    // longer, such as an autofilled code, is used as it is.
+    const old = characters[index];
+    const isReplacingOne = raw.length === 2 && Boolean(old);
+    const replacement = raw.startsWith(old) ? raw.slice(1) : raw.slice(0, 1);
+
     fillFrom(
       index,
-      typed.length > 1 && characters[index] ? typed.slice(-1) : typed,
+      isReplacingOne ? getAcceptedCharacters(replacement) : typed,
     );
   };
 
@@ -172,7 +181,11 @@ const OtpInput: FC<OtpInputProps> = ({
   };
 
   return (
-    <div className={`flex w-full gap-2 ${className}`} role="group">
+    <div
+      className={`flex w-full gap-2 ${className}`}
+      role="group"
+      aria-label={ariaLabel}
+    >
       {characters.map((character, index) => (
         <input
           // Boxes are positional and never reorder.

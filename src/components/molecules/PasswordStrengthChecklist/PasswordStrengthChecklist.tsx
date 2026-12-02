@@ -3,10 +3,10 @@ import { TickIcon } from "../../../icons";
 import ProgressBar from "../../atoms/ProgressBar/ProgressBar";
 
 export enum PasswordStrengthLevel {
-  NONE = "none",
-  WEAK = "weak",
-  FAIR = "fair",
-  STRONG = "strong",
+  NONE = "NONE",
+  WEAK = "WEAK",
+  FAIR = "FAIR",
+  STRONG = "STRONG",
 }
 
 export interface PasswordRuleItem {
@@ -25,7 +25,7 @@ export interface PasswordStrengthChecklistProps {
   strength: PasswordStrengthLevel;
   strengthLabel?: string;
   rules: PasswordRuleItem[];
-  ariaLabels?: PasswordStrengthChecklistAriaLabels;
+  ariaLabels: PasswordStrengthChecklistAriaLabels;
   className?: string;
 }
 
@@ -57,6 +57,11 @@ const RULE_STYLES = {
     icon: "border-tertiary-text border-2",
     label: "text-tertiary-text",
   },
+} as const;
+
+const RULE_WIDTH_STYLES = {
+  full: "col-span-2",
+  half: "",
 } as const;
 
 /**
@@ -103,7 +108,7 @@ const PasswordStrengthChecklist: FC<PasswordStrengthChecklistProps> = ({
         return (
           <li
             key={rule.id}
-            className={`flex items-center gap-1.5 ${rule.isFullWidth ? "col-span-2" : ""}`}
+            className={`flex items-center gap-1.5 ${RULE_WIDTH_STYLES[rule.isFullWidth ? "full" : "half"]}`}
           >
             <span
               className={`size-3.5 shrink-0 rounded-full ${ruleStyles.icon}`}
@@ -112,12 +117,10 @@ const PasswordStrengthChecklist: FC<PasswordStrengthChecklistProps> = ({
             </span>
             <span className={`body3 ${ruleStyles.label}`}>
               {rule.label}
-              {ariaLabels && (
-                <span className="sr-only">
-                  {" "}
-                  {rule.isMet ? ariaLabels.met : ariaLabels.unmet}
-                </span>
-              )}
+              <span className="sr-only">
+                {" "}
+                {rule.isMet ? ariaLabels.met : ariaLabels.unmet}
+              </span>
             </span>
           </li>
         );
