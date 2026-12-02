@@ -31,4 +31,3 @@ export * from "./Epic";
 export * from "./StatusComponent";
 export * from "./SubTaskChip";
 export * from "./SelectableListItem";
-export * from "./ActionPrompt";
