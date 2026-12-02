@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react";
+import { fn } from "storybook/test";
 import ActionPrompt from "./ActionPrompt";
 
 const meta: Meta<typeof ActionPrompt> = {
@@ -14,6 +15,13 @@ const meta: Meta<typeof ActionPrompt> = {
     },
   },
   tags: ["autodocs"],
+  argTypes: {
+    prompt: { control: "text" },
+    actionLabel: { control: "text" },
+    href: { control: "text" },
+    target: { control: "select", options: ["_self", "_blank"] },
+  },
+  args: { onActionClick: fn() },
 };
 
 export default meta;
@@ -24,5 +32,12 @@ export const Default: Story = {
     prompt: "Don’t have an account?",
     actionLabel: "Sign up",
     href: "#",
+  },
+};
+
+export const WithoutHref: Story = {
+  args: {
+    prompt: "Didn’t get the code?",
+    actionLabel: "Resend",
   },
 };

@@ -11,7 +11,7 @@ const meta: Meta<typeof AvailabilityStatus> = {
     docs: {
       description: {
         component:
-          "Live status for a value checked against the server, with suggestion chips when it is unavailable. Reserve a fixed height with `reservedHeightClassName` so content below never shifts.",
+          "Live status for a value checked against the server, with suggestion chips when it is unavailable. Reserve a minimum height with `reservedHeightClassName` (a `min-h-*` class) so content below never shifts.",
       },
     },
   },
@@ -23,7 +23,20 @@ const meta: Meta<typeof AvailabilityStatus> = {
       </div>
     ),
   ],
-  args: { reservedHeightClassName: "h-12", onSelectSuggestion: fn() },
+  argTypes: {
+    state: {
+      control: "select",
+      options: ["idle", "checking", "available", "unavailable", "error"],
+    },
+    message: { control: "text" },
+    suggestionsLabel: { control: "text" },
+    reservedHeightClassName: { control: "text" },
+  },
+  args: {
+    reservedHeightClassName: "min-h-12",
+    suggestionsLabel: "Suggested domains",
+    onSelectSuggestion: fn(),
+  },
 };
 
 export default meta;
@@ -42,5 +55,12 @@ export const Unavailable: Story = {
     state: "unavailable",
     message: "That domain is already taken. Try another.",
     suggestions: ["acme-team", "acme-app"],
+  },
+};
+
+export const ErrorState: Story = {
+  args: {
+    state: "error",
+    message: "We couldn’t check availability. Try again.",
   },
 };

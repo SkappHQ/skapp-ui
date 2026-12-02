@@ -1,5 +1,6 @@
 import React from "react";
 import type { Meta, StoryObj } from "@storybook/react";
+import { fn } from "storybook/test";
 import AuthLayout from "./AuthLayout";
 import ButtonV2 from "../../atoms/ButtonV2/Button";
 import ActionPrompt from "../../atoms/ActionPrompt/ActionPrompt";
@@ -18,7 +19,17 @@ const meta: Meta<typeof AuthLayout> = {
     },
   },
   tags: ["autodocs"],
+  argTypes: {
+    heading: { control: "text" },
+    subheading: { control: "text" },
+    isSpacious: { control: "boolean" },
+    isLoading: { control: "boolean" },
+    loadingLabel: { control: "text" },
+    newTabLabel: { control: "text" },
+    onSubmit: { action: "submitted" },
+  },
   args: {
+    newTabLabel: "(opens in a new tab)",
     logo: <span className="h2 text-black">skapp</span>,
     footerLinks: [
       { id: "terms", label: "Terms & Conditions", href: "#" },
@@ -35,7 +46,7 @@ export const Workspace: Story = {
     heading: "Sign in to Skapp",
     subheading: "Enter your company’s Skapp workspace to continue.",
     isSpacious: true,
-    onSubmit: () => undefined,
+    onSubmit: fn(),
     children: (
       <>
         <InputField
