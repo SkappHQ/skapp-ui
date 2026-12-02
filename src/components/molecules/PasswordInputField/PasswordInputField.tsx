@@ -34,7 +34,7 @@ const PasswordInputField: FC<PasswordInputFieldProps> = ({
       aria-controls={id}
       className="focus-visible:outline-primary-text flex size-6 cursor-pointer items-center justify-center rounded focus-visible:outline-2"
     >
-      {isVisible ? <HideIcon size={20} /> : <EyeIcon width={20} height={20} />}
+      {isVisible ? <HideIcon size={20} /> : <EyeIcon size={20} />}
     </button>
   );
 
