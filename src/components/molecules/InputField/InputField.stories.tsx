@@ -85,6 +85,10 @@ const meta: Meta<typeof InputField> = {
       description: "Select an icon to display on the right side",
       mapping: iconMap,
     },
+    suffix: {
+      control: "text",
+      description: 'Fixed text shown after the value, such as ".skapp.com"',
+    },
     type: {
       control: { type: "select" },
       options: ["text", "email", "password", "number", "tel", "url", "search"],
@@ -369,6 +373,43 @@ export const DefaultWithBothIcons: Story = {
       const svgs = inputContainer.querySelectorAll("svg:not(.decorative)");
       await expect(svgs.length).toBe(3);
     }
+  },
+};
+
+export const DefaultWithSuffix: Story = {
+  args: {
+    label: "Workspace",
+    placeholder: "your-workspace",
+    suffix: ".skapp.com",
+    variant: "md",
+    state: "default",
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByRole("textbox");
+    const suffix = canvas.getByText(".skapp.com");
+    await expect(input).toHaveAttribute(
+      "aria-describedby",
+      expect.stringContaining(suffix.id),
+    );
+    await userEvent.click(suffix);
+    await expect(input).toHaveFocus();
+  },
+};
+
+export const DefaultWithSuffixAndDescribedBy: Story = {
+  args: {
+    label: "Workspace",
+    suffix: ".skapp.com",
+    "aria-describedby": "external-hint",
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByRole("textbox");
+    const suffix = canvas.getByText(".skapp.com");
+    await expect(input.getAttribute("aria-describedby")).toBe(
+      `external-hint ${suffix.id}`,
+    );
   },
 };
 

@@ -1,5 +1,6 @@
 import React, {
   useId,
+  useRef,
   useState,
   useEffect,
   InputHTMLAttributes,
@@ -35,6 +36,7 @@ export interface InputFieldStyleOverrides {
   captionContainer?: string;
   inputWrapper?: string;
   input?: string;
+  suffix?: string;
 }
 
 // Individual style customization props for common use cases
@@ -250,6 +252,7 @@ const InputField: FC<InputFieldProps> = ({
   variant = "md",
   ariaLabelTooltipButton,
   ariaLabelClearButton,
+  "aria-describedby": ariaDescribedBy,
   ...rest // Capture all other native HTML input attributes
 }) => {
   // IDs and refs
@@ -258,6 +261,7 @@ const InputField: FC<InputFieldProps> = ({
   const helperId = `${finalId}-helper`;
   const errorId = `${finalId}-error`;
   const suffixId = `${finalId}-suffix`;
+  const inputRef = useRef<HTMLInputElement>(null);
 
   // State management
   const [isFocused, setIsFocused] = useState(false);
@@ -334,9 +338,13 @@ const InputField: FC<InputFieldProps> = ({
     setHasValue(false);
   };
 
+  const handleSuffixClick = () => {
+    inputRef.current?.focus();
+  };
+
   // Accessibility setup
   const buildAriaDescribedBy = () => {
-    let describedBy = rest?.["aria-describedby"] || "";
+    let describedBy = ariaDescribedBy || "";
     if (suffix) {
       describedBy = describedBy ? `${describedBy} ${suffixId}` : suffixId;
     }
@@ -544,8 +552,9 @@ const InputField: FC<InputFieldProps> = ({
           {renderIcon(leftIcon, "left")}
 
           {/* Input Field */}
-          <div className={`flex flex-1 items-center justify-start px-0`}>
+          <div className="flex min-w-0 flex-1 items-center justify-start px-0">
             <input
+              ref={inputRef}
               id={finalId}
               aria-describedby={describedBy || undefined}
               aria-invalid={actualState === "error" ? "true" : undefined}
@@ -575,7 +584,11 @@ const InputField: FC<InputFieldProps> = ({
           {suffix && (
             <span
               id={suffixId}
-              className={`${currentSize.suffix} ${stateStyles.suffix} ml-1 shrink-0 whitespace-nowrap`}
+              className={
+                styleOverrides?.suffix ||
+                `${currentSize.suffix} ${stateStyles.suffix} ml-1 shrink-0 whitespace-nowrap`
+              }
+              onClick={handleSuffixClick}
             >
               {suffix}
             </span>
