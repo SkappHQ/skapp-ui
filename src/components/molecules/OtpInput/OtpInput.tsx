@@ -116,7 +116,7 @@ const OtpInput: FC<OtpInputProps> = ({
     // either side of it depending on the caret; keep the new one. Anything
     // longer, such as an autofilled code, is used as it is.
     const old = characters[index];
-    const isReplacingOne = raw.length === 2 && Boolean(old);
+    const isReplacingOne = raw.length === 2 && old !== "";
     const replacement = raw.startsWith(old) ? raw.slice(1) : raw.slice(0, 1);
 
     fillFrom(
