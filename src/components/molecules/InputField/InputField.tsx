@@ -70,7 +70,6 @@ export interface InputFieldProps
   leftIcon?: React.ReactNode;
   rightIcon?: React.ReactNode;
 
-  // Fixed text after the value, such as a domain ending (".skapp.com")
   suffix?: string;
 
   // Tooltip props

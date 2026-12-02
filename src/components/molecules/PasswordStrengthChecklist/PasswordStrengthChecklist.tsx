@@ -13,23 +13,18 @@ export interface PasswordRuleItem {
   id: string;
   label: string;
   isMet: boolean;
-  /** Spans both columns, for a long rule on its own row */
   isFullWidth?: boolean;
 }
 
 export interface PasswordStrengthChecklistAriaLabels {
-  /** Read after a met rule, e.g. "met" */
   met: string;
-  /** Read after an unmet rule, e.g. "not met" */
   unmet: string;
 }
 
 export interface PasswordStrengthChecklistProps {
   strength: PasswordStrengthLevel;
-  /** Shown to the right of the meter, e.g. "Fair". Leave out for none. */
   strengthLabel?: string;
   rules: PasswordRuleItem[];
-  /** Screen reader text for each rule's status */
   ariaLabels?: PasswordStrengthChecklistAriaLabels;
   className?: string;
 }
@@ -69,9 +64,9 @@ const RULE_STYLES = {
  * show an empty circle, met rules a green tick.
  *
  * @param strength - Meter level
- * @param strengthLabel - Text next to the meter
- * @param rules - Rules in display order, each with whether it is met
- * @param ariaLabels - Screen reader text for met and unmet rules
+ * @param strengthLabel - Text next to the meter, e.g. "Fair"; leave out for NONE
+ * @param rules - Rules in display order, each with whether it is met; `isFullWidth` spans both columns, for a long rule on its own row
+ * @param ariaLabels - Screen reader text read after each rule: `met` (e.g. "met") or `unmet` (e.g. "not met")
  * @param className - Additional CSS classes for the root
  */
 const PasswordStrengthChecklist: FC<PasswordStrengthChecklistProps> = ({

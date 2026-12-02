@@ -7,29 +7,16 @@ import React, {
 } from "react";
 
 export interface OtpInputProps {
-  /** Number of boxes */
   length: number;
-  /** Current code, up to `length` characters */
   value: string;
-  /** Called with the whole code whenever any box changes */
   onChange: (value: string) => void;
-  /** Called once every box is filled */
   onComplete: (code: string) => void;
-  /** Accept letters as well as digits */
   allowLetters?: boolean;
-  /** Shows the error border and marks every box aria-invalid */
   hasError?: boolean;
   disabled?: boolean;
-  /** Id of the error message, linked through aria-describedby */
   errorId?: string;
-  /** Accessible name for each box, e.g. (position) => `Digit ${position} of 6` */
   getBoxAriaLabel: (position: number) => string;
-  /**
-   * Focus the first box on mount. To refocus after a wrong code, change the
-   * component's `key` so it remounts.
-   */
   autoFocus?: boolean;
-  /** Extra classes for the box row */
   className?: string;
 }
 
@@ -49,15 +36,15 @@ const BOX_BORDER_STYLES = {
  * filled boxes, paste fills from the focused box, and the last box completes.
  *
  * @param length - Number of boxes
- * @param value - Current code
+ * @param value - Current code, up to `length` characters
  * @param onChange - Called with the whole code whenever any box changes
  * @param onComplete - Called with the full code when the last box is filled
  * @param allowLetters - Accept letters as well as digits (default: false)
- * @param hasError - Show the error state (default: false)
+ * @param hasError - Show the error border and mark every box aria-invalid (default: false)
  * @param disabled - Disable every box (default: false)
  * @param errorId - Id of the error message, linked through aria-describedby while hasError is set
- * @param getBoxAriaLabel - Accessible name for the box at a 1-based position
- * @param autoFocus - Focus the first box on mount (default: false)
+ * @param getBoxAriaLabel - Accessible name for the box at a 1-based position, e.g. (position) => `Digit ${position} of 6`
+ * @param autoFocus - Focus the first box on mount (default: false). To refocus after a wrong code, change the component's `key` so it remounts
  * @param className - Extra classes for the box row
  */
 const OtpInput: FC<OtpInputProps> = ({

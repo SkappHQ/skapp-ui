@@ -3,9 +3,7 @@ import InputField, { InputFieldProps } from "../InputField/InputField";
 import { EyeIcon, HideIcon } from "../../../icons";
 
 export interface PasswordInputFieldAriaLabels {
-  /** Accessible name of the toggle while the password is hidden */
   showPassword: string;
-  /** Accessible name of the toggle while the password is visible */
   hidePassword: string;
 }
 
@@ -17,7 +15,7 @@ export interface PasswordInputFieldProps
 /**
  * Password input, masked by default, with a show/hide toggle.
  *
- * @param ariaLabels - Toggle labels while the password is masked and visible
+ * @param ariaLabels - Accessible names of the toggle: `showPassword` while the password is masked, `hidePassword` while it is visible
  * @param rest - Every other InputField prop
  */
 const PasswordInputField: FC<PasswordInputFieldProps> = ({
