@@ -1,19 +1,16 @@
-import React, {
-  FC,
-  FormEvent,
-  Fragment,
-  HTMLAttributeAnchorTarget,
-  HTMLAttributes,
-  ReactNode,
-} from "react";
+import React, { FC, FormEvent, HTMLAttributes, ReactNode } from "react";
 import Spinner from "../../atoms/Spinner/Spinner";
+import AuthLayoutFooterLinks, {
+  AuthLayoutFooterLink,
+} from "./AuthLayoutFooterLinks";
 
-export interface AuthLayoutFooterLink {
-  id: string;
-  label: string;
-  href: string;
-  /** Defaults to "_blank" */
-  target?: HTMLAttributeAnchorTarget;
+export type { AuthLayoutFooterLink };
+
+export interface AuthLayoutAriaLabels {
+  /** Announced while loading, e.g. "Loading" */
+  loading?: string;
+  /** Visually hidden text added to footer links that open in a new tab, e.g. "(opens in a new tab)" */
+  newTab?: string;
 }
 
 export interface AuthLayoutProps
@@ -26,8 +23,6 @@ export interface AuthLayoutProps
   isSpacious?: boolean;
   /** Links pinned to the bottom, separated by dots; open in a new tab unless the link sets target */
   footerLinks?: AuthLayoutFooterLink[];
-  /** Visually hidden text added to links that open in a new tab, e.g. "(opens in a new tab)" */
-  newTabLabel?: string;
   /** Custom footer content, used instead of footerLinks */
   footer?: ReactNode;
   /**
@@ -41,11 +36,21 @@ export interface AuthLayoutProps
    * submit in flight, use the submit button's loading state instead.
    */
   isLoading?: boolean;
-  /** Announced while loading (default: "Loading") */
-  loadingLabel?: string;
+  /** Screen reader texts; pass translated strings */
+  ariaLabels?: AuthLayoutAriaLabels;
   className?: string;
   children?: ReactNode;
 }
+
+const SPACING_STYLES = {
+  spacious: { stage: "gap-10", header: "pb-4" },
+  compact: { stage: "gap-8", header: "pb-3" },
+} as const;
+
+const VISIBILITY_STYLES = {
+  visible: "flex",
+  hidden: "hidden",
+} as const;
 
 /**
  * Full-viewport layout for sign-in and sign-up screens. The logo and a
@@ -61,11 +66,10 @@ export interface AuthLayoutProps
  * @param subheading - Optional line under the heading
  * @param isSpacious - Sign-in spacing (default: false)
  * @param footerLinks - Legal links pinned to the bottom
- * @param newTabLabel - Hidden hint for links that open in a new tab
  * @param footer - Custom footer content instead of footerLinks
  * @param onSubmit - Submit handler, called with the form event; the card renders as a form when set
  * @param isLoading - Page-level loading; shows a centred spinner and hides the content
- * @param loadingLabel - Announced while loading (default: "Loading")
+ * @param ariaLabels - Screen reader texts for the loading state and new-tab links
  * @param className - Additional CSS classes for the root
  * @param rest - All other native div attributes
  */
@@ -75,52 +79,29 @@ const AuthLayout: FC<AuthLayoutProps> = ({
   subheading,
   isSpacious = false,
   footerLinks,
-  newTabLabel,
   footer,
   onSubmit,
   isLoading = false,
-  loadingLabel = "Loading",
+  ariaLabels,
   className = "",
   children,
   ...rest
 }) => {
+  const spacing = SPACING_STYLES[isSpacious ? "spacious" : "compact"];
+  // Hidden rather than unmounted while loading, so typed values survive.
+  const contentVisibility = VISIBILITY_STYLES[isLoading ? "hidden" : "visible"];
+  const hasFooterLinks = Boolean(footerLinks?.length);
+  const hasFooter = Boolean(footer) || hasFooterLinks;
+
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     onSubmit?.(event);
   };
 
-  const footerContent =
-    footer ||
-    (footerLinks && footerLinks.length > 0
-      ? footerLinks.map((link, index) => {
-          const target = link.target ?? "_blank";
-          const opensNewTab = target === "_blank";
-
-          return (
-            <Fragment key={link.id}>
-              {index > 0 && <span aria-hidden="true">·</span>}
-              <a
-                href={link.href}
-                target={target}
-                rel={opensNewTab ? "noopener noreferrer" : undefined}
-                className="focus-visible:outline-primary-text underline underline-offset-2 hover:text-black focus-visible:outline-2"
-              >
-                {link.label}
-                {opensNewTab && newTabLabel && (
-                  <span className="sr-only"> {newTabLabel}</span>
-                )}
-              </a>
-            </Fragment>
-          );
-        })
-      : null);
-
   const card = (
     <>
       <div
-        className={`flex w-full flex-col items-center gap-2 text-center ${
-          isSpacious ? "pb-4" : "pb-3"
-        }`}
+        className={`flex w-full flex-col items-center gap-2 text-center ${spacing.header}`}
       >
         <h1 className="h1 w-full leading-6 text-black">{heading}</h1>
         {subheading && (
@@ -131,10 +112,7 @@ const AuthLayout: FC<AuthLayoutProps> = ({
     </>
   );
 
-  // Hidden rather than unmounted while loading, so typed values survive.
-  const cardClassName = `mb-auto w-full max-w-[25rem] shrink-0 flex-col gap-4 ${
-    isLoading ? "hidden" : "flex"
-  }`;
+  const cardClassName = `mb-auto w-full max-w-[25rem] shrink-0 flex-col gap-4 ${contentVisibility}`;
 
   return (
     <div
@@ -142,21 +120,17 @@ const AuthLayout: FC<AuthLayoutProps> = ({
       {...rest}
     >
       <main
-        className={`flex min-h-0 w-full flex-1 flex-col items-center overflow-y-auto px-4 py-8 ${
-          isSpacious ? "gap-10" : "gap-8"
-        }`}
+        className={`flex min-h-0 w-full flex-1 flex-col items-center overflow-y-auto px-4 py-8 ${spacing.stage}`}
       >
         {isLoading && (
           <div className="m-auto" role="status">
             <Spinner size={32} />
-            <span className="sr-only">{loadingLabel}</span>
+            {ariaLabels?.loading && (
+              <span className="sr-only">{ariaLabels.loading}</span>
+            )}
           </div>
         )}
-        <div
-          className={`mt-auto shrink-0 justify-center ${
-            isLoading ? "hidden" : "flex"
-          }`}
-        >
+        <div className={`mt-auto shrink-0 justify-center ${contentVisibility}`}>
           {logo}
         </div>
         {onSubmit ? (
@@ -167,9 +141,14 @@ const AuthLayout: FC<AuthLayoutProps> = ({
           <div className={cardClassName}>{card}</div>
         )}
       </main>
-      {footerContent && (
+      {hasFooter && (
         <footer className="body3 text-secondary-text flex w-full shrink-0 flex-wrap items-center justify-center gap-2 px-4 pt-2 pb-5 text-center">
-          {footerContent}
+          {footer || (
+            <AuthLayoutFooterLinks
+              links={footerLinks ?? []}
+              newTabLabel={ariaLabels?.newTab}
+            />
+          )}
         </footer>
       )}
     </div>

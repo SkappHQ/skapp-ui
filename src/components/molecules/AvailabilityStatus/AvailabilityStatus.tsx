@@ -1,16 +1,17 @@
 import React, { FC, HTMLAttributes, RefObject, useId } from "react";
 
-export type AvailabilityState =
-  | "idle"
-  | "checking"
-  | "available"
-  | "unavailable"
-  | "error";
+export enum AvailabilityState {
+  IDLE = "idle",
+  CHECKING = "checking",
+  AVAILABLE = "available",
+  UNAVAILABLE = "unavailable",
+  ERROR = "error",
+}
 
 export interface AvailabilityStatusProps
   extends Omit<HTMLAttributes<HTMLDivElement>, "className"> {
   state: AvailabilityState;
-  /** Text for the current state; nothing renders for "idle" */
+  /** Text for the current state; nothing renders for IDLE */
   message?: string;
   /** Alternatives offered when the value is unavailable; shown only with onSelectSuggestion */
   suggestions?: string[];
@@ -19,17 +20,16 @@ export interface AvailabilityStatusProps
   suggestionsLabel?: string;
   /** Field to focus after a suggestion is picked, so focus isn't lost when the chips unmount */
   inputRef?: RefObject<HTMLInputElement | null>;
-  /** Minimum height class kept in every state so the layout never shifts, e.g. "min-h-12" */
-  reservedHeightClassName?: string;
+  /** Additional CSS classes for the root; pass a min-h-* class to keep the layout from shifting */
   className?: string;
 }
 
 const MESSAGE_COLOURS: Record<AvailabilityState, string> = {
-  idle: "",
-  checking: "text-secondary-text",
-  available: "text-semantic-green-text",
-  unavailable: "text-semantic-red-accent",
-  error: "text-semantic-red-accent",
+  [AvailabilityState.IDLE]: "",
+  [AvailabilityState.CHECKING]: "text-secondary-text",
+  [AvailabilityState.AVAILABLE]: "text-semantic-green-text",
+  [AvailabilityState.UNAVAILABLE]: "text-semantic-red-accent",
+  [AvailabilityState.ERROR]: "text-semantic-red-accent",
 };
 
 /**
@@ -37,14 +37,13 @@ const MESSAGE_COLOURS: Record<AvailabilityState, string> = {
  * domain or username, with suggestion chips when it is taken. Only the
  * message is a live region; the suggestions sit outside it.
  *
- * @param state - idle | checking | available | unavailable | error
+ * @param state - AvailabilityState of the checked value
  * @param message - Text for the state
  * @param suggestions - Shown as chips when unavailable and onSelectSuggestion is set
  * @param onSelectSuggestion - Called with the picked suggestion
  * @param suggestionsLabel - Accessible name of the suggestion group
  * @param inputRef - Field focused after a suggestion is picked
- * @param reservedHeightClassName - Minimum height so content below never moves (use min-h-*, not h-*)
- * @param className - Additional CSS classes for the root
+ * @param className - Additional CSS classes for the root, e.g. a min-h-* class so content below never moves
  * @param rest - All other native div attributes
  */
 const AvailabilityStatus: FC<AvailabilityStatusProps> = ({
@@ -54,14 +53,15 @@ const AvailabilityStatus: FC<AvailabilityStatusProps> = ({
   onSelectSuggestion,
   suggestionsLabel,
   inputRef,
-  reservedHeightClassName = "min-h-5",
-  className = "",
+  className = "min-h-5",
   ...rest
 }) => {
   const generatedId = useId();
   const messageId = `${rest.id ?? generatedId}-message`;
   const showSuggestions =
-    state === "unavailable" && suggestions.length > 0 && !!onSelectSuggestion;
+    state === AvailabilityState.UNAVAILABLE &&
+    suggestions.length > 0 &&
+    onSelectSuggestion;
 
   const handleSelectSuggestion = (suggestion: string) => {
     onSelectSuggestion?.(suggestion);
@@ -69,12 +69,9 @@ const AvailabilityStatus: FC<AvailabilityStatusProps> = ({
   };
 
   return (
-    <div
-      className={`flex flex-col gap-1 ${reservedHeightClassName} ${className}`}
-      {...rest}
-    >
-      <div role="status" aria-live="polite">
-        {state !== "idle" && message && (
+    <div className={`flex flex-col gap-1 ${className}`} {...rest}>
+      <div role="status">
+        {state !== AvailabilityState.IDLE && message && (
           <p id={messageId} className={`body3 ${MESSAGE_COLOURS[state]}`}>
             {message}
           </p>
@@ -87,13 +84,12 @@ const AvailabilityStatus: FC<AvailabilityStatusProps> = ({
           aria-describedby={messageId}
           className="flex flex-wrap gap-2"
         >
-          {suggestions.map((suggestion, index) => (
+          {suggestions.map((suggestion) => (
             <button
-              // Suggestions are never reordered; the index keeps duplicates unique.
-              key={`${suggestion}-${index}`}
+              key={suggestion}
               type="button"
               onClick={() => handleSelectSuggestion(suggestion)}
-              className="body3 bg-tertiary-background hover:bg-secondary-accent focus-visible:outline-primary-text inline-flex cursor-pointer items-center rounded-[64px] px-3 py-2 focus-visible:outline-2"
+              className="body3 bg-tertiary-background hover:bg-secondary-accent focus-visible:outline-primary-text inline-flex cursor-pointer items-center rounded-full px-3 py-2 focus-visible:outline-2"
             >
               {suggestion}
             </button>

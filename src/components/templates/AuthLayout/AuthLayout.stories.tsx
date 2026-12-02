@@ -24,12 +24,9 @@ const meta: Meta<typeof AuthLayout> = {
     subheading: { control: "text" },
     isSpacious: { control: "boolean" },
     isLoading: { control: "boolean" },
-    loadingLabel: { control: "text" },
-    newTabLabel: { control: "text" },
-    onSubmit: { action: "submitted" },
   },
   args: {
-    newTabLabel: "(opens in a new tab)",
+    ariaLabels: { loading: "Loading", newTab: "(opens in a new tab)" },
     logo: <span className="h2 text-black">skapp</span>,
     footerLinks: [
       { id: "terms", label: "Terms & Conditions", href: "#" },
@@ -71,5 +68,5 @@ export const Workspace: Story = {
 };
 
 export const Loading: Story = {
-  args: { heading: "Sign in", isLoading: true, loadingLabel: "Loading" },
+  args: { heading: "Sign in", isLoading: true },
 };

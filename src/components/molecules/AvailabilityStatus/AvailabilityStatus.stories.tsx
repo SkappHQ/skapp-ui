@@ -1,7 +1,7 @@
 import React from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import { fn } from "storybook/test";
-import AvailabilityStatus from "./AvailabilityStatus";
+import AvailabilityStatus, { AvailabilityState } from "./AvailabilityStatus";
 
 const meta: Meta<typeof AvailabilityStatus> = {
   title: "Components/Molecules/AvailabilityStatus",
@@ -11,7 +11,7 @@ const meta: Meta<typeof AvailabilityStatus> = {
     docs: {
       description: {
         component:
-          "Live status for a value checked against the server, with suggestion chips when it is unavailable. Reserve a minimum height with `reservedHeightClassName` (a `min-h-*` class) so content below never shifts.",
+          "Live status for a value checked against the server, with suggestion chips when it is unavailable. Pass a `min-h-*` class through `className` so content below never shifts.",
       },
     },
   },
@@ -26,14 +26,14 @@ const meta: Meta<typeof AvailabilityStatus> = {
   argTypes: {
     state: {
       control: "select",
-      options: ["idle", "checking", "available", "unavailable", "error"],
+      options: Object.values(AvailabilityState),
     },
     message: { control: "text" },
     suggestionsLabel: { control: "text" },
-    reservedHeightClassName: { control: "text" },
+    className: { control: "text" },
   },
   args: {
-    reservedHeightClassName: "min-h-12",
+    className: "min-h-12",
     suggestionsLabel: "Suggested domains",
     onSelectSuggestion: fn(),
   },
@@ -43,16 +43,22 @@ export default meta;
 type Story = StoryObj<typeof AvailabilityStatus>;
 
 export const Checking: Story = {
-  args: { state: "checking", message: "Checking availability…" },
+  args: {
+    state: AvailabilityState.CHECKING,
+    message: "Checking availability…",
+  },
 };
 
 export const Available: Story = {
-  args: { state: "available", message: "acme.skapp.com is available" },
+  args: {
+    state: AvailabilityState.AVAILABLE,
+    message: "acme.skapp.com is available",
+  },
 };
 
 export const Unavailable: Story = {
   args: {
-    state: "unavailable",
+    state: AvailabilityState.UNAVAILABLE,
     message: "That domain is already taken. Try another.",
     suggestions: ["acme-team", "acme-app"],
   },
@@ -60,7 +66,7 @@ export const Unavailable: Story = {
 
 export const ErrorState: Story = {
   args: {
-    state: "error",
+    state: AvailabilityState.ERROR,
     message: "We couldn’t check availability. Try again.",
   },
 };

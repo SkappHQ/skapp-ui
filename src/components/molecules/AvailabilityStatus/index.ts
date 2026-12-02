@@ -1,5 +1,5 @@
 export {
   default as AvailabilityStatus,
+  AvailabilityState,
   type AvailabilityStatusProps,
-  type AvailabilityState,
 } from "./AvailabilityStatus";
