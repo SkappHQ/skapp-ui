@@ -7,17 +7,11 @@ import React, {
 
 export interface ActionPromptProps
   extends Omit<HTMLAttributes<HTMLParagraphElement>, "className" | "prompt"> {
-  /** Lead-in text, e.g. "Don’t have an account?" */
   prompt: string;
-  /** Link text, e.g. "Sign up" */
   actionLabel: string;
-  /** Link target; without it the action renders as a button */
   href?: string;
-  /** Link target window, e.g. "_blank" */
   target?: HTMLAttributeAnchorTarget;
-  /** Link rel, e.g. "noopener noreferrer" */
   rel?: string;
-  /** For client-side navigation; call event.preventDefault() to skip the href */
   onActionClick?: (
     event: MouseEvent<HTMLAnchorElement | HTMLButtonElement>,
   ) => void;
@@ -32,12 +26,12 @@ const ACTION_CLASSES =
  * "Don’t have an account? Sign up". Renders a button instead of a link when
  * no href is given, so the action stays keyboard reachable.
  *
- * @param prompt - Lead-in text
- * @param actionLabel - Link text
- * @param href - Link target
- * @param target - Link target window
- * @param rel - Link rel
- * @param onActionClick - Optional click handler for client-side routing
+ * @param prompt - Lead-in text, e.g. "Don’t have an account?"
+ * @param actionLabel - Link text, e.g. "Sign up"
+ * @param href - Link target; without it the action renders as a button
+ * @param target - Link target window, e.g. "_blank"
+ * @param rel - Link rel, e.g. "noopener noreferrer"
+ * @param onActionClick - Optional click handler for client-side routing; call event.preventDefault() to skip the href
  * @param className - Additional CSS classes for the root
  * @param rest - All other native paragraph attributes
  */

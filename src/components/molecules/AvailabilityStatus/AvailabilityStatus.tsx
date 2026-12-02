@@ -11,16 +11,11 @@ export enum AvailabilityState {
 export interface AvailabilityStatusProps
   extends Omit<HTMLAttributes<HTMLDivElement>, "className"> {
   state: AvailabilityState;
-  /** Text for the current state; nothing renders for IDLE */
   message?: string;
-  /** Alternatives offered when the value is unavailable; shown only with onSelectSuggestion */
   suggestions?: string[];
   onSelectSuggestion?: (suggestion: string) => void;
-  /** Accessible name of the suggestion group, e.g. "Suggested domains" */
   suggestionsLabel?: string;
-  /** Field to focus after a suggestion is picked, so focus isn't lost when the chips unmount */
   inputRef?: RefObject<HTMLInputElement | null>;
-  /** Additional CSS classes for the root; pass a min-h-* class to keep the layout from shifting */
   className?: string;
 }
 
@@ -38,11 +33,11 @@ const MESSAGE_COLOURS: Record<AvailabilityState, string> = {
  * message is a live region; the suggestions sit outside it.
  *
  * @param state - AvailabilityState of the checked value
- * @param message - Text for the state
+ * @param message - Text for the state; nothing renders for IDLE
  * @param suggestions - Shown as chips when unavailable and onSelectSuggestion is set
  * @param onSelectSuggestion - Called with the picked suggestion
- * @param suggestionsLabel - Accessible name of the suggestion group
- * @param inputRef - Field focused after a suggestion is picked
+ * @param suggestionsLabel - Accessible name of the suggestion group, e.g. "Suggested domains"
+ * @param inputRef - Field focused after a suggestion is picked, so focus isn't lost when the chips unmount
  * @param className - Additional CSS classes for the root, e.g. a min-h-* class so content below never moves
  * @param rest - All other native div attributes
  */

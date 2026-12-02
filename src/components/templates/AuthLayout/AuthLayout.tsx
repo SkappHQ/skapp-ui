@@ -7,36 +7,20 @@ import AuthLayoutFooterLinks, {
 export type { AuthLayoutFooterLink };
 
 export interface AuthLayoutAriaLabels {
-  /** Announced while loading, e.g. "Loading" */
   loading?: string;
-  /** Visually hidden text added to footer links that open in a new tab, e.g. "(opens in a new tab)" */
   newTab?: string;
 }
 
 export interface AuthLayoutProps
   extends Omit<HTMLAttributes<HTMLDivElement>, "className" | "onSubmit"> {
-  /** Product logo shown above the card */
   logo: ReactNode;
   heading: string;
   subheading?: ReactNode;
-  /** Sign-in spacing: a 2.5rem logo gap and more room under the heading */
   isSpacious?: boolean;
-  /** Links pinned to the bottom, separated by dots; open in a new tab unless the link sets target */
   footerLinks?: AuthLayoutFooterLink[];
-  /** Custom footer content, used instead of footerLinks */
   footer?: ReactNode;
-  /**
-   * Makes the card a form; Enter in any field submits. Native validation is
-   * off (noValidate) so the consumer controls validation and error display.
-   */
   onSubmit?: (event: FormEvent<HTMLFormElement>) => void;
-  /**
-   * Page-level loading, e.g. while the session is being checked. Shows a
-   * spinner and hides the logo and card without unmounting them. For a
-   * submit in flight, use the submit button's loading state instead.
-   */
   isLoading?: boolean;
-  /** Screen reader texts; pass translated strings */
   ariaLabels?: AuthLayoutAriaLabels;
   className?: string;
   children?: ReactNode;
@@ -61,15 +45,15 @@ const VISIBILITY_STYLES = {
  * Renders its own `<main>` and `<footer>` landmarks, so use it as the page's
  * top-level shell, not inside another `<main>`.
  *
- * @param logo - Logo element
+ * @param logo - Product logo shown above the card
  * @param heading - Card heading
  * @param subheading - Optional line under the heading
- * @param isSpacious - Sign-in spacing (default: false)
- * @param footerLinks - Legal links pinned to the bottom
+ * @param isSpacious - Sign-in spacing: a 2.5rem logo gap and more room under the heading (default: false)
+ * @param footerLinks - Legal links pinned to the bottom, separated by dots; each opens in a new tab unless it sets `target`
  * @param footer - Custom footer content instead of footerLinks
- * @param onSubmit - Submit handler, called with the form event; the card renders as a form when set
- * @param isLoading - Page-level loading; shows a centred spinner and hides the content
- * @param ariaLabels - Screen reader texts for the loading state and new-tab links
+ * @param onSubmit - Submit handler, called with the form event; the card renders as a form when set, so Enter in any field submits. Native validation is off (noValidate), so the consumer controls validation and error display
+ * @param isLoading - Page-level loading, e.g. while the session is checked; shows a centred spinner and hides the logo and card without unmounting them. For a submit in flight, use the submit button's loading state instead
+ * @param ariaLabels - Translated screen reader texts: `loading` is announced while loading, `newTab` is added to footer links that open in a new tab
  * @param className - Additional CSS classes for the root
  * @param rest - All other native div attributes
  */

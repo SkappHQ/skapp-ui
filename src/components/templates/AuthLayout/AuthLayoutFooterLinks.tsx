@@ -4,21 +4,19 @@ export interface AuthLayoutFooterLink {
   id: string;
   label: string;
   href: string;
-  /** Defaults to "_blank" */
   target?: HTMLAttributeAnchorTarget;
 }
 
 export interface AuthLayoutFooterLinksProps {
   links: AuthLayoutFooterLink[];
-  /** Visually hidden text added to links that open in a new tab */
   newTabLabel?: string;
 }
 
 /**
  * Footer links for AuthLayout, separated by dots.
  *
- * @param links - Links in display order
- * @param newTabLabel - Hidden hint for links that open in a new tab
+ * @param links - Links in display order; `target` defaults to "_blank"
+ * @param newTabLabel - Visually hidden text added to links that open in a new tab
  */
 const AuthLayoutFooterLinks: FC<AuthLayoutFooterLinksProps> = ({
   links,
