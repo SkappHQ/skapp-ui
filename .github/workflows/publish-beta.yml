@@ -31,9 +31,21 @@ jobs:
 
       - name: Set beta version
         run: |
-          BASE="$(node -p "require('./package.json').version.split('-')[0]")"
-          npm version "${BASE}-beta.${GITHUB_RUN_NUMBER}" --no-git-tag-version
-          echo "Publishing $(node -p "require('./package.json').version")"
+          NAME="$(node -p "require('./package.json').name")"
+          CURRENT="$(node -p "require('./package.json').version")"
+          # A beta version set in package.json is published as written;
+          # otherwise the run number is used as the beta number.
+          if [[ "$CURRENT" == *-beta.* ]]; then
+            VERSION="$CURRENT"
+          else
+            VERSION="${CURRENT%%-*}-beta.${GITHUB_RUN_NUMBER}"
+          fi
+          if npm view "${NAME}@${VERSION}" version > /dev/null 2>&1; then
+            echo "::error::${NAME}@${VERSION} is already published. Bump the version in package.json."
+            exit 1
+          fi
+          npm version "$VERSION" --no-git-tag-version --allow-same-version
+          echo "Publishing $VERSION"
 
       - run: npm run build
 
