@@ -27,7 +27,7 @@ export default {
         type: "text",
       },
       description:
-        "Theme colour name for the spinner arc, used as text-{color}. Uses primary-accent when not set.",
+        "Colour variable name for the spinner arc, used as var(--color-{color}). Uses primary-accent when not set.",
     },
   },
 } as Meta;

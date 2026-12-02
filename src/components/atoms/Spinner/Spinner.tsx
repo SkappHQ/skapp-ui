@@ -6,7 +6,7 @@ import React from "react";
 interface SpinnerProps {
   /** Width and height of the spinner in pixels (default: 20) */
   size?: number;
-  /** Theme colour name for the arc, used as text-{color} (default: primary-accent) */
+  /** Colour variable name for the arc, used as var(--color-{color}) (default: primary-accent) */
   color?: string;
 }
 
@@ -21,8 +21,12 @@ const Spinner: React.FC<SpinnerProps> = ({
 
   return (
     <span
-      className={`inline-block text-${color}`}
-      style={{ width: spinnerSize, height: spinnerSize }}
+      className="inline-block"
+      style={{
+        width: spinnerSize,
+        height: spinnerSize,
+        color: `var(--color-${color})`,
+      }}
       aria-hidden="true"
     >
       <svg className="block" viewBox="22 22 44 44">
