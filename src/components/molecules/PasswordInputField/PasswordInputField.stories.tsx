@@ -41,8 +41,10 @@ export const Default: Story = {
     placeholder: "Enter your password",
     required: true,
     fullWidth: true,
-    showPasswordLabel: "Show password",
-    hidePasswordLabel: "Hide password",
+    ariaLabels: {
+      showPassword: "Show password",
+      hidePassword: "Hide password",
+    },
   },
 };
 
@@ -53,4 +55,19 @@ export const WithError: Story = {
     state: "error",
     errorMessage: "This field is required",
   },
+};
+
+export const Disabled: Story = {
+  render: (args) => <Controlled {...args} />,
+  args: { ...Default.args, disabled: true },
+};
+
+export const Small: Story = {
+  render: (args) => <Controlled {...args} />,
+  args: { ...Default.args, variant: "sm" },
+};
+
+export const Large: Story = {
+  render: (args) => <Controlled {...args} />,
+  args: { ...Default.args, variant: "lg" },
 };

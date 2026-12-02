@@ -53,3 +53,8 @@ export const WithError: Story = {
   render: (args) => <Controlled {...args} />,
   args: { ...SixAlphanumeric.args, hasError: true },
 };
+
+export const Disabled: Story = {
+  render: (args) => <Controlled {...args} />,
+  args: { ...FourDigits.args, disabled: true },
+};

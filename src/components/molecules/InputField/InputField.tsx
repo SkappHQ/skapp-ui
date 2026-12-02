@@ -70,8 +70,7 @@ export interface InputFieldProps
   leftIcon?: React.ReactNode;
   rightIcon?: React.ReactNode;
 
-  // Fixed text after the value, such as a domain ending (".skapp.com")
-  suffix?: React.ReactNode;
+  suffix?: string;
 
   // Tooltip props
   tooltipContent?: string;
@@ -117,6 +116,7 @@ const SIZE_STYLES = {
   sm: {
     container: `${COMMON_STYLES.containerBase} gap-0.5`,
     input: "py-2.5 body2",
+    suffix: "body2",
     label: COMMON_STYLES.labelText,
     icon: "w-4 h-4",
     iconContainer: "w-5 h-5",
@@ -127,6 +127,7 @@ const SIZE_STYLES = {
   md: {
     container: `${COMMON_STYLES.containerBase} gap-1`,
     input: "py-3 body1",
+    suffix: "body1",
     label: COMMON_STYLES.labelText,
     icon: "w-5 h-5",
     iconContainer: "w-6 h-6",
@@ -137,6 +138,7 @@ const SIZE_STYLES = {
   lg: {
     container: `${COMMON_STYLES.containerBase} gap-1`,
     input: "py-4 body1",
+    suffix: "body1",
     label: COMMON_STYLES.labelText,
     icon: "w-5 h-5",
     iconContainer: "w-6 h-6",
@@ -161,6 +163,7 @@ const STATE_STYLES = {
     input: `${COMMON_STYLES.bgError} text-semantic-red-accent placeholder:text-semantic-red-accent`,
     label: "text-semantic-red-accent",
     caption: "text-semantic-red-accent",
+    suffix: "text-semantic-red-accent",
     iconColor: "text-semantic-red-accent",
   },
   pressed: {
@@ -170,6 +173,7 @@ const STATE_STYLES = {
     input: `${COMMON_STYLES.bgDefault} ${COMMON_STYLES.textDefault} ${COMMON_STYLES.textPlaceholder}`,
     label: COMMON_STYLES.textDefault,
     caption: COMMON_STYLES.textCaption,
+    suffix: "text-secondary-text",
     iconColor: COMMON_STYLES.textDefault,
   },
   filled: {
@@ -179,6 +183,7 @@ const STATE_STYLES = {
     input: `${COMMON_STYLES.bgDefault} ${COMMON_STYLES.textDefault} ${COMMON_STYLES.textPlaceholder}`,
     label: COMMON_STYLES.textDefault,
     caption: COMMON_STYLES.textCaption,
+    suffix: "text-secondary-text",
     iconColor: COMMON_STYLES.textDefault,
   },
   disabled: {
@@ -188,6 +193,7 @@ const STATE_STYLES = {
     input: `${COMMON_STYLES.bgDefault} text-secondary-icon ${COMMON_STYLES.textPlaceholder} cursor-not-allowed`,
     label: "text-secondary-icon",
     caption: COMMON_STYLES.textCaption,
+    suffix: "text-secondary-icon",
     iconColor: "text-neutral-400",
   },
   default: {
@@ -197,6 +203,7 @@ const STATE_STYLES = {
     input: `${COMMON_STYLES.bgDefault} ${COMMON_STYLES.textDefault} ${COMMON_STYLES.textPlaceholder}`,
     label: COMMON_STYLES.textDefault,
     caption: COMMON_STYLES.textCaption,
+    suffix: "text-secondary-text",
     iconColor: COMMON_STYLES.textDefault,
   },
 } as const;
@@ -250,6 +257,7 @@ const InputField: FC<InputFieldProps> = ({
   const finalId = rest.id || inputId;
   const helperId = `${finalId}-helper`;
   const errorId = `${finalId}-error`;
+  const suffixId = `${finalId}-suffix`;
 
   // State management
   const [isFocused, setIsFocused] = useState(false);
@@ -329,6 +337,9 @@ const InputField: FC<InputFieldProps> = ({
   // Accessibility setup
   const buildAriaDescribedBy = () => {
     let describedBy = rest?.["aria-describedby"] || "";
+    if (suffix) {
+      describedBy = describedBy ? `${describedBy} ${suffixId}` : suffixId;
+    }
     if (helperText) {
       describedBy = describedBy ? `${describedBy} ${helperId}` : helperId;
     }
@@ -563,10 +574,8 @@ const InputField: FC<InputFieldProps> = ({
 
           {suffix && (
             <span
-              className={`body2 ml-1 shrink-0 whitespace-nowrap ${
-                isDisabled ? "text-secondary-icon" : "text-secondary-text"
-              }`}
-              aria-hidden="true"
+              id={suffixId}
+              className={`${currentSize.suffix} ${stateStyles.suffix} ml-1 shrink-0 whitespace-nowrap`}
             >
               {suffix}
             </span>

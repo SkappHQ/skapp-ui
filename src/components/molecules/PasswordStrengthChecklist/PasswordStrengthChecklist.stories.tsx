@@ -1,6 +1,8 @@
 import React from "react";
 import type { Meta, StoryObj } from "@storybook/react";
-import PasswordStrengthChecklist from "./PasswordStrengthChecklist";
+import PasswordStrengthChecklist, {
+  PasswordStrengthLevel,
+} from "./PasswordStrengthChecklist";
 
 const meta: Meta<typeof PasswordStrengthChecklist> = {
   title: "Components/Molecules/PasswordStrengthChecklist",
@@ -15,6 +17,14 @@ const meta: Meta<typeof PasswordStrengthChecklist> = {
     },
   },
   tags: ["autodocs"],
+  argTypes: {
+    strength: {
+      control: "select",
+      options: Object.values(PasswordStrengthLevel),
+    },
+    strengthLabel: { control: "text" },
+  },
+  args: { ariaLabels: { met: "met", unmet: "not met" } },
   decorators: [
     (Story) => (
       <div className="w-[25rem]">
@@ -45,15 +55,22 @@ const buildRules = (met: boolean[]) =>
 
 export const Empty: Story = {
   args: {
-    strength: "none",
-    strengthLabel: "",
+    strength: PasswordStrengthLevel.NONE,
     rules: buildRules([false, false, false, false, false]),
+  },
+};
+
+export const Weak: Story = {
+  args: {
+    strength: PasswordStrengthLevel.WEAK,
+    strengthLabel: "Weak",
+    rules: buildRules([false, true, false, false, false]),
   },
 };
 
 export const Fair: Story = {
   args: {
-    strength: "fair",
+    strength: PasswordStrengthLevel.FAIR,
     strengthLabel: "Fair",
     rules: buildRules([false, true, true, true, false]),
   },
@@ -61,7 +78,7 @@ export const Fair: Story = {
 
 export const Strong: Story = {
   args: {
-    strength: "strong",
+    strength: PasswordStrengthLevel.STRONG,
     strengthLabel: "Strong",
     rules: buildRules([true, true, true, true, true]),
   },
