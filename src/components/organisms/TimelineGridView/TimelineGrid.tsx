@@ -12,6 +12,9 @@ import {
   eachMonthOfInterval,
   eachWeekOfInterval,
   endOfMonth,
+  GanttBarSpan,
+  getGanttBarSpan,
+  startOfDay,
   startOfMonth,
   startOfWeek,
 } from "./utils";
@@ -28,6 +31,12 @@ export interface TimelineGridTodayButtonLabel {
   forward: string;
 }
 
+/** A day greyed out across the rows, e.g. a weekend or a holiday. */
+export interface TimelineGridOffDay {
+  date: Date;
+  label?: string;
+}
+
 /** A row of the grid, positioned relative to the top of the grid body. */
 export interface TimelineGridRow {
   key: string;
@@ -40,8 +49,10 @@ export interface TimelineGridRow {
 export interface TimelineGridHelpers {
   /** Width of one day in px at the current zoom. */
   dayWidth: number;
-  /** X position, in px, of the start of `date`. */
+  /** X position, in px, of the middle of `date`, under its day number. */
   getOffset: (date: Date) => number;
+  /** Left and width, in px, of a bar from `start` to `end`, as `GanttBar` draws it. Use its edges to anchor dependency arrows. */
+  getBarSpan: (start: Date, end: Date) => GanttBarSpan;
   /** Whether the row is hovered, here or in a synced list. */
   isHovered: boolean;
 }
@@ -71,6 +82,7 @@ export interface TimelineGridProps
     helpers: Omit<TimelineGridHelpers, "isHovered">,
   ) => React.ReactNode;
   todayButtonLabel?: TimelineGridTodayButtonLabel;
+  offDays?: TimelineGridOffDay[];
   className?: string;
 }
 
@@ -109,6 +121,7 @@ const DEFAULT_DAY_WIDTH_BY_ZOOM: Record<TimelineGridZoom, number> = {
  * @param renderRowContent - Renders content inside each row, with date helpers
  * @param renderOverlay - Renders content across all rows (e.g. GanttDependencyArrow), positioned relative to the top of the grid body
  * @param todayButtonLabel - Accessible names of the arrow button when today is to the left (`back`) or right (`forward`). Enables the button
+ * @param offDays - Days greyed out across the rows, e.g. weekends and holidays. A day's `label` is shown when hovering its number
  * @param className - Additional CSS classes for the scroll container
  * @returns TSX.Element - Rendered timeline grid
  */
@@ -131,6 +144,7 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
   renderRowContent,
   renderOverlay,
   todayButtonLabel,
+  offDays = [],
   className = "",
   "aria-label": ariaLabel,
   onScroll,
@@ -193,6 +207,7 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
         months: monthSegments,
         ticks: tickDates.map((date) => ({
           key: date.toISOString(),
+          time: date.getTime(),
           label: String(date.getDate()),
           left: offset(date),
         })),
@@ -207,9 +222,21 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
   const todayDay = Math.round((todayLeft - dayWidth / 2) / dayWidth);
 
   const getOffset = useMemo(
-    () => (date: Date) => differenceInCalendarDays(date, rangeStart) * dayWidth,
+    () => (date: Date) =>
+      differenceInCalendarDays(date, rangeStart) * dayWidth + dayWidth / 2,
     [dayWidth, rangeStart],
   );
+
+  const offDayLabels = new Map(
+    offDays.map((offDay) => [startOfDay(offDay.date).getTime(), offDay.label]),
+  );
+
+  const getBarSpan = (start: Date, end: Date) =>
+    getGanttBarSpan(
+      getOffset(start),
+      differenceInCalendarDays(end, start),
+      dayWidth,
+    );
 
   const updateTodayDirection = () => {
     const container = scrollRef.current;
@@ -304,11 +331,30 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
             {ticks.map((tick) => (
               <span
                 key={tick.key}
+                title={offDayLabels.get(tick.time)}
                 className="body3 text-tertiary-text absolute top-0 flex h-full -translate-x-1/2 items-center"
                 style={{ left: tick.left + dayWidth / 2 }}
               >
                 {tick.label}
               </span>
+            ))}
+          </div>
+
+          {/* Off days */}
+          <div
+            className="pointer-events-none absolute inset-x-0 bottom-0"
+            style={{ top: headerHeight }}
+            aria-hidden="true"
+          >
+            {offDays.map((offDay) => (
+              <div
+                key={offDay.date.toISOString()}
+                className="bg-secondary-background absolute top-0 bottom-0"
+                style={{
+                  left: getOffset(offDay.date) - dayWidth / 2,
+                  width: dayWidth,
+                }}
+              />
             ))}
           </div>
 
@@ -352,8 +398,11 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
                   >
                     {isHovered && isPlacing && (
                       <GanttPlaceholder
-                        left={(pointerDay ?? todayDay) * dayWidth}
-                        width={dayWidth * placeholderDays}
+                        {...getGanttBarSpan(
+                          (pointerDay ?? todayDay) * dayWidth + dayWidth / 2,
+                          placeholderDays - 1,
+                          dayWidth,
+                        )}
                         hint={placeholderHint}
                         style={{ top: (row.height - 24) / 2 }}
                         onClick={() =>
@@ -367,12 +416,13 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
                     {renderRowContent?.(row, {
                       dayWidth,
                       getOffset,
+                      getBarSpan,
                       isHovered,
                     })}
                   </div>
                 );
               })}
-              {renderOverlay?.({ dayWidth, getOffset })}
+              {renderOverlay?.({ dayWidth, getOffset, getBarSpan })}
             </div>
           </div>
 

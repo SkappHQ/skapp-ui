@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Meta, StoryFn } from "@storybook/react";
 import TimelineGrid, {
+  TimelineGridOffDay,
   TimelineGridProps,
   TimelineGridRow,
 } from "./TimelineGrid";
@@ -65,6 +66,26 @@ export const WeekZoom = Template.bind({});
 WeekZoom.args = {
   zoom: "week",
   rows: sampleRows,
+};
+
+const sampleToday = new Date();
+
+const sampleOffDays: TimelineGridOffDay[] = [
+  ...Array.from({ length: 120 }, (_, index) => addDays(sampleToday, index - 60))
+    .filter((date) => date.getDay() === 0 || date.getDay() === 6)
+    .map((date) => ({ date })),
+  { date: addDays(sampleToday, 3), label: "Company holiday" },
+];
+
+/**
+ * Weekends and a holiday are greyed out across the rows. Hover the holiday's
+ * day number to see its label.
+ */
+export const WithOffDays = Template.bind({});
+WithOffDays.args = {
+  zoom: "week",
+  rows: sampleRows,
+  offDays: sampleOffDays,
 };
 
 const placeableRows = sampleRows.map((row, index) => ({
@@ -237,16 +258,14 @@ export const WithBarsAndDependencies: StoryFn<TimelineGridProps> = (args) => {
             )
           );
         }}
-        renderOverlay={({ dayWidth, getOffset }) => {
+        renderOverlay={({ getBarSpan }) => {
           const pointAt = (key: string, side: GanttBarLinkSide) => {
             const bar = barByKey.get(key);
             const row = rowByKey.get(key);
             if (!bar || !row) return null;
+            const span = getBarSpan(bar.start, bar.end);
             return {
-              x:
-                side === "end"
-                  ? getOffset(bar.end) + dayWidth
-                  : getOffset(bar.start),
+              x: side === "end" ? span.left + span.width : span.left,
               y: row.top + row.height / 2,
             };
           };

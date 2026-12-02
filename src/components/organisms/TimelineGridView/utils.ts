@@ -61,3 +61,17 @@ export const eachMonthOfInterval = (start: Date, end: Date): Date[] => {
   }
   return months;
 };
+
+export interface GanttBarSpan {
+  left: number;
+  width: number;
+}
+
+export const getGanttBarSpan = (
+  startX: number,
+  durationDays: number,
+  dayWidth: number,
+): GanttBarSpan =>
+  durationDays === 0
+    ? { left: startX - dayWidth / 2, width: dayWidth }
+    : { left: startX, width: durationDays * dayWidth };

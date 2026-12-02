@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { addDays, differenceInCalendarDays } from "./utils";
+import { addDays, differenceInCalendarDays, getGanttBarSpan } from "./utils";
 
 type GanttBarHandle = "body" | "start" | "end";
 
@@ -71,7 +71,7 @@ const getDragRange = (drag: DragState) => {
 /**
  * @param start - First day of the bar
  * @param end - Last day of the bar (inclusive)
- * @param left - X position of `start`, in px (e.g. `getOffset(start)` from TimelineGrid)
+ * @param left - X position of the middle of `start`, in px (e.g. `getOffset(start)` from TimelineGrid). The bar runs from the middle of `start` to the middle of `end`; a one-day bar is one day wide, centered on its day
  * @param dayWidth - Width of one day, in px; drags snap to it
  * @param label - Text shown inside the bar
  * @param color - Any CSS color for the bar fill
@@ -142,10 +142,13 @@ const GanttBar: React.FC<GanttBarProps> = ({
   const dragRange = drag && getDragRange(drag);
   const previewStart = dragRange?.start ?? start;
   const previewEnd = dragRange?.end ?? end;
-  const barLeft =
+  const startX =
     drag && dragRange ? drag.left + dragRange.startDelta * dayWidth : left;
-  const barWidth =
-    (differenceInCalendarDays(previewEnd, previewStart) + 1) * dayWidth;
+  const { left: barLeft, width: barWidth } = getGanttBarSpan(
+    startX,
+    differenceInCalendarDays(previewEnd, previewStart),
+    dayWidth,
+  );
   const rangeText = formatter.formatRange(previewStart, previewEnd);
   const isLinkable = !!onLinkStart && !isDisabled;
   const isEdgeVisible = !isDisabled && barWidth >= EDGE_MIN_BAR_WIDTH;
