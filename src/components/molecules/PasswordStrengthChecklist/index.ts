@@ -1,6 +1,7 @@
 export {
   default as PasswordStrengthChecklist,
+  PasswordStrengthLevel,
   type PasswordStrengthChecklistProps,
-  type PasswordStrengthLevel,
+  type PasswordStrengthChecklistAriaLabels,
   type PasswordRuleItem,
 } from "./PasswordStrengthChecklist";

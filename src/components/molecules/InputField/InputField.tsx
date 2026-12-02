@@ -71,7 +71,7 @@ export interface InputFieldProps
   rightIcon?: React.ReactNode;
 
   // Fixed text after the value, such as a domain ending (".skapp.com")
-  suffix?: React.ReactNode;
+  suffix?: string;
 
   // Tooltip props
   tooltipContent?: string;
@@ -259,7 +259,6 @@ const InputField: FC<InputFieldProps> = ({
   const helperId = `${finalId}-helper`;
   const errorId = `${finalId}-error`;
   const suffixId = `${finalId}-suffix`;
-  const hasSuffix = suffix !== undefined && suffix !== null && suffix !== false;
 
   // State management
   const [isFocused, setIsFocused] = useState(false);
@@ -339,7 +338,7 @@ const InputField: FC<InputFieldProps> = ({
   // Accessibility setup
   const buildAriaDescribedBy = () => {
     let describedBy = rest?.["aria-describedby"] || "";
-    if (hasSuffix) {
+    if (suffix) {
       describedBy = describedBy ? `${describedBy} ${suffixId}` : suffixId;
     }
     if (helperText) {
@@ -574,7 +573,7 @@ const InputField: FC<InputFieldProps> = ({
             )}
           </div>
 
-          {hasSuffix && (
+          {suffix && (
             <span
               id={suffixId}
               className={`${currentSize.suffix} ${stateStyles.suffix} ml-1 shrink-0 whitespace-nowrap`}

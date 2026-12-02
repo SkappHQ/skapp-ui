@@ -1,8 +1,8 @@
 import React, {
   ClipboardEvent,
   FC,
+  FocusEvent,
   KeyboardEvent,
-  useEffect,
   useRef,
 } from "react";
 
@@ -24,13 +24,11 @@ export interface OtpInputProps {
   errorId?: string;
   /** Accessible name for each box, e.g. (position) => `Digit ${position} of 6` */
   getBoxAriaLabel: (position: number) => string;
-  /** Focus the first box on mount */
-  autoFocus?: boolean;
   /**
-   * Changing this moves focus back to the first box, e.g. after a wrong code.
-   * The initial value does not move focus; use `autoFocus` for that.
+   * Focus the first box on mount. To refocus after a wrong code, change the
+   * component's `key` so it remounts.
    */
-  focusKey?: number;
+  autoFocus?: boolean;
   /** Extra classes for the box row */
   className?: string;
 }
@@ -38,10 +36,17 @@ export interface OtpInputProps {
 const DIGIT = /^[0-9]$/;
 const ALPHANUMERIC = /^[A-Za-z0-9]$/;
 
+const BOX_BORDER_STYLES = {
+  default: "border-tertiary-text",
+  error: "border-semantic-red-accent",
+} as const;
+
 /**
- * One-character boxes for a verification code. Typing advances, Backspace
- * steps back, arrows and Home/End move between boxes, paste fills from the
- * focused box, and the last box completes.
+ * One-character boxes for a verification code. The code is always filled
+ * from the left: focus never lands past the first empty box, typing into a
+ * filled box replaces it, and Backspace clears that box and the ones after
+ * it, so characters never shift position. Arrows and Home/End move between
+ * filled boxes, paste fills from the focused box, and the last box completes.
  *
  * @param length - Number of boxes
  * @param value - Current code
@@ -53,7 +58,6 @@ const ALPHANUMERIC = /^[A-Za-z0-9]$/;
  * @param errorId - Id of the error message, linked through aria-describedby while hasError is set
  * @param getBoxAriaLabel - Accessible name for the box at a 1-based position
  * @param autoFocus - Focus the first box on mount (default: false)
- * @param focusKey - Focus the first box whenever this changes; the initial value does not move focus
  * @param className - Extra classes for the box row
  */
 const OtpInput: FC<OtpInputProps> = ({
@@ -67,35 +71,29 @@ const OtpInput: FC<OtpInputProps> = ({
   errorId,
   getBoxAriaLabel,
   autoFocus = false,
-  focusKey = 0,
   className = "",
 }) => {
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
-  const previousFocusKey = useRef(focusKey);
 
   const characters = Array.from({ length }, (_, index) => value[index] ?? "");
+  const filledCount = Math.min(value.length, length);
+  // The furthest box that can be edited: the first empty one, or the last box.
+  const lastEditableIndex = Math.min(filledCount, length - 1);
+  // Read by handleFocus, which can run before the parent re-renders with the new value.
+  const lastEditableIndexRef = useRef(lastEditableIndex);
+  lastEditableIndexRef.current = lastEditableIndex;
   const pattern = allowLetters ? ALPHANUMERIC : DIGIT;
 
-  useEffect(() => {
-    if (autoFocus) inputRefs.current[0]?.focus();
-    // Mount only: autoFocus is an initial-render setting.
-  }, []);
-
-  useEffect(() => {
-    if (previousFocusKey.current === focusKey) return;
-    previousFocusKey.current = focusKey;
-    inputRefs.current[0]?.focus();
-  }, [focusKey]);
-
   const focusBox = (index: number) => {
-    const target = Math.max(0, Math.min(index, length - 1));
+    const target = Math.max(0, Math.min(index, lastEditableIndexRef.current));
     inputRefs.current[target]?.focus();
     inputRefs.current[target]?.select();
   };
 
-  const fillFrom = (startIndex: number, typed: string[]) => {
+  const fillFrom = (focusedIndex: number, typed: string[]) => {
     if (typed.length === 0) return;
 
+    const startIndex = Math.min(focusedIndex, filledCount);
     const next = [...characters];
     typed.slice(0, length - startIndex).forEach((character, offset) => {
       next[startIndex + offset] = character;
@@ -105,21 +103,22 @@ const OtpInput: FC<OtpInputProps> = ({
     onChange(code);
 
     const nextEmpty = next.findIndex((character) => !character);
+    lastEditableIndexRef.current = nextEmpty === -1 ? length - 1 : nextEmpty;
 
     if (nextEmpty === -1) {
-      inputRefs.current[length - 1]?.blur();
+      inputRefs.current[focusedIndex]?.blur();
       onComplete(code);
       return;
     }
 
-    focusBox(Math.min(startIndex + typed.length, nextEmpty));
+    inputRefs.current[Math.min(startIndex + typed.length, nextEmpty)]?.focus();
   };
 
-  const accepted = (raw: string) =>
+  const getAcceptedCharacters = (raw: string) =>
     raw.split("").filter((character) => pattern.test(character));
 
   const handleInput = (index: number, raw: string) => {
-    const typed = accepted(raw);
+    const typed = getAcceptedCharacters(raw);
 
     if (typed.length === 0) return;
 
@@ -134,38 +133,47 @@ const OtpInput: FC<OtpInputProps> = ({
     index: number,
     event: KeyboardEvent<HTMLInputElement>,
   ) => {
-    if (event.key === "Backspace") {
-      event.preventDefault();
-      const next = [...characters];
-      const target = next[index] ? index : index - 1;
+    switch (event.key) {
+      case "Backspace": {
+        event.preventDefault();
+        const target = characters[index] ? index : index - 1;
 
-      if (target < 0) return;
+        if (target < 0) return;
 
-      next[target] = "";
-      onChange(next.join(""));
-      focusBox(target);
+        // Clear from the target onward so later characters never shift left.
+        onChange(value.slice(0, target));
+        lastEditableIndexRef.current = target;
+        inputRefs.current[target]?.focus();
+        break;
+      }
+      case "ArrowLeft":
+        event.preventDefault();
+        focusBox(index - 1);
+        break;
+      case "ArrowRight":
+        event.preventDefault();
+        focusBox(index + 1);
+        break;
+      case "Home":
+        event.preventDefault();
+        focusBox(0);
+        break;
+      case "End":
+        event.preventDefault();
+        focusBox(lastEditableIndexRef.current);
+        break;
+      default:
+        break;
+    }
+  };
+
+  const handleFocus = (index: number, event: FocusEvent<HTMLInputElement>) => {
+    if (index > lastEditableIndexRef.current) {
+      focusBox(lastEditableIndexRef.current);
       return;
     }
 
-    if (event.key === "ArrowLeft") {
-      event.preventDefault();
-      focusBox(index - 1);
-    }
-
-    if (event.key === "ArrowRight") {
-      event.preventDefault();
-      focusBox(index + 1);
-    }
-
-    if (event.key === "Home") {
-      event.preventDefault();
-      focusBox(0);
-    }
-
-    if (event.key === "End") {
-      event.preventDefault();
-      focusBox(length - 1);
-    }
+    event.target.select();
   };
 
   const handlePaste = (
@@ -173,7 +181,7 @@ const OtpInput: FC<OtpInputProps> = ({
     event: ClipboardEvent<HTMLInputElement>,
   ) => {
     event.preventDefault();
-    fillFrom(index, accepted(event.clipboardData.getData("text")));
+    fillFrom(index, getAcceptedCharacters(event.clipboardData.getData("text")));
   };
 
   return (
@@ -185,6 +193,7 @@ const OtpInput: FC<OtpInputProps> = ({
           ref={(element) => {
             inputRefs.current[index] = element;
           }}
+          autoFocus={autoFocus && index === 0}
           type="text"
           inputMode={allowLetters ? "text" : "numeric"}
           autoComplete={index === 0 ? "one-time-code" : "off"}
@@ -199,10 +208,8 @@ const OtpInput: FC<OtpInputProps> = ({
           onChange={(event) => handleInput(index, event.target.value)}
           onKeyDown={(event) => handleKeyDown(index, event)}
           onPaste={(event) => handlePaste(index, event)}
-          onFocus={(event) => event.target.select()}
-          className={`h1 focus:border-primary-accent focus:ring-primary-background h-14 min-w-0 flex-1 rounded-lg border bg-white text-center text-black transition-colors outline-none focus:ring-2 disabled:opacity-60 ${
-            hasError ? "border-semantic-red-accent" : "border-tertiary-text"
-          }`}
+          onFocus={(event) => handleFocus(index, event)}
+          className={`h1 focus:border-primary-accent focus:ring-primary-background h-14 min-w-0 flex-1 rounded-lg border bg-white text-center text-black transition-colors outline-none focus:ring-2 disabled:opacity-60 ${BOX_BORDER_STYLES[hasError ? "error" : "default"]}`}
         />
       ))}
     </div>
