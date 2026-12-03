@@ -28,8 +28,6 @@ const Legend: FC<LegendProps> = ({
   className = "",
   onClick,
 }) => {
-  const layoutClasses = `flex items-center justify-between rounded-lg px-3 py-2 ${className}`;
-
   const content = (
     <>
       <span className="flex items-center gap-2">
@@ -51,14 +49,20 @@ const Legend: FC<LegendProps> = ({
       <button
         type="button"
         onClick={onClick}
-        className={`${layoutClasses} hover:bg-secondary-accent w-full cursor-pointer text-left transition-colors focus-visible:ring-2 focus-visible:ring-black focus-visible:outline-none`}
+        className={`flex items-center justify-between rounded-lg px-3 py-2 ${className} hover:bg-secondary-accent w-full cursor-pointer text-left transition-colors focus-visible:ring-2 focus-visible:ring-black focus-visible:outline-none`}
       >
         {content}
       </button>
     );
   }
 
-  return <div className={layoutClasses}>{content}</div>;
+  return (
+    <div
+      className={`flex items-center justify-between rounded-lg px-3 py-2 ${className}`}
+    >
+      {content}
+    </div>
+  );
 };
 
 export default Legend;
