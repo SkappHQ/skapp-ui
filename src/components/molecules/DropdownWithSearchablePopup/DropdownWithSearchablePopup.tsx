@@ -4,6 +4,8 @@ import React, {
   useEffect,
   useId,
   KeyboardEvent,
+  cloneElement,
+  isValidElement,
 } from "react";
 import DropdownArrowIcon from "../../../icons/DropdownArrowIcon";
 import { SearchIcon, PlusIcon } from "../../../icons";
@@ -205,7 +207,6 @@ export const DropdownWithSearchablePopup: React.FC<
   const dropdownRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const listboxRef = useRef<HTMLDivElement>(null);
-  const optionRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   // Generate unique IDs for accessibility
   const dropdownId = useId();
@@ -228,6 +229,12 @@ export const DropdownWithSearchablePopup: React.FC<
         })
       : options;
 
+  const isShowingRecentItems =
+    showRecentItems && recentItems.length > 0 && !searchTerm;
+  const visibleOptions = isShowingRecentItems ? recentItems : filteredOptions;
+
+  const getOptionId = (index: number) => `${listboxId}-option-${index}`;
+
   // Close dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -248,8 +255,17 @@ export const DropdownWithSearchablePopup: React.FC<
   // Reset focused index when options change but not when search term changes
   useEffect(() => {
     setFocusedIndex(-1);
-    optionRefs.current = [];
   }, [filteredOptions.length]);
+
+  useEffect(() => {
+    if (!isOpen || document.activeElement !== document.body) return;
+
+    if (searchable) {
+      document.getElementById(searchId)?.focus();
+    } else {
+      listboxRef.current?.focus();
+    }
+  }, [options, recentItems, searchTerm, isOpen, searchable, searchId]);
 
   // Calculate dropdown position when it opens (only for fixed positioning)
   useEffect(() => {
@@ -281,12 +297,12 @@ export const DropdownWithSearchablePopup: React.FC<
         event.preventDefault();
         if (context === "trigger" && !isOpen) {
           openDropdown();
-        } else if (focusedIndex >= 0 && focusedIndex < filteredOptions.length) {
-          const selectedOption = filteredOptions[focusedIndex];
+        } else if (focusedIndex >= 0 && focusedIndex < visibleOptions.length) {
+          const selectedOption = visibleOptions[focusedIndex];
           handleSelectOption(selectedOption);
-        } else if (filteredOptions.length > 0 && context === "search") {
+        } else if (visibleOptions.length > 0 && context === "search") {
           // Select first option if no option is focused (search only)
-          handleSelectOption(filteredOptions[0]);
+          handleSelectOption(visibleOptions[0]);
         }
         break;
       }
@@ -298,9 +314,9 @@ export const DropdownWithSearchablePopup: React.FC<
             openDropdown();
           } else if (
             focusedIndex >= 0 &&
-            focusedIndex < filteredOptions.length
+            focusedIndex < visibleOptions.length
           ) {
-            const selectedOption = filteredOptions[focusedIndex];
+            const selectedOption = visibleOptions[focusedIndex];
             handleSelectOption(selectedOption);
           }
         }
@@ -309,6 +325,7 @@ export const DropdownWithSearchablePopup: React.FC<
       case "Escape": {
         if (isOpen) {
           event.preventDefault();
+          event.nativeEvent.stopImmediatePropagation();
           closeDropdown();
           buttonRef.current?.focus();
         }
@@ -318,12 +335,10 @@ export const DropdownWithSearchablePopup: React.FC<
         event.preventDefault();
         if (context === "trigger" && !isOpen) {
           openDropdown();
-        } else if (filteredOptions.length > 0) {
+        } else if (visibleOptions.length > 0) {
           const nextIndex =
-            focusedIndex < filteredOptions.length - 1 ? focusedIndex + 1 : 0;
-          setFocusedIndex(nextIndex);
-          scrollToOption(nextIndex);
-          announceOption(filteredOptions[nextIndex], nextIndex);
+            focusedIndex < visibleOptions.length - 1 ? focusedIndex + 1 : 0;
+          focusOptionAt(nextIndex);
         }
         break;
       }
@@ -331,31 +346,24 @@ export const DropdownWithSearchablePopup: React.FC<
         event.preventDefault();
         if (context === "trigger" && !isOpen) {
           openDropdown();
-        } else if (filteredOptions.length > 0) {
+        } else if (visibleOptions.length > 0) {
           const prevIndex =
-            focusedIndex > 0 ? focusedIndex - 1 : filteredOptions.length - 1;
-          setFocusedIndex(prevIndex);
-          scrollToOption(prevIndex);
-          announceOption(filteredOptions[prevIndex], prevIndex);
+            focusedIndex > 0 ? focusedIndex - 1 : visibleOptions.length - 1;
+          focusOptionAt(prevIndex);
         }
         break;
       }
       case "Home": {
-        if (isOpen && filteredOptions.length > 0) {
+        if (context !== "search" && isOpen && visibleOptions.length > 0) {
           event.preventDefault();
-          setFocusedIndex(0);
-          scrollToOption(0);
-          announceOption(filteredOptions[0], 0);
+          focusOptionAt(0);
         }
         break;
       }
       case "End": {
-        if (isOpen && filteredOptions.length > 0) {
+        if (context !== "search" && isOpen && visibleOptions.length > 0) {
           event.preventDefault();
-          const lastIndex = filteredOptions.length - 1;
-          setFocusedIndex(lastIndex);
-          scrollToOption(lastIndex);
-          announceOption(filteredOptions[lastIndex], lastIndex);
+          focusOptionAt(visibleOptions.length - 1);
         }
         break;
       }
@@ -375,7 +383,84 @@ export const DropdownWithSearchablePopup: React.FC<
 
   // Handle keyboard navigation for search input
   const handleSearchKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (
+      (event.key === "ArrowDown" || event.key === "ArrowUp") &&
+      visibleOptions.length > 0
+    ) {
+      event.preventDefault();
+      focusOptionAt(event.key === "ArrowDown" ? 0 : visibleOptions.length - 1);
+      return;
+    }
+
     handleKeyboardNavigation(event, "search");
+  };
+
+  const focusOptionAt = (index: number) => {
+    const option = document.getElementById(getOptionId(index));
+    if (!option) return;
+
+    setFocusedIndex(index);
+    option.focus();
+  };
+
+  const focusSearchInput = () => {
+    setFocusedIndex(-1);
+    document.getElementById(searchId)?.focus();
+  };
+
+  const handleListboxKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const target = event.target;
+    if (!(target instanceof HTMLElement)) return;
+
+    if (target === listboxRef.current) {
+      handleKeyboardNavigation(event, "trigger");
+      return;
+    }
+
+    const currentIndex = visibleOptions.findIndex(
+      (_, index) => getOptionId(index) === target.id,
+    );
+    if (currentIndex === -1) return;
+
+    switch (event.key) {
+      case "ArrowDown":
+        event.preventDefault();
+        focusOptionAt((currentIndex + 1) % visibleOptions.length);
+        break;
+      case "ArrowUp":
+        event.preventDefault();
+        focusOptionAt(
+          (currentIndex - 1 + visibleOptions.length) % visibleOptions.length,
+        );
+        break;
+      case "Home":
+        event.preventDefault();
+        focusOptionAt(0);
+        break;
+      case "End":
+        event.preventDefault();
+        focusOptionAt(visibleOptions.length - 1);
+        break;
+      case "Enter":
+      case " ":
+        event.preventDefault();
+        target.click();
+        break;
+      case "Escape":
+        event.preventDefault();
+        event.nativeEvent.stopImmediatePropagation();
+        closeDropdown();
+        buttonRef.current?.focus();
+        break;
+      case "Tab":
+        if (event.shiftKey && searchable) {
+          event.preventDefault();
+          focusSearchInput();
+        } else {
+          closeDropdown();
+        }
+        break;
+    }
   };
 
   // Open dropdown with accessibility announcements
@@ -415,28 +500,6 @@ export const DropdownWithSearchablePopup: React.FC<
     setSearchTerm("");
     setFocusedIndex(-1);
     setAnnounceText(screenReaderTexts.dropdownButtonCollapsed || "");
-  };
-
-  // Scroll option into view
-  const scrollToOption = (index: number) => {
-    const optionElement = optionRefs.current[index];
-    if (optionElement && listboxRef.current) {
-      optionElement.scrollIntoView({ block: "nearest" });
-    }
-  };
-
-  // Announce option for screen readers
-  const announceOption = (option: DropdownValue, index: number) => {
-    const displayValue = getDisplayValue(option);
-    const isSelected = isOptionSelected(option);
-    let announcement = `${displayValue}`;
-
-    if (isSelected && screenReaderTexts.optionSelected) {
-      announcement += ` ${screenReaderTexts.optionSelected}`;
-    }
-
-    announcement += ` ${index + 1} of ${filteredOptions.length}`;
-    setAnnounceText(announcement);
   };
 
   // Get display value for selected option (for trigger display)
@@ -594,13 +657,10 @@ export const DropdownWithSearchablePopup: React.FC<
 
     const isSelected = isOptionSelected(option);
     const isFocused = focusedIndex === index;
-    const optionId = `${listboxId}-option-${index}`;
+    const optionId = getOptionId(index);
 
     return (
       <div
-        ref={(el) => {
-          optionRefs.current[index] = el;
-        }}
         key={String(getOptionValue(option)) || index}
         id={optionId}
         role="option"
@@ -609,6 +669,7 @@ export const DropdownWithSearchablePopup: React.FC<
         className={`min-w-0 cursor-pointer truncate px-3 py-2 text-sm transition-colors ${isFocused ? "bg-[var(--color-primary-background)] text-[var(--color-primary-text)]" : "hover:bg-[var(--color-secondary-background)]"} ${isSelected ? "font-medium" : ""} ${optionClassName}`}
         onClick={() => handleSelectOption(option)}
         onMouseEnter={() => setFocusedIndex(index)}
+        onFocus={() => setFocusedIndex(index)}
         tabIndex={-1}
       >
         {displayContent}
@@ -617,6 +678,20 @@ export const DropdownWithSearchablePopup: React.FC<
         )}
       </div>
     );
+  };
+
+  const renderOptionAt = (option: DropdownValue, index: number) => {
+    if (!renderOption) return defaultOptionRenderer(option, index);
+
+    const element = renderOption(option, index, handleSelectOption);
+    if (!isValidElement<React.HTMLAttributes<HTMLElement>>(element)) {
+      return element;
+    }
+
+    return cloneElement(element, {
+      id: getOptionId(index),
+      tabIndex: element.props.tabIndex ?? -1,
+    });
   };
 
   // Default no results renderer
@@ -713,11 +788,9 @@ export const DropdownWithSearchablePopup: React.FC<
                   rightIcon={<SearchIcon />}
                   aria-label={screenReaderTexts.searchInput}
                   aria-controls={listboxId}
-                  aria-activedescendant={
-                    focusedIndex >= 0
-                      ? `${listboxId}-option-${focusedIndex}`
-                      : undefined
-                  }
+                  {...(focusedIndex >= 0 && {
+                    "aria-activedescendant": getOptionId(focusedIndex),
+                  })}
                 />
               </div>
             </div>
@@ -731,22 +804,18 @@ export const DropdownWithSearchablePopup: React.FC<
               id={listboxId}
               role="listbox"
               aria-multiselectable="false"
-              aria-activedescendant={
-                focusedIndex >= 0
-                  ? `${listboxId}-option-${focusedIndex}`
-                  : undefined
-              }
+              {...(focusedIndex >= 0 && {
+                "aria-activedescendant": getOptionId(focusedIndex),
+              })}
               className={`${actionFixed ? "flex-1" : ""} overflow-x-hidden overflow-y-auto ${maxHeight} focus:outline-none`}
               tabIndex={searchable ? -1 : 0}
-              onKeyDown={!searchable ? handleKeyDown : undefined}
+              onKeyDown={handleListboxKeyDown}
             >
               {/* Render recent items first if no search term */}
-              {showRecentItems && recentItems.length > 0 && !searchTerm && (
+              {isShowingRecentItems && (
                 <>
                   {recentItems.map((item, index) =>
-                    renderOption
-                      ? renderOption(item, index, handleSelectOption)
-                      : defaultOptionRenderer(item, index),
+                    renderOptionAt(item, index),
                   )}
                 </>
               )}
@@ -756,19 +825,15 @@ export const DropdownWithSearchablePopup: React.FC<
                 ? // When searching, show filtered results or no results
                   filteredOptions.length > 0
                   ? filteredOptions.map((option, index) =>
-                      renderOption
-                        ? renderOption(option, index, handleSelectOption)
-                        : defaultOptionRenderer(option, index),
+                      renderOptionAt(option, index),
                     )
                   : renderNoResults
                     ? renderNoResults(searchTerm)
                     : defaultNoResultsRenderer()
                 : // When not searching, show all options (unless recent items are shown instead)
-                  (!showRecentItems || recentItems.length === 0) &&
+                  !isShowingRecentItems &&
                   filteredOptions.map((option, index) =>
-                    renderOption
-                      ? renderOption(option, index, handleSelectOption)
-                      : defaultOptionRenderer(option, index),
+                    renderOptionAt(option, index),
                   )}
 
               {/* Secondary action button - scrollable with content */}
