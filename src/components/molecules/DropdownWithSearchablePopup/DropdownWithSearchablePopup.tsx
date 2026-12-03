@@ -256,6 +256,16 @@ export const DropdownWithSearchablePopup: React.FC<
     setFocusedIndex(-1);
   }, [filteredOptions.length]);
 
+  useEffect(() => {
+    if (!isOpen || document.activeElement !== document.body) return;
+
+    if (searchable) {
+      document.getElementById(searchId)?.focus();
+    } else {
+      listboxRef.current?.focus();
+    }
+  }, [options, recentItems, searchTerm, isOpen, searchable, searchId]);
+
   // Calculate dropdown position when it opens (only for fixed positioning)
   useEffect(() => {
     if (!useFixedPosition) return;
@@ -286,12 +296,12 @@ export const DropdownWithSearchablePopup: React.FC<
         event.preventDefault();
         if (context === "trigger" && !isOpen) {
           openDropdown();
-        } else if (focusedIndex >= 0 && focusedIndex < filteredOptions.length) {
-          const selectedOption = filteredOptions[focusedIndex];
+        } else if (focusedIndex >= 0 && focusedIndex < visibleOptions.length) {
+          const selectedOption = visibleOptions[focusedIndex];
           handleSelectOption(selectedOption);
-        } else if (filteredOptions.length > 0 && context === "search") {
+        } else if (visibleOptions.length > 0 && context === "search") {
           // Select first option if no option is focused (search only)
-          handleSelectOption(filteredOptions[0]);
+          handleSelectOption(visibleOptions[0]);
         }
         break;
       }
@@ -303,9 +313,9 @@ export const DropdownWithSearchablePopup: React.FC<
             openDropdown();
           } else if (
             focusedIndex >= 0 &&
-            focusedIndex < filteredOptions.length
+            focusedIndex < visibleOptions.length
           ) {
-            const selectedOption = filteredOptions[focusedIndex];
+            const selectedOption = visibleOptions[focusedIndex];
             handleSelectOption(selectedOption);
           }
         }
@@ -343,14 +353,14 @@ export const DropdownWithSearchablePopup: React.FC<
         break;
       }
       case "Home": {
-        if (isOpen && visibleOptions.length > 0) {
+        if (context !== "search" && isOpen && visibleOptions.length > 0) {
           event.preventDefault();
           focusOptionAt(0);
         }
         break;
       }
       case "End": {
-        if (isOpen && visibleOptions.length > 0) {
+        if (context !== "search" && isOpen && visibleOptions.length > 0) {
           event.preventDefault();
           focusOptionAt(visibleOptions.length - 1);
         }
@@ -390,15 +400,6 @@ export const DropdownWithSearchablePopup: React.FC<
 
     setFocusedIndex(index);
     option.focus();
-
-    const label = option.textContent?.trim() ?? "";
-    const selectedAnnouncement =
-      option.getAttribute("aria-selected") === "true"
-        ? screenReaderTexts.optionSelected || ""
-        : "";
-    setAnnounceText(
-      `${label} ${selectedAnnouncement} ${index + 1} of ${visibleOptions.length}`.trim(),
-    );
   };
 
   const focusSearchInput = () => {

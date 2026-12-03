@@ -591,7 +591,7 @@ const meta: Meta<typeof DropdownWithSearchablePopup> = {
     renderOption: {
       control: false,
       description:
-        'Custom option renderer function. The dropdown wraps each result in an element with role="option" and aria-selected, so the rendered content must not set its own option role or aria-selected',
+        'Custom option renderer function, called with (option, index, onSelect, optionId). Set optionId as the id of the root element, along with role="option", aria-selected and tabIndex={-1}, so keyboard focus can reach the option. Style keyboard focus with focus classes on the same element.',
     },
     renderNoResults: {
       control: false,
