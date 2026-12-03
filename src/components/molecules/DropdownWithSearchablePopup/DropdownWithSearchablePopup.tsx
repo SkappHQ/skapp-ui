@@ -4,6 +4,8 @@ import React, {
   useEffect,
   useId,
   KeyboardEvent,
+  cloneElement,
+  isValidElement,
 } from "react";
 import DropdownArrowIcon from "../../../icons/DropdownArrowIcon";
 import { SearchIcon, PlusIcon } from "../../../icons";
@@ -123,7 +125,6 @@ export interface DropdownWithSearchablePopupProps {
         option: DropdownValue,
         index: number,
         onSelect: (option: DropdownValue) => void,
-        optionId: string,
       ) => React.ReactNode)
     | null;
   renderNoResults?: (searchTerm: string) => React.ReactNode;
@@ -679,6 +680,20 @@ export const DropdownWithSearchablePopup: React.FC<
     );
   };
 
+  const renderOptionAt = (option: DropdownValue, index: number) => {
+    if (!renderOption) return defaultOptionRenderer(option, index);
+
+    const element = renderOption(option, index, handleSelectOption);
+    if (!isValidElement<React.HTMLAttributes<HTMLElement>>(element)) {
+      return element;
+    }
+
+    return cloneElement(element, {
+      id: getOptionId(index),
+      tabIndex: element.props.tabIndex ?? -1,
+    });
+  };
+
   // Default no results renderer
   const defaultNoResultsRenderer = () => (
     <div className="self-stretch px-4 py-3 text-center font-sans text-sm font-normal text-[var(--color-secondary-icon)]">
@@ -804,14 +819,7 @@ export const DropdownWithSearchablePopup: React.FC<
               {showRecentItems && recentItems.length > 0 && !searchTerm && (
                 <>
                   {recentItems.map((item, index) =>
-                    renderOption
-                      ? renderOption(
-                          item,
-                          index,
-                          handleSelectOption,
-                          getOptionId(index),
-                        )
-                      : defaultOptionRenderer(item, index),
+                    renderOptionAt(item, index),
                   )}
                 </>
               )}
@@ -821,14 +829,7 @@ export const DropdownWithSearchablePopup: React.FC<
                 ? // When searching, show filtered results or no results
                   filteredOptions.length > 0
                   ? filteredOptions.map((option, index) =>
-                      renderOption
-                        ? renderOption(
-                            option,
-                            index,
-                            handleSelectOption,
-                            getOptionId(index),
-                          )
-                        : defaultOptionRenderer(option, index),
+                      renderOptionAt(option, index),
                     )
                   : renderNoResults
                     ? renderNoResults(searchTerm)
@@ -836,14 +837,7 @@ export const DropdownWithSearchablePopup: React.FC<
                 : // When not searching, show all options (unless recent items are shown instead)
                   (!showRecentItems || recentItems.length === 0) &&
                   filteredOptions.map((option, index) =>
-                    renderOption
-                      ? renderOption(
-                          option,
-                          index,
-                          handleSelectOption,
-                          getOptionId(index),
-                        )
-                      : defaultOptionRenderer(option, index),
+                    renderOptionAt(option, index),
                   )}
 
               {/* Secondary action button - scrollable with content */}

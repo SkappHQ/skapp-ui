@@ -591,7 +591,7 @@ const meta: Meta<typeof DropdownWithSearchablePopup> = {
     renderOption: {
       control: false,
       description:
-        'Custom option renderer function, called with (option, index, onSelect, optionId). Set optionId as the id of the root element, along with role="option", aria-selected and tabIndex={-1}, so keyboard focus can reach the option. Style keyboard focus with focus classes on the same element.',
+        'Custom option renderer function. Return a single root element and set role="option" and aria-selected on it. The dropdown adds the id and tabIndex keyboard focus needs. Style keyboard focus with focus classes on the same element.',
     },
     renderNoResults: {
       control: false,
@@ -928,12 +928,11 @@ export const CustomOptionRenderer: Story = {
     searchPlaceholder: "Search members...",
     noResultsText: "No members found",
     label: "Team Member",
-    renderOption: (option, index, onSelect, optionId) => {
+    renderOption: (option, index, onSelect) => {
       const user = option as UserOption;
       return (
         <div
           key={user.id}
-          id={optionId}
           className="flex cursor-pointer items-center gap-3 px-3 py-3 transition-colors hover:bg-gray-50"
           onClick={() => onSelect(option)}
           tabIndex={-1}
@@ -1018,13 +1017,12 @@ export const AvatarWithNameAndSelection: Story = {
     searchPlaceholder: "Search members...",
     noResultsText: "No members found",
     label: "Team Member",
-    renderOption: (option, index, onSelect, optionId) => {
+    renderOption: (option, index, onSelect) => {
       const user = option as UserOption;
 
       return (
         <div
           key={user.id}
-          id={optionId}
           className="flex cursor-pointer items-center gap-3 px-3 py-3 transition-colors hover:bg-blue-50"
           onClick={(e) => {
             e.preventDefault();
@@ -1092,13 +1090,12 @@ export const AvatarCompactView: Story = {
     label: "Team Member (Compact)",
     width: "w-64",
     popupWidth: "w-80",
-    renderOption: (option, index, onSelect, optionId) => {
+    renderOption: (option, index, onSelect) => {
       const user = option as UserOption;
 
       return (
         <div
           key={user.id}
-          id={optionId}
           className="flex cursor-pointer items-center gap-2 px-3 py-2.5 transition-colors hover:bg-gray-50"
           onClick={(e) => {
             e.preventDefault();
@@ -1152,12 +1149,11 @@ export const CountrySelector: Story = {
     searchPlaceholder: "Search countries...",
     noResultsText: "No countries found",
     label: "Country",
-    renderOption: (option, index, onSelect, optionId) => {
+    renderOption: (option, index, onSelect) => {
       const country = option as CountryOption;
       return (
         <div
           key={country.id}
-          id={optionId}
           className="flex cursor-pointer items-center gap-3 px-3 py-2 transition-colors hover:bg-gray-50"
           onClick={() => onSelect(option)}
           tabIndex={-1}
@@ -1192,12 +1188,11 @@ export const EnvironmentSelector: Story = {
     searchPlaceholder: "Search environments...",
     noResultsText: "No environments found",
     label: "Environment",
-    renderOption: (option, index, onSelect, optionId) => {
+    renderOption: (option, index, onSelect) => {
       const env = option as EnvironmentOption;
       return (
         <div
           key={env.id}
-          id={optionId}
           className="flex cursor-pointer items-center justify-between px-3 py-2 transition-colors hover:bg-gray-50"
           onClick={() => onSelect(option)}
           tabIndex={-1}
@@ -1238,12 +1233,11 @@ export const LongList: Story = {
     noResultsText: "No users found",
     label: "User (50 items)",
     maxHeight: "max-h-48",
-    renderOption: (option, index, onSelect, optionId) => {
+    renderOption: (option, index, onSelect) => {
       const user = option as LongListUserOption;
       return (
         <div
           key={user.id}
-          id={optionId}
           className="flex cursor-pointer items-center gap-3 px-3 py-2 transition-colors hover:bg-gray-50"
           onClick={() => onSelect(option)}
           tabIndex={-1}
@@ -1284,12 +1278,11 @@ export const MixedContent: Story = {
     searchPlaceholder: "Search file types...",
     noResultsText: "No file types found",
     label: "File Type",
-    renderOption: (option, index, onSelect, optionId) => {
+    renderOption: (option, index, onSelect) => {
       const item = option as MixedContentOption;
       return (
         <div
           key={item.id}
-          id={optionId}
           className="group flex cursor-pointer items-center justify-between px-3 py-2 transition-colors hover:bg-gray-50"
           onClick={() => onSelect(option)}
           tabIndex={-1}
