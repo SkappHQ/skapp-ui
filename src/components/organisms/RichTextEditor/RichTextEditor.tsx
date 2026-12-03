@@ -311,12 +311,12 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
           style:
             "background-color: #DEEBFF; border-radius: 4px; padding: 2px 6px; color: inherit; text-decoration: none; font-family: var(--app-font); font-weight: 500;",
         },
-        renderHTML({ options, node }) {
+        renderHTML({ options, node, suggestion }) {
           return [
             "span",
             options.HTMLAttributes,
-            ["span", { "aria-hidden": "true" }, "@"],
-            node.attrs.label,
+            ["span", { "aria-hidden": "true" }, suggestion?.char ?? "@"],
+            node.attrs.label ?? node.attrs.id,
           ];
         },
         suggestion: renderMentionSuggestions(),
