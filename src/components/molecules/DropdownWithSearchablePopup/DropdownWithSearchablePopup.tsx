@@ -314,6 +314,7 @@ export const DropdownWithSearchablePopup: React.FC<
       case "Escape": {
         if (isOpen) {
           event.preventDefault();
+          event.nativeEvent.stopImmediatePropagation();
           closeDropdown();
           buttonRef.current?.focus();
         }
@@ -426,13 +427,9 @@ export const DropdownWithSearchablePopup: React.FC<
         break;
       case "ArrowUp":
         event.preventDefault();
-        if (currentIndex === 0 && searchable) {
-          focusSearchInput();
-        } else {
-          focusOptionAt(
-            (currentIndex - 1 + visibleOptions.length) % visibleOptions.length,
-          );
-        }
+        focusOptionAt(
+          (currentIndex - 1 + visibleOptions.length) % visibleOptions.length,
+        );
         break;
       case "Home":
         event.preventDefault();
@@ -449,6 +446,7 @@ export const DropdownWithSearchablePopup: React.FC<
         break;
       case "Escape":
         event.preventDefault();
+        event.nativeEvent.stopImmediatePropagation();
         closeDropdown();
         buttonRef.current?.focus();
         break;
@@ -458,17 +456,6 @@ export const DropdownWithSearchablePopup: React.FC<
           focusSearchInput();
         } else {
           closeDropdown();
-        }
-        break;
-      default:
-        if (
-          searchable &&
-          event.key.length === 1 &&
-          !event.ctrlKey &&
-          !event.metaKey &&
-          !event.altKey
-        ) {
-          focusSearchInput();
         }
         break;
     }
