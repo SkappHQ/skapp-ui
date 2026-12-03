@@ -36,6 +36,7 @@ export default {
     placeholderHint: { control: "text" },
     placeholderDays: { control: { type: "number", min: 1 } },
     todayButtonLabel: { control: "object" },
+    offDays: { control: "object" },
   },
   args: {
     "aria-label": "Timeline",

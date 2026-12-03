@@ -168,7 +168,7 @@ const DEFAULT_DAY_WIDTH_BY_ZOOM: Record<TimelineGridZoom, number> = {
  * @param renderRowContent - Renders content inside each row, with date helpers
  * @param renderOverlay - Renders content across all rows (e.g. GanttDependencyArrow), positioned relative to the top of the grid body
  * @param todayButtonLabel - Accessible names of the arrow button when today is to the left (`back`) or right (`forward`). Enables the button
- * @param offDays - Days greyed out across the rows, e.g. weekends and holidays. Their day numbers are boxed, and a day's `label` is shown when hovering its number
+ * @param offDays - Days greyed out across the rows, e.g. weekends and holidays. Their day numbers are boxed, and a day's `label` is shown when hovering its number, so only for days that have a number in the lower row (every day at week zoom). Several entries for the same day are drawn once, keeping the first label given
  * @param leaves - Days people are on leave. Leave days get an amber line under them and, at week zoom, amber day numbers. Each upper-row period shows how many people are on leave in it at its right end, kept in view while the period is scrolled
  * @param getLeaveCountLabel - Accessible text of a leave count badge, e.g. "2 people on leave"
  * @param getQuarterLabel - Label of a quarter (1 to 4): with `year` for the upper row at quarter zoom (e.g. "Q4 2026"), without it for the lower row at year zoom (e.g. "Q1")
@@ -345,11 +345,13 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
     [dayWidth, rangeStart],
   );
 
-  const offDayByTime = new Map(
-    offDays.map((offDay) => [startOfDay(offDay.date).getTime(), offDay]),
-  );
-  const offDayIndexes = offDays
-    .map((offDay) => differenceInCalendarDays(offDay.date, rangeStart))
+  const offDayLabels = new Map<number, string | undefined>();
+  offDays.forEach((offDay) => {
+    const time = startOfDay(offDay.date).getTime();
+    offDayLabels.set(time, offDayLabels.get(time) ?? offDay.label);
+  });
+  const offDayIndexes = [...offDayLabels.keys()]
+    .map((time) => differenceInCalendarDays(new Date(time), rangeStart))
     .filter((index) => index >= 0 && index < totalDays);
   const leaveDayTimes = new Set(
     leaves.map((leave) => startOfDay(leave.date).getTime()),
@@ -501,16 +503,16 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
               />
             ))}
             {ticks.map((tick) => {
-              const offDay = offDayByTime.get(tick.time);
+              const isOffDay = offDayLabels.has(tick.time);
               return (
                 <span
                   key={tick.key}
-                  title={offDay?.label}
+                  title={offDayLabels.get(tick.time)}
                   className={`body3 absolute top-0 flex h-full -translate-x-1/2 items-center ${leaveDayTimes.has(tick.time) ? "text-semantic-amber-text" : "text-tertiary-text"}`}
                   style={{ left: tick.left + dayWidth / 2 }}
                 >
                   <span
-                    className={`flex h-5 min-w-5 items-center justify-center rounded-md px-1 ${offDay ? "border-border-surface-secondary border bg-white" : ""}`}
+                    className={`flex h-5 min-w-5 items-center justify-center rounded-md px-1 ${isOffDay ? "border-border-surface-secondary border bg-white" : ""}`}
                   >
                     {tick.label}
                   </span>
