@@ -21,6 +21,7 @@ const RichTextEditorToolbarButton = React.forwardRef<
       onClick={onClick}
       disabled={disabled}
       title={title}
+      aria-label={title}
       ref={ref}
       className={`flex h-[28px] w-[28px] items-center justify-center ${className || ""}`}
       style={{

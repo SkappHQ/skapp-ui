@@ -83,6 +83,7 @@ export interface RichTextEditorTextsProps {
 }
 
 export interface RichTextEditorAriaLabels {
+  editor?: string;
   task?: string;
   checked?: string;
   unchecked?: string;
@@ -310,6 +311,14 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
           style:
             "background-color: #DEEBFF; border-radius: 4px; padding: 2px 6px; color: inherit; text-decoration: none; font-family: var(--app-font); font-weight: 500;",
         },
+        renderHTML({ options, node }) {
+          return [
+            "span",
+            options.HTMLAttributes,
+            ["span", { "aria-hidden": "true" }, "@"],
+            node.attrs.label,
+          ];
+        },
         suggestion: renderMentionSuggestions(),
       }),
       Link.configure({
@@ -339,6 +348,9 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
       attributes: {
         placeholder: placeholder,
         style: "font-family: var(--app-font);",
+        role: "textbox",
+        "aria-multiline": "true",
+        ...(ariaLabels?.editor && { "aria-label": ariaLabels.editor }),
       },
     },
   });
