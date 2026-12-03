@@ -6,6 +6,7 @@ export type {
   TimelineGridZoom,
   TimelineGridTodayButtonLabel,
   TimelineGridOffDay,
+  TimelineGridLeave,
 } from "./TimelineGrid";
 
 export { default as GanttTodayLine } from "./GanttTodayLine";
