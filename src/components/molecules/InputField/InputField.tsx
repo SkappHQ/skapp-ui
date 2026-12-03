@@ -1,5 +1,6 @@
 import React, {
   useId,
+  useRef,
   useState,
   useEffect,
   InputHTMLAttributes,
@@ -35,6 +36,7 @@ export interface InputFieldStyleOverrides {
   captionContainer?: string;
   inputWrapper?: string;
   input?: string;
+  suffix?: string;
 }
 
 // Individual style customization props for common use cases
@@ -69,6 +71,8 @@ export interface InputFieldProps
   // Icon props
   leftIcon?: React.ReactNode;
   rightIcon?: React.ReactNode;
+
+  suffix?: string;
 
   // Tooltip props
   tooltipContent?: string;
@@ -114,6 +118,7 @@ const SIZE_STYLES = {
   sm: {
     container: `${COMMON_STYLES.containerBase} gap-0.5`,
     input: "py-2.5 body2",
+    suffix: "body2",
     label: COMMON_STYLES.labelText,
     icon: "w-4 h-4",
     iconContainer: "w-5 h-5",
@@ -124,6 +129,7 @@ const SIZE_STYLES = {
   md: {
     container: `${COMMON_STYLES.containerBase} gap-1`,
     input: "py-3 body1",
+    suffix: "body1",
     label: COMMON_STYLES.labelText,
     icon: "w-5 h-5",
     iconContainer: "w-6 h-6",
@@ -134,6 +140,7 @@ const SIZE_STYLES = {
   lg: {
     container: `${COMMON_STYLES.containerBase} gap-1`,
     input: "py-4 body1",
+    suffix: "body1",
     label: COMMON_STYLES.labelText,
     icon: "w-5 h-5",
     iconContainer: "w-6 h-6",
@@ -158,6 +165,7 @@ const STATE_STYLES = {
     input: `${COMMON_STYLES.bgError} text-semantic-red-accent placeholder:text-semantic-red-accent`,
     label: "text-semantic-red-accent",
     caption: "text-semantic-red-accent",
+    suffix: "text-semantic-red-accent",
     iconColor: "text-semantic-red-accent",
   },
   pressed: {
@@ -167,6 +175,7 @@ const STATE_STYLES = {
     input: `${COMMON_STYLES.bgDefault} ${COMMON_STYLES.textDefault} ${COMMON_STYLES.textPlaceholder}`,
     label: COMMON_STYLES.textDefault,
     caption: COMMON_STYLES.textCaption,
+    suffix: "text-secondary-text",
     iconColor: COMMON_STYLES.textDefault,
   },
   filled: {
@@ -176,6 +185,7 @@ const STATE_STYLES = {
     input: `${COMMON_STYLES.bgDefault} ${COMMON_STYLES.textDefault} ${COMMON_STYLES.textPlaceholder}`,
     label: COMMON_STYLES.textDefault,
     caption: COMMON_STYLES.textCaption,
+    suffix: "text-secondary-text",
     iconColor: COMMON_STYLES.textDefault,
   },
   disabled: {
@@ -185,6 +195,7 @@ const STATE_STYLES = {
     input: `${COMMON_STYLES.bgDefault} text-secondary-icon ${COMMON_STYLES.textPlaceholder} cursor-not-allowed`,
     label: "text-secondary-icon",
     caption: COMMON_STYLES.textCaption,
+    suffix: "text-secondary-icon",
     iconColor: "text-neutral-400",
   },
   default: {
@@ -194,6 +205,7 @@ const STATE_STYLES = {
     input: `${COMMON_STYLES.bgDefault} ${COMMON_STYLES.textDefault} ${COMMON_STYLES.textPlaceholder}`,
     label: COMMON_STYLES.textDefault,
     caption: COMMON_STYLES.textCaption,
+    suffix: "text-secondary-text",
     iconColor: COMMON_STYLES.textDefault,
   },
 } as const;
@@ -213,6 +225,7 @@ const STATE_STYLES = {
  * @param tooltipPosition - Position of the tooltip relative to the info icon (default: "top")
  * @param leftIcon - React element to display on the left side of the input
  * @param rightIcon - React element to display on the right side of the input
+ * @param suffix - Fixed text shown after the value, such as ".skapp.com"
  * @param className - Additional CSS classes to apply to the root container
  * @param styleOverrides - Advanced style customization for different parts of the component
  * @param customStyles - Common style customizations (borderRadius, background, border, etc.)
@@ -235,9 +248,11 @@ const InputField: FC<InputFieldProps> = ({
   fullWidth = false,
   leftIcon,
   rightIcon,
+  suffix,
   variant = "md",
   ariaLabelTooltipButton,
   ariaLabelClearButton,
+  "aria-describedby": ariaDescribedBy,
   ...rest // Capture all other native HTML input attributes
 }) => {
   // IDs and refs
@@ -245,6 +260,8 @@ const InputField: FC<InputFieldProps> = ({
   const finalId = rest.id || inputId;
   const helperId = `${finalId}-helper`;
   const errorId = `${finalId}-error`;
+  const suffixId = `${finalId}-suffix`;
+  const inputRef = useRef<HTMLInputElement>(null);
 
   // State management
   const [isFocused, setIsFocused] = useState(false);
@@ -321,9 +338,16 @@ const InputField: FC<InputFieldProps> = ({
     setHasValue(false);
   };
 
+  const handleSuffixClick = () => {
+    inputRef.current?.focus();
+  };
+
   // Accessibility setup
   const buildAriaDescribedBy = () => {
-    let describedBy = rest?.["aria-describedby"] || "";
+    let describedBy = ariaDescribedBy || "";
+    if (suffix) {
+      describedBy = describedBy ? `${describedBy} ${suffixId}` : suffixId;
+    }
     if (helperText) {
       describedBy = describedBy ? `${describedBy} ${helperId}` : helperId;
     }
@@ -528,8 +552,9 @@ const InputField: FC<InputFieldProps> = ({
           {renderIcon(leftIcon, "left")}
 
           {/* Input Field */}
-          <div className={`flex flex-1 items-center justify-start px-0`}>
+          <div className="flex min-w-0 flex-1 items-center justify-start px-0">
             <input
+              ref={inputRef}
               id={finalId}
               aria-describedby={describedBy || undefined}
               aria-invalid={actualState === "error" ? "true" : undefined}
@@ -555,6 +580,19 @@ const InputField: FC<InputFieldProps> = ({
               </button>
             )}
           </div>
+
+          {suffix && (
+            <span
+              id={suffixId}
+              className={
+                styleOverrides?.suffix ||
+                `${currentSize.suffix} ${stateStyles.suffix} ml-1 shrink-0 cursor-text whitespace-nowrap`
+              }
+              onClick={handleSuffixClick}
+            >
+              {suffix}
+            </span>
+          )}
 
           {/* Right Icon (hide if clear button is shown) */}
           {!showClearButton && renderIcon(rightIcon, "right")}

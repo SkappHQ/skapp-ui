@@ -60,3 +60,6 @@ export * from "./Pagination";
 export * from "./PageSizeSelector";
 export * from "./ContactNumberInput";
 export * from "./MultiSelectSearchDropdown";
+export * from "./PasswordInputField";
+export * from "./PasswordStrengthChecklist";
+export * from "./OtpInput";
