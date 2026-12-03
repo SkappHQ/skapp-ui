@@ -115,6 +115,7 @@ export interface DayRun {
   lastIndex: number;
 }
 
+/** Groups day indexes into runs of consecutive days, sorted and without repeats, e.g. `[3, 1, 2, 7]` -> `[{ firstIndex: 1, lastIndex: 3 }, { firstIndex: 7, lastIndex: 7 }]`. */
 export const getDayRuns = (dayIndexes: number[]): DayRun[] => {
   const runs: DayRun[] = [];
   [...new Set(dayIndexes)]

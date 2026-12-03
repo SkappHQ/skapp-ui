@@ -57,6 +57,11 @@ interface GanttBarSegment extends DayRun {
 }
 
 const SEGMENT_GAP = 4;
+const SEGMENT_GAP_MAX_DAY_SHARE = 1 / 4;
+const SEGMENT_CLASSES = {
+  leave: "border-lemon-solstice bg-leave-hatch",
+  work: "border-(--gantt-border) bg-(--gantt-fill)",
+};
 const EDGE_MIN_BAR_WIDTH = 12;
 const EDGE_NARROW_BAR_WIDTH = 24;
 
@@ -207,7 +212,10 @@ const GanttBar: React.FC<GanttBarProps> = ({
   const hasLeave = segments.some((segment) => segment.isLeave);
   const rangeText = formatter.formatRange(previewStart, previewEnd);
   const tooltipText = getTooltipText?.(rangeText, hasLeave) ?? rangeText;
-  const segmentGap = Math.min(SEGMENT_GAP, dayWidth / 4);
+  const segmentGap = Math.min(
+    SEGMENT_GAP,
+    dayWidth * SEGMENT_GAP_MAX_DAY_SHARE,
+  );
   const isLinkable = !!onLinkStart && !isDisabled;
   const isEdgeVisible = !isDisabled && barWidth >= EDGE_MIN_BAR_WIDTH;
   const isNarrow = barWidth < EDGE_NARROW_BAR_WIDTH;
@@ -361,7 +369,7 @@ const GanttBar: React.FC<GanttBarProps> = ({
             return (
               <span
                 key={segment.firstIndex}
-                className={`absolute inset-y-0 rounded-md border ${segment.isLeave ? "border-lemon-solstice bg-[repeating-linear-gradient(135deg,var(--color-lemon-solstice)_0_1.5px,var(--color-semantic-amber-background)_1.5px_5px)]" : "border-(--gantt-border) bg-(--gantt-fill)"}`}
+                className={`absolute inset-y-0 rounded-md border ${SEGMENT_CLASSES[segment.isLeave ? "leave" : "work"]}`}
                 style={{ left: segmentLeft, width: segmentRight - segmentLeft }}
               />
             );

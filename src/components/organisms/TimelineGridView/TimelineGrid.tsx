@@ -1,10 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import ChevronLeftIcon from "../../../icons/ChevronLeftIcon";
 import ChevronRightIcon from "../../../icons/ChevronRightIcon";
-import LeaveIcon from "../../../icons/LeaveIcon";
 import IconButton from "../../atoms/IconButton/IconButton";
 import GanttPlaceholder from "./GanttPlaceholder";
 import GanttTodayLine from "./GanttTodayLine";
+import TimelineLeaveCount from "./TimelineLeaveCount";
 import {
   addDays,
   addMonths,
@@ -52,6 +52,18 @@ export interface TimelineGridLeave {
   date: Date;
 }
 
+/** Leave days and the accessible text of each period's leave count badge, e.g. `(count) => \`${count} people on leave\``. */
+export interface TimelineGridLeaves {
+  days: TimelineGridLeave[];
+  getCountLabel: (count: number) => string;
+}
+
+/** First and last day the grid renders, both inclusive. */
+export interface TimelineGridRange {
+  start: Date;
+  end: Date;
+}
+
 interface TimelineGridPeriod {
   key: string;
   date: Date;
@@ -59,25 +71,18 @@ interface TimelineGridPeriod {
   width: number;
 }
 
-interface TimelineLeaveCountProps {
-  count: number;
-  label?: string;
+interface TimelineGridScale {
+  periods: TimelineGridPeriod[];
+  subPeriods: TimelineGridPeriod[];
+  tickDates: Date[];
 }
 
-const TimelineLeaveCount: React.FC<TimelineLeaveCountProps> = ({
-  count,
-  label,
-}) => (
-  <span
-    role="img"
-    aria-label={label}
-    title={label}
-    className="bg-semantic-amber-background border-lemon-solstice text-semantic-amber-text body3 flex items-center gap-1 rounded-full border px-2 py-0.5"
-  >
-    <LeaveIcon width={14} height={14} aria-hidden="true" />
-    {count}
-  </span>
-);
+interface TimelineGridScrollAnchor {
+  zoom: TimelineGridZoom;
+  dayWidth: number;
+  todayTime?: number;
+  rangeStart: Date;
+}
 
 /** A row of the grid, positioned relative to the top of the grid body. */
 export interface TimelineGridRow {
@@ -125,9 +130,9 @@ export interface TimelineGridProps
   ) => React.ReactNode;
   todayButtonLabel?: TimelineGridTodayButtonLabel;
   offDays?: TimelineGridOffDay[];
-  leaves?: TimelineGridLeave[];
-  getLeaveCountLabel?: (count: number) => string;
+  leaves?: TimelineGridLeaves;
   getQuarterLabel?: (quarter: number, year?: number) => string;
+  onRangeChange?: (range: TimelineGridRange) => void;
   className?: string;
 }
 
@@ -138,12 +143,44 @@ const DEFAULT_DAY_WIDTH_BY_ZOOM: Record<TimelineGridZoom, number> = {
   year: 1,
 };
 
+const TODAY_VIEWPORT_SHARE = 1 / 3;
+
+const DAY_NUMBER_TEXT_CLASSES = {
+  leave: "text-semantic-amber-text",
+  regular: "text-tertiary-text",
+};
+
+const DAY_NUMBER_BOX_CLASSES = {
+  offDay: "border-border-surface-secondary border bg-white",
+  workday: "",
+};
+
+const getZoomRange = (
+  zoom: TimelineGridZoom,
+  firstDay: Date,
+  lastDay: Date,
+): TimelineGridRange => {
+  switch (zoom) {
+    case "week":
+    case "month":
+      return {
+        start: startOfWeek(startOfMonth(firstDay)),
+        end: endOfMonth(lastDay),
+      };
+    case "quarter":
+      return { start: startOfQuarter(firstDay), end: endOfQuarter(lastDay) };
+    case "year":
+      return { start: startOfYear(firstDay), end: endOfYear(lastDay) };
+  }
+};
+
 /**
  * A horizontally scrolling timeline with a two-row header, divider lines,
  * optional rows and a today line. The upper row groups the lower row: weeks
  * over days at week zoom, months over week starts at month zoom, quarters over
  * months at quarter zoom and years over quarters at year zoom. It scrolls to
- * show today when mounted or when the zoom changes. When today is scrolled out of view, a round
+ * show today when mounted or when the zoom or today changes; when the range
+ * grows because the grid got wider, the visible dates stay in place. When today is scrolled out of view, a round
  * arrow button at the bottom points towards it and scrolls back to it.
  *
  * Rows are positioned by the caller, so they can mirror another list's rows.
@@ -169,9 +206,9 @@ const DEFAULT_DAY_WIDTH_BY_ZOOM: Record<TimelineGridZoom, number> = {
  * @param renderOverlay - Renders content across all rows (e.g. GanttDependencyArrow), positioned relative to the top of the grid body
  * @param todayButtonLabel - Accessible names of the arrow button when today is to the left (`back`) or right (`forward`). Enables the button
  * @param offDays - Days greyed out across the rows, e.g. weekends and holidays. Their day numbers are boxed, and a day's `label` is shown when hovering its number, so only for days that have a number in the lower row (every day at week zoom). Several entries for the same day are drawn once, keeping the first label given
- * @param leaves - Days people are on leave. Leave days get an amber line under them and, at week zoom, amber day numbers. Each upper-row period shows how many people are on leave in it at its right end, kept in view while the period is scrolled
- * @param getLeaveCountLabel - Accessible text of a leave count badge, e.g. "2 people on leave"
+ * @param leaves - Days people are on leave (`days`) and the accessible text of the leave count badge (`getCountLabel`). Leave days get an amber line under them and, at week zoom, amber day numbers. Each upper-row period shows how many people are on leave in it at its right end, kept in view while the period is scrolled
  * @param getQuarterLabel - Label of a quarter (1 to 4): with `year` for the upper row at quarter zoom (e.g. "Q4 2026"), without it for the lower row at year zoom (e.g. "Q1")
+ * @param onRangeChange - Called with the first and last rendered day on mount and whenever they change, e.g. to fetch leave or holidays for the whole range. The range can be wider than `monthsBefore` / `monthsAfter`
  * @param className - Additional CSS classes for the scroll container
  * @returns TSX.Element - Rendered timeline grid
  */
@@ -195,15 +232,16 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
   renderOverlay,
   todayButtonLabel,
   offDays = [],
-  leaves = [],
-  getLeaveCountLabel,
+  leaves,
   getQuarterLabel,
+  onRangeChange,
   className = "",
   "aria-label": ariaLabel,
   onScroll,
   ...rest
 }) => {
   const scrollRef = useRef<HTMLDivElement>(null);
+  const scrollAnchorRef = useRef<TimelineGridScrollAnchor | null>(null);
   const [todayDirection, setTodayDirection] = useState<TodayDirection | null>(
     null,
   );
@@ -227,86 +265,111 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
 
   const isTodayMarked = zoom === "week" || zoom === "month";
 
-  const { rangeStart, periods, subPeriods, ticks, totalWidth, todayLeft } =
-    useMemo(() => {
-      const today = todayTime === undefined ? new Date() : new Date(todayTime);
-      const firstDay = new Date(
-        Math.min(
-          addMonths(today, -monthsBefore).getTime(),
-          addDays(today, -Math.ceil(viewportWidth / 3 / dayWidth)).getTime(),
-        ),
-      );
-      const lastDay = new Date(
-        Math.max(
-          addMonths(today, monthsAfter).getTime(),
-          addDays(
-            today,
-            Math.ceil((viewportWidth * 2) / 3 / dayWidth),
-          ).getTime(),
-        ),
-      );
-      const rangeByZoom: Record<TimelineGridZoom, [Date, Date]> = {
-        week: [startOfWeek(startOfMonth(firstDay)), endOfMonth(lastDay)],
-        month: [startOfWeek(startOfMonth(firstDay)), endOfMonth(lastDay)],
-        quarter: [startOfQuarter(firstDay), endOfQuarter(lastDay)],
-        year: [startOfYear(firstDay), endOfYear(lastDay)],
+  const {
+    rangeStart,
+    rangeEnd,
+    periods,
+    subPeriods,
+    ticks,
+    totalWidth,
+    todayLeft,
+    todayLabel,
+  } = useMemo(() => {
+    const today = todayTime === undefined ? new Date() : new Date(todayTime);
+    const firstDay = new Date(
+      Math.min(
+        addMonths(today, -monthsBefore).getTime(),
+        addDays(
+          today,
+          -Math.ceil((viewportWidth * TODAY_VIEWPORT_SHARE) / dayWidth),
+        ).getTime(),
+      ),
+    );
+    const lastDay = new Date(
+      Math.max(
+        addMonths(today, monthsAfter).getTime(),
+        addDays(
+          today,
+          Math.ceil((viewportWidth * (1 - TODAY_VIEWPORT_SHARE)) / dayWidth),
+        ).getTime(),
+      ),
+    );
+    const { start, end } = getZoomRange(zoom, firstDay, lastDay);
+    const offset = (date: Date) =>
+      differenceInCalendarDays(date, start) * dayWidth;
+    const toPeriod = (periodStart: Date, periodEnd: Date) => {
+      const segmentStart = periodStart < start ? start : periodStart;
+      const segmentEnd = periodEnd > end ? end : periodEnd;
+      return {
+        key: periodStart.toISOString(),
+        date: periodStart,
+        left: offset(segmentStart),
+        width:
+          (differenceInCalendarDays(segmentEnd, segmentStart) + 1) * dayWidth,
       };
-      const [start, end] = rangeByZoom[zoom];
-      const offset = (date: Date) =>
-        differenceInCalendarDays(date, start) * dayWidth;
-      const toPeriod = (periodStart: Date, periodEnd: Date) => {
-        const segmentStart = periodStart < start ? start : periodStart;
-        const segmentEnd = periodEnd > end ? end : periodEnd;
-        return {
-          key: periodStart.toISOString(),
-          date: periodStart,
-          left: offset(segmentStart),
-          width:
-            (differenceInCalendarDays(segmentEnd, segmentStart) + 1) * dayWidth,
-        };
-      };
-      const weeks = eachWeekOfInterval(start, end).map((week) =>
+    };
+    const getWeeks = () =>
+      eachWeekOfInterval(start, end).map((week) =>
         toPeriod(week, addDays(week, 6)),
       );
-      const months = eachMonthOfInterval(start, end).map((month) =>
+    const getMonths = () =>
+      eachMonthOfInterval(start, end).map((month) =>
         toPeriod(month, endOfMonth(month)),
       );
-      const quarters = eachQuarterOfInterval(start, end).map((quarter) =>
+    const getQuarters = () =>
+      eachQuarterOfInterval(start, end).map((quarter) =>
         toPeriod(quarter, endOfQuarter(quarter)),
       );
-      const years = eachYearOfInterval(start, end).map((year) =>
+    const getYears = () =>
+      eachYearOfInterval(start, end).map((year) =>
         toPeriod(year, endOfYear(year)),
       );
-      const periodsByZoom: Record<
-        TimelineGridZoom,
-        [TimelineGridPeriod[], TimelineGridPeriod[]]
-      > = {
-        week: [weeks, []],
-        month: [months, []],
-        quarter: [quarters, months],
-        year: [years, quarters],
-      };
-      const tickDatesByZoom: Record<TimelineGridZoom, Date[]> = {
-        week: eachDayOfInterval(start, end),
-        month: eachWeekOfInterval(start, end),
-        quarter: [],
-        year: [],
-      };
+    const getScale = (): TimelineGridScale => {
+      switch (zoom) {
+        case "week":
+          return {
+            periods: getWeeks(),
+            subPeriods: [],
+            tickDates: eachDayOfInterval(start, end),
+          };
+        case "month":
+          return {
+            periods: getMonths(),
+            subPeriods: [],
+            tickDates: eachWeekOfInterval(start, end),
+          };
+        case "quarter":
+          return {
+            periods: getQuarters(),
+            subPeriods: getMonths(),
+            tickDates: [],
+          };
+        case "year":
+          return {
+            periods: getYears(),
+            subPeriods: getQuarters(),
+            tickDates: [],
+          };
+      }
+    };
+    const scale = getScale();
 
-      return {
-        rangeStart: start,
-        periods: periodsByZoom[zoom][0],
-        subPeriods: periodsByZoom[zoom][1],
-        ticks: tickDatesByZoom[zoom].map((date) => ({
-          key: date.toISOString(),
-          time: date.getTime(),
-          label: String(date.getDate()),
-          left: offset(date),
-        })),
-        totalWidth: (differenceInCalendarDays(end, start) + 1) * dayWidth,
-        todayLeft: offset(today) + dayWidth / 2,
-      };
-    }, [zoom, dayWidth, todayTime, monthsBefore, monthsAfter, viewportWidth]);
+    return {
+      rangeStart: start,
+      rangeEnd: end,
+      periods: scale.periods,
+      subPeriods: scale.subPeriods,
+      ticks: scale.tickDates.map((date) => ({
+        key: date.toISOString(),
+        time: date.getTime(),
+        label: String(date.getDate()),
+        left: offset(date),
+      })),
+      totalWidth: (differenceInCalendarDays(end, start) + 1) * dayWidth,
+      todayLeft: offset(today) + dayWidth / 2,
+      todayLabel: String(today.getDate()),
+    };
+  }, [zoom, dayWidth, todayTime, monthsBefore, monthsAfter, viewportWidth]);
 
   const labelFormatters = useMemo(
     () => ({
@@ -319,13 +382,16 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
   );
 
   const getPeriodLabel = (date: Date) => {
-    const labelByZoom: Record<TimelineGridZoom, () => string | undefined> = {
-      week: () => labelFormatters.week.formatRange(date, addDays(date, 6)),
-      month: () => labelFormatters.month.format(date),
-      quarter: () => getQuarterLabel?.(getQuarter(date), date.getFullYear()),
-      year: () => labelFormatters.year.format(date),
-    };
-    return labelByZoom[zoom]();
+    switch (zoom) {
+      case "week":
+        return labelFormatters.week.formatRange(date, addDays(date, 6));
+      case "month":
+        return labelFormatters.month.format(date);
+      case "quarter":
+        return getQuarterLabel?.(getQuarter(date), date.getFullYear());
+      case "year":
+        return labelFormatters.year.format(date);
+    }
   };
 
   const getSubPeriodLabel = (date: Date) =>
@@ -336,9 +402,9 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
   const canPlace = !!onPlaceRow;
   const totalDays = Math.round(totalWidth / dayWidth);
   const todayDay = Math.round((todayLeft - dayWidth / 2) / dayWidth);
-  const todayLabel = isTodayMarked
-    ? String(addDays(rangeStart, todayDay).getDate())
-    : undefined;
+  const todayMarkerLabel = isTodayMarked ? todayLabel : undefined;
+  const rangeStartTime = rangeStart.getTime();
+  const rangeEndTime = rangeEnd.getTime();
 
   const getOffset = useMemo(
     () => (date: Date) => differenceInCalendarDays(date, rangeStart) * dayWidth,
@@ -354,15 +420,18 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
     .map((time) => differenceInCalendarDays(new Date(time), rangeStart))
     .filter((index) => index >= 0 && index < totalDays);
   const leaveDayTimes = new Set(
-    leaves.map((leave) => startOfDay(leave.date).getTime()),
+    leaves?.days.map((leave) => startOfDay(leave.date).getTime()),
   );
   const leaveDayIndexes = [...leaveDayTimes]
     .map((time) => differenceInCalendarDays(new Date(time), rangeStart))
     .filter((index) => index >= 0 && index < totalDays);
   const leaveRuns = getDayRuns(leaveDayIndexes);
-  const countPeopleOnLeave = (period: TimelineGridPeriod) =>
+  const countPeopleOnLeave = (
+    leaveDays: TimelineGridLeave[],
+    period: TimelineGridPeriod,
+  ) =>
     new Set(
-      leaves
+      leaveDays
         .filter((leave) => {
           const left = getOffset(leave.date);
           return left >= period.left && left < period.left + period.width;
@@ -390,7 +459,7 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
   };
 
   const getTodayScrollLeft = (container: HTMLDivElement) =>
-    Math.max(todayLeft - container.clientWidth / 3, 0);
+    Math.max(todayLeft - container.clientWidth * TODAY_VIEWPORT_SHARE, 0);
 
   const handleTodayClick = () => {
     const container = scrollRef.current;
@@ -404,11 +473,26 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
 
   useEffect(() => {
     const container = scrollRef.current;
+    const anchor = scrollAnchorRef.current;
     if (container) {
-      container.scrollLeft = getTodayScrollLeft(container);
+      const isSameView =
+        anchor?.zoom === zoom &&
+        anchor.dayWidth === dayWidth &&
+        anchor.todayTime === todayTime;
+      if (isSameView) {
+        container.scrollLeft +=
+          differenceInCalendarDays(anchor.rangeStart, rangeStart) * dayWidth;
+      } else {
+        container.scrollLeft = getTodayScrollLeft(container);
+      }
     }
+    scrollAnchorRef.current = { zoom, dayWidth, todayTime, rangeStart };
     updateTodayDirection();
   }, [todayLeft, rangeStart]);
+
+  useEffect(() => {
+    onRangeChange?.({ start: rangeStart, end: rangeEnd });
+  }, [rangeStartTime, rangeEndTime]);
 
   useEffect(() => {
     const container = scrollRef.current;
@@ -455,7 +539,9 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
             style={{ height: headerRowHeight }}
           >
             {periods.map((period) => {
-              const leaveCount = countPeopleOnLeave(period);
+              const leaveCount = leaves
+                ? countPeopleOnLeave(leaves.days, period)
+                : 0;
               return (
                 <div
                   key={period.key}
@@ -464,11 +550,11 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
                 >
                   {period.width >= minMonthLabelWidth &&
                     getPeriodLabel(period.date)}
-                  {leaveCount > 0 && (
+                  {leaves && leaveCount > 0 && (
                     <span className="sticky right-2 ml-auto">
                       <TimelineLeaveCount
                         count={leaveCount}
-                        label={getLeaveCountLabel?.(leaveCount)}
+                        label={leaves.getCountLabel(leaveCount)}
                       />
                     </span>
                   )}
@@ -508,11 +594,11 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
                 <span
                   key={tick.key}
                   title={offDayLabels.get(tick.time)}
-                  className={`body3 absolute top-0 flex h-full -translate-x-1/2 items-center ${leaveDayTimes.has(tick.time) ? "text-semantic-amber-text" : "text-tertiary-text"}`}
+                  className={`body3 absolute top-0 flex h-full -translate-x-1/2 items-center ${DAY_NUMBER_TEXT_CLASSES[leaveDayTimes.has(tick.time) ? "leave" : "regular"]}`}
                   style={{ left: tick.left + dayWidth / 2 }}
                 >
                   <span
-                    className={`flex h-5 min-w-5 items-center justify-center rounded-md px-1 ${isOffDay ? "border-border-surface-secondary border bg-white" : ""}`}
+                    className={`flex h-5 min-w-5 items-center justify-center rounded-md px-1 ${DAY_NUMBER_BOX_CLASSES[isOffDay ? "offDay" : "workday"]}`}
                   >
                     {tick.label}
                   </span>
@@ -622,7 +708,7 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
           <GanttTodayLine
             left={todayLeft}
             top={headerRowHeight}
-            label={todayLabel}
+            label={todayMarkerLabel}
             isMarkerVisible={isTodayMarked}
           />
         </div>

@@ -36,7 +36,6 @@ export default {
     placeholderHint: { control: "text" },
     placeholderDays: { control: { type: "number", min: 1 } },
     todayButtonLabel: { control: "object" },
-    offDays: { control: "object" },
   },
   args: {
     "aria-label": "Timeline",
@@ -103,8 +102,10 @@ WithOffDays.args = {
   zoom: "week",
   rows: sampleRows,
   offDays: sampleOffDays,
-  leaves: sampleLeaves,
-  getLeaveCountLabel: (count) => `${count} people on leave`,
+  leaves: {
+    days: sampleLeaves,
+    getCountLabel: (count) => `${count} people on leave`,
+  },
 };
 
 const placeableRows = sampleRows.map((row, index) => ({
