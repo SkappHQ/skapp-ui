@@ -49,7 +49,7 @@ export interface TimelineGridRow {
 export interface TimelineGridHelpers {
   /** Width of one day in px at the current zoom. */
   dayWidth: number;
-  /** X position, in px, of the middle of `date`, under its day number. */
+  /** X position, in px, of the start of `date`, under its day number. */
   getOffset: (date: Date) => number;
   /** Left and width, in px, of a bar from `start` to `end`, as `GanttBar` draws it. Use its edges to anchor dependency arrows. */
   getBarSpan: (start: Date, end: Date) => GanttBarSpan;
@@ -212,18 +212,17 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
           left: offset(date),
         })),
         totalWidth: (differenceInCalendarDays(end, start) + 1) * dayWidth,
-        todayLeft: offset(today) + dayWidth / 2,
+        todayLeft: offset(today),
         todayLabel: String(today.getDate()),
       };
     }, [zoom, dayWidth, todayTime, monthsBefore, monthsAfter, locale]);
 
   const canPlace = !!onPlaceRow;
   const totalDays = Math.round(totalWidth / dayWidth);
-  const todayDay = Math.round((todayLeft - dayWidth / 2) / dayWidth);
+  const todayDay = Math.round(todayLeft / dayWidth);
 
   const getOffset = useMemo(
-    () => (date: Date) =>
-      differenceInCalendarDays(date, rangeStart) * dayWidth + dayWidth / 2,
+    () => (date: Date) => differenceInCalendarDays(date, rangeStart) * dayWidth,
     [dayWidth, rangeStart],
   );
 
@@ -333,7 +332,7 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
                 key={tick.key}
                 title={offDayLabels.get(tick.time)}
                 className="body3 text-tertiary-text absolute top-0 flex h-full -translate-x-1/2 items-center"
-                style={{ left: tick.left + dayWidth / 2 }}
+                style={{ left: tick.left }}
               >
                 {tick.label}
               </span>
@@ -350,10 +349,7 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
               <div
                 key={offDay.date.toISOString()}
                 className="bg-secondary-background absolute top-0 bottom-0"
-                style={{
-                  left: getOffset(offDay.date) - dayWidth / 2,
-                  width: dayWidth,
-                }}
+                style={getBarSpan(offDay.date, offDay.date)}
               />
             ))}
           </div>
@@ -399,7 +395,7 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
                     {isHovered && isPlacing && (
                       <GanttPlaceholder
                         {...getGanttBarSpan(
-                          (pointerDay ?? todayDay) * dayWidth + dayWidth / 2,
+                          (pointerDay ?? todayDay) * dayWidth,
                           placeholderDays - 1,
                           dayWidth,
                         )}

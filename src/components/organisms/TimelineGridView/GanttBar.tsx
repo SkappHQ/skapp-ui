@@ -71,7 +71,7 @@ const getDragRange = (drag: DragState) => {
 /**
  * @param start - First day of the bar
  * @param end - Last day of the bar (inclusive)
- * @param left - X position of the middle of `start`, in px (e.g. `getOffset(start)` from TimelineGrid). The bar runs from the middle of `start` to the middle of `end`; a one-day bar is one day wide, centered on its day
+ * @param left - X position of the start of `start`, in px (e.g. `getOffset(start)` from TimelineGrid)
  * @param dayWidth - Width of one day, in px; drags snap to it
  * @param label - Text shown inside the bar
  * @param color - Any CSS color for the bar fill

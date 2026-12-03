@@ -71,7 +71,4 @@ export const getGanttBarSpan = (
   startX: number,
   durationDays: number,
   dayWidth: number,
-): GanttBarSpan =>
-  durationDays === 0
-    ? { left: startX - dayWidth / 2, width: dayWidth }
-    : { left: startX, width: durationDays * dayWidth };
+): GanttBarSpan => ({ left: startX, width: (durationDays + 1) * dayWidth });
