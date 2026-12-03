@@ -260,36 +260,6 @@ import { ProgressCard } from '@skapp/skapp-ui';
 export default meta;
 type Story = StoryObj<typeof ProgressCard>;
 
-export const MultiClickableLegend: Story = {
-  name: "Multi - Clickable Legend",
-  args: {
-    title: "Release Progress",
-    showLegend: true,
-    progressBarSettings: {
-      mode: "multi",
-      segments: [
-        { id: "todo", value: 3, color: "bg-blue-500", label: "To Do" },
-        { id: "review", value: 0, color: "bg-purple-500", label: "In Review" },
-        { id: "done", value: 2, color: "bg-green-500", label: "Done" },
-      ],
-    },
-    onSegmentClick: fn(),
-  },
-  play: async ({ canvasElement, args }) => {
-    const canvas = within(canvasElement);
-
-    await userEvent.click(canvas.getByRole("button", { name: /To Do/i }));
-    await expect(args.onSegmentClick).toHaveBeenCalledWith(
-      expect.objectContaining({ id: "todo" }),
-    );
-
-    await userEvent.click(canvas.getByRole("button", { name: /In Review/i }));
-    await expect(args.onSegmentClick).toHaveBeenCalledWith(
-      expect.objectContaining({ id: "review" }),
-    );
-  },
-};
-
 // Single mode stories
 export const SingleBasic: Story = {
   name: "Single - Basic",
@@ -397,6 +367,36 @@ export const SingleCustomBackground: Story = {
 };
 
 // Multi mode stories
+export const MultiClickableLegend: Story = {
+  name: "Multi - Clickable Legend",
+  args: {
+    title: "Release Progress",
+    showLegend: true,
+    progressBarSettings: {
+      mode: "multi",
+      segments: [
+        { id: "todo", value: 3, color: "bg-blue-500", label: "To Do" },
+        { id: "review", value: 0, color: "bg-purple-500", label: "In Review" },
+        { id: "done", value: 2, color: "bg-green-500", label: "Done" },
+      ],
+    },
+    onSegmentClick: fn(),
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(canvas.getByRole("button", { name: /To Do/i }));
+    await expect(args.onSegmentClick).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "todo" }),
+    );
+
+    await userEvent.click(canvas.getByRole("button", { name: /In Review/i }));
+    await expect(args.onSegmentClick).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "review" }),
+    );
+  },
+};
+
 export const MultiWithFlex: Story = {
   name: "Multi - Flex Legend",
   args: {

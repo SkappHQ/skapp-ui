@@ -32,11 +32,11 @@ const Legend: FC<LegendProps> = ({
 
   const content = (
     <>
-      <div className="flex items-center gap-2">
-        <div className={`h-3 w-3 flex-shrink-0 rounded-full ${color}`} />
+      <span className="flex items-center gap-2">
+        <span className={`h-3 w-3 flex-shrink-0 rounded-full ${color}`} />
 
         <span className="subtitle3 text-black">{label}</span>
-      </div>
+      </span>
 
       {value !== undefined && (
         <span className="font-family-sans text-sm font-semibold text-[var(--color-secondary-text)]">
@@ -51,7 +51,7 @@ const Legend: FC<LegendProps> = ({
       <button
         type="button"
         onClick={onClick}
-        className={`${layoutClasses} hover:bg-secondary-accent w-full cursor-pointer text-left focus-visible:ring-2 focus-visible:ring-black focus-visible:outline-none`}
+        className={`${layoutClasses} hover:bg-secondary-accent w-full cursor-pointer text-left transition-colors focus-visible:ring-2 focus-visible:ring-black focus-visible:outline-none`}
       >
         {content}
       </button>
