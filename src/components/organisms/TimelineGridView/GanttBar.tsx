@@ -1,5 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { addDays, differenceInCalendarDays } from "./utils";
+import {
+  addDays,
+  DayRun,
+  differenceInCalendarDays,
+  getDayRuns,
+  getGanttBarSpan,
+} from "./utils";
 
 type GanttBarHandle = "body" | "start" | "end";
 
@@ -24,6 +30,8 @@ export interface GanttBarProps
   textColor?: string;
   locale?: string;
   tooltipPlacement?: GanttBarTooltipPlacement;
+  leaveDays?: Date[];
+  getTooltipText?: (rangeText: string, hasLeave: boolean) => string;
   isDisabled?: boolean;
   onDatesChange?: (start: Date, end: Date) => void;
   onDragChange?: (range: GanttBarDateRange | null) => void;
@@ -44,6 +52,17 @@ interface DragState {
   isEmitted: boolean;
 }
 
+interface GanttBarSegment extends DayRun {
+  isLeave: boolean;
+}
+
+const SEGMENT_GAP = 4;
+const SEGMENT_GAP_MAX_DAY_SHARE = 1 / 4;
+const SEGMENT_CLASSES = {
+  leave:
+    "border-lemon-solstice bg-[repeating-linear-gradient(135deg,var(--color-lemon-solstice)_0_1.5px,var(--color-semantic-amber-background)_1.5px_5px)]",
+  work: "border-(--gantt-border) bg-(--gantt-fill)",
+};
 const EDGE_MIN_BAR_WIDTH = 12;
 const EDGE_NARROW_BAR_WIDTH = 24;
 
@@ -68,10 +87,43 @@ const getDragRange = (drag: DragState) => {
   };
 };
 
+const getBarSegments = (
+  leaveDays: Date[],
+  start: Date,
+  durationDays: number,
+): GanttBarSegment[] => {
+  const leaveRuns = getDayRuns(
+    leaveDays
+      .map((day) => differenceInCalendarDays(day, start))
+      .filter((index) => index >= 0 && index <= durationDays),
+  );
+  const segments: GanttBarSegment[] = [];
+  let nextIndex = 0;
+  leaveRuns.forEach((run) => {
+    if (run.firstIndex > nextIndex) {
+      segments.push({
+        firstIndex: nextIndex,
+        lastIndex: run.firstIndex - 1,
+        isLeave: false,
+      });
+    }
+    segments.push({ ...run, isLeave: true });
+    nextIndex = run.lastIndex + 1;
+  });
+  if (nextIndex <= durationDays) {
+    segments.push({
+      firstIndex: nextIndex,
+      lastIndex: durationDays,
+      isLeave: false,
+    });
+  }
+  return segments;
+};
+
 /**
  * @param start - First day of the bar
  * @param end - Last day of the bar (inclusive)
- * @param left - X position of `start`, in px (e.g. `getOffset(start)` from TimelineGrid)
+ * @param left - X position of the start of `start`, in px (e.g. `getOffset(start)` from TimelineGrid)
  * @param dayWidth - Width of one day, in px; drags snap to it
  * @param label - Text shown inside the bar
  * @param color - Any CSS color for the bar fill
@@ -79,6 +131,8 @@ const getDragRange = (drag: DragState) => {
  * @param textColor - Any CSS color for the label
  * @param locale - Locale used to format the date range in the tooltip
  * @param tooltipPlacement - Shows the tooltip above or below the bar, e.g. "top" for the last row so it isn't clipped
+ * @param leaveDays - Days the assignee is on leave. The bar splits around those inside it, which show as amber hatched segments
+ * @param getTooltipText - Text of the hover tooltip, from the formatted date range and whether the bar has leave days, e.g. "SKAPP-42 · Oct 29 – Nov 11 · overlaps approved leave". Defaults to the date range
  * @param isDisabled - Makes the bar read-only: no dragging, resizing, linking or arrow keys
  * @param children - Extra decorative content inside the bar, e.g. an icon. It must not be interactive (the bar is a button); mark it `aria-hidden`
  * @param onDatesChange - Called with the new start and end dates when a drag or key press changes them
@@ -98,6 +152,8 @@ const GanttBar: React.FC<GanttBarProps> = ({
   textColor = "var(--color-primary-text)",
   locale,
   tooltipPlacement = "bottom",
+  leaveDays = [],
+  getTooltipText,
   isDisabled = false,
   onDatesChange,
   onDragChange,
@@ -142,11 +198,25 @@ const GanttBar: React.FC<GanttBarProps> = ({
   const dragRange = drag && getDragRange(drag);
   const previewStart = dragRange?.start ?? start;
   const previewEnd = dragRange?.end ?? end;
-  const barLeft =
+  const startX =
     drag && dragRange ? drag.left + dragRange.startDelta * dayWidth : left;
-  const barWidth =
-    (differenceInCalendarDays(previewEnd, previewStart) + 1) * dayWidth;
+  const previewDurationDays = differenceInCalendarDays(
+    previewEnd,
+    previewStart,
+  );
+  const { left: barLeft, width: barWidth } = getGanttBarSpan(
+    startX,
+    previewDurationDays,
+    dayWidth,
+  );
+  const segments = getBarSegments(leaveDays, previewStart, previewDurationDays);
+  const hasLeave = segments.some((segment) => segment.isLeave);
   const rangeText = formatter.formatRange(previewStart, previewEnd);
+  const tooltipText = getTooltipText?.(rangeText, hasLeave) ?? rangeText;
+  const segmentGap = Math.min(
+    SEGMENT_GAP,
+    dayWidth * SEGMENT_GAP_MAX_DAY_SHARE,
+  );
   const isLinkable = !!onLinkStart && !isDisabled;
   const isEdgeVisible = !isDisabled && barWidth >= EDGE_MIN_BAR_WIDTH;
   const isNarrow = barWidth < EDGE_NARROW_BAR_WIDTH;
@@ -232,10 +302,11 @@ const GanttBar: React.FC<GanttBarProps> = ({
   const barStyle: React.CSSProperties & Record<`--${string}`, string> = {
     left: barLeft,
     width: barWidth,
-    background: color,
-    borderColor,
+    background: hasLeave ? "transparent" : color,
+    borderColor: hasLeave ? "transparent" : borderColor,
     color: textColor,
     "--gantt-border": borderColor,
+    "--gantt-fill": color,
     ...style,
   };
 
@@ -284,6 +355,28 @@ const GanttBar: React.FC<GanttBarProps> = ({
       }}
       onKeyDown={handleKeyDown}
     >
+      {hasLeave && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -inset-px -z-[1]"
+        >
+          {segments.map((segment) => {
+            const segmentLeft =
+              segment.firstIndex * dayWidth +
+              (segment.firstIndex > 0 ? segmentGap / 2 : 0);
+            const segmentRight =
+              (segment.lastIndex + 1) * dayWidth -
+              (segment.lastIndex < previewDurationDays ? segmentGap / 2 : 0);
+            return (
+              <span
+                key={segment.firstIndex}
+                className={`absolute inset-y-0 rounded-md border ${SEGMENT_CLASSES[segment.isLeave ? "leave" : "work"]}`}
+                style={{ left: segmentLeft, width: segmentRight - segmentLeft }}
+              />
+            );
+          })}
+        </span>
+      )}
       {children}
       {label && (
         <span
@@ -297,7 +390,7 @@ const GanttBar: React.FC<GanttBarProps> = ({
         aria-hidden="true"
         className={`bg-secondary-text pointer-events-none absolute left-0 rounded-md px-2 py-1 text-[11px] whitespace-nowrap text-white shadow-md transition-opacity ${tooltipPlacement === "top" ? "bottom-full mb-1.5" : "top-full mt-1.5"} ${drag ? "opacity-100" : "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"}`}
       >
-        {rangeText}
+        {tooltipText}
       </span>
       {isEdgeVisible && (
         <>
