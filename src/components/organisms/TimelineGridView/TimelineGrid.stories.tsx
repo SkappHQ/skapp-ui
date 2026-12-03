@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Meta, StoryFn } from "@storybook/react";
 import TimelineGrid, {
+  TimelineGridLeave,
+  TimelineGridOffDay,
   TimelineGridProps,
   TimelineGridRow,
 } from "./TimelineGrid";
@@ -24,7 +26,7 @@ export default {
   argTypes: {
     zoom: {
       control: { type: "radio" },
-      options: ["week", "month", "quarter"],
+      options: ["week", "month", "quarter", "year"],
     },
     monthsBefore: { control: { type: "number", min: 0 } },
     monthsAfter: { control: { type: "number", min: 0 } },
@@ -38,6 +40,8 @@ export default {
   args: {
     "aria-label": "Timeline",
     todayButtonLabel: { back: "Back to today", forward: "Forward to today" },
+    getQuarterLabel: (quarter: number, year?: number) =>
+      year ? `Q${quarter} ${year}` : `Q${quarter}`,
   },
 } as Meta<typeof TimelineGrid>;
 
@@ -67,6 +71,43 @@ WeekZoom.args = {
   rows: sampleRows,
 };
 
+export const YearZoom = Template.bind({});
+YearZoom.args = {
+  zoom: "year",
+  rows: sampleRows,
+};
+
+const today = new Date();
+
+const sampleOffDays: TimelineGridOffDay[] = Array.from(
+  { length: 365 },
+  (_, index) => addDays(today, index - 182),
+)
+  .filter((date) => date.getDay() === 0 || date.getDay() === 6)
+  .map((date) => ({ date }));
+
+const sampleLeaves: TimelineGridLeave[] = [
+  { personKey: "1", date: addDays(today, 1) },
+  { personKey: "1", date: addDays(today, 2) },
+  { personKey: "2", date: addDays(today, 2) },
+];
+
+/**
+ * Weekends are greyed out across the rows, with their day numbers boxed. Leave
+ * days have amber numbers with an amber line under them, and each week shows
+ * how many people are on leave in it.
+ */
+export const WithOffDays = Template.bind({});
+WithOffDays.args = {
+  zoom: "week",
+  rows: sampleRows,
+  offDays: sampleOffDays,
+  leaves: {
+    days: sampleLeaves,
+    getCountLabel: (count) => `${count} people on leave`,
+  },
+};
+
 const placeableRows = sampleRows.map((row, index) => ({
   ...row,
   isPlaceable: index % 2 === 1,
@@ -91,9 +132,8 @@ interface SampleBar {
   start: Date;
   end: Date;
   color: string;
+  leaveDays?: Date[];
 }
-
-const today = new Date();
 
 const initialBars: SampleBar[] = [
   {
@@ -109,6 +149,7 @@ const initialBars: SampleBar[] = [
     start: addDays(today, -2),
     end: addDays(today, 8),
     color: "var(--color-primary-background)",
+    leaveDays: [addDays(today, 2), addDays(today, 3)],
   },
   {
     key: "row-2",
@@ -222,6 +263,7 @@ export const WithBarsAndDependencies: StoryFn<TimelineGridProps> = (args) => {
                 label={bar.label}
                 aria-roledescription="draggable bar"
                 color={bar.color}
+                leaveDays={bar.leaveDays}
                 onDragChange={(range) =>
                   setPreview(range && { ...bar, ...range })
                 }
@@ -237,16 +279,14 @@ export const WithBarsAndDependencies: StoryFn<TimelineGridProps> = (args) => {
             )
           );
         }}
-        renderOverlay={({ dayWidth, getOffset }) => {
+        renderOverlay={({ getBarSpan }) => {
           const pointAt = (key: string, side: GanttBarLinkSide) => {
             const bar = barByKey.get(key);
             const row = rowByKey.get(key);
             if (!bar || !row) return null;
+            const span = getBarSpan(bar.start, bar.end);
             return {
-              x:
-                side === "end"
-                  ? getOffset(bar.end) + dayWidth
-                  : getOffset(bar.start),
+              x: side === "end" ? span.left + span.width : span.left,
               y: row.top + row.height / 2,
             };
           };
@@ -297,7 +337,7 @@ WithBarsAndDependencies.parameters = {
   docs: {
     description: {
       story:
-        "Drag a bar to move it, or its edges to resize it; its arrows follow. Hover a bar and drag the dot at its end onto another bar to link them (this bar blocks that one), or the dot at its start (that bar blocks this one). Click an arrow to select it, then click × to remove the link.",
+        "Drag a bar to move it, or its edges to resize it; its arrows follow. Hover a bar and drag the dot at its end onto another bar to link them (this bar blocks that one), or the dot at its start (that bar blocks this one). Click an arrow to select it, then click × to remove the link. The Design bar's assignee is on leave for two days, so the bar splits around an amber hatched leave segment.",
     },
   },
 };

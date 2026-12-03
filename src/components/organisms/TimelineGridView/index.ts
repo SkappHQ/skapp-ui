@@ -5,6 +5,10 @@ export type {
   TimelineGridHelpers,
   TimelineGridZoom,
   TimelineGridTodayButtonLabel,
+  TimelineGridOffDay,
+  TimelineGridLeave,
+  TimelineGridLeaves,
+  TimelineGridRange,
 } from "./TimelineGrid";
 
 export { default as GanttTodayLine } from "./GanttTodayLine";
@@ -23,6 +27,7 @@ export type {
   GanttBarTooltipPlacement,
   GanttBarDateRange,
 } from "./GanttBar";
+export type { GanttBarSpan } from "./utils";
 
 export { default as GanttDependencyArrow } from "./GanttDependencyArrow";
 export type {
