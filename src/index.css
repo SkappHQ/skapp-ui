@@ -166,17 +166,6 @@
   font-family: var(--font-family-sans);
 }
 
-.bg-leave-hatch {
-  --leave-hatch-stripe-width: 1.5px;
-  --leave-hatch-spacing: 5px;
-  background-image: repeating-linear-gradient(
-    135deg,
-    var(--color-lemon-solstice) 0 var(--leave-hatch-stripe-width),
-    var(--color-semantic-amber-background) var(--leave-hatch-stripe-width)
-      var(--leave-hatch-spacing)
-  );
-}
-
 .hide-native-clear::-webkit-search-cancel-button {
   -webkit-appearance: none;
   display: none;
