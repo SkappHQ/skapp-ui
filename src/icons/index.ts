@@ -150,3 +150,4 @@ export { default as TimesheetIcon } from "./TimesheetIcon";
 export { default as WarningOutlineIcon } from "./WarningOutlineIcon";
 export { default as CodeIcon } from "./CodeIcon";
 export { default as HourglassEmptyIcon } from "./HourglassEmptyIcon";
+export { default as EyeIcon } from "./EyeIcon";
