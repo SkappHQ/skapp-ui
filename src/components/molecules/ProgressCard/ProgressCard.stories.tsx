@@ -55,6 +55,7 @@ This story demonstrates that the legend will show all segments, including those 
 };
 import React from "react";
 import type { Meta, StoryObj } from "@storybook/react";
+import { expect, fn, userEvent, within } from "storybook/test";
 import ProgressCard from "./ProgressCard";
 import { InsightsIcon } from "../../../icons";
 
@@ -246,12 +247,48 @@ import { ProgressCard } from '@skapp/skapp-ui';
         "Custom screen reader summary for the card. Can be string or callback function (title, progress, max, mode) => string",
       table: { category: "Accessibility" },
     },
+    onSegmentClick: {
+      action: "segmentClicked",
+      description:
+        "Called with the segment when its legend row is clicked or activated by keyboard; makes legend rows buttons (multi mode only)",
+      table: { category: "Events" },
+    },
   },
   tags: ["autodocs"],
 };
 
 export default meta;
 type Story = StoryObj<typeof ProgressCard>;
+
+export const MultiClickableLegend: Story = {
+  name: "Multi - Clickable Legend",
+  args: {
+    title: "Release Progress",
+    showLegend: true,
+    progressBarSettings: {
+      mode: "multi",
+      segments: [
+        { id: "todo", value: 3, color: "bg-blue-500", label: "To Do" },
+        { id: "review", value: 0, color: "bg-purple-500", label: "In Review" },
+        { id: "done", value: 2, color: "bg-green-500", label: "Done" },
+      ],
+    },
+    onSegmentClick: fn(),
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(canvas.getByRole("button", { name: /To Do/i }));
+    await expect(args.onSegmentClick).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "todo" }),
+    );
+
+    await userEvent.click(canvas.getByRole("button", { name: /In Review/i }));
+    await expect(args.onSegmentClick).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "review" }),
+    );
+  },
+};
 
 // Single mode stories
 export const SingleBasic: Story = {

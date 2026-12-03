@@ -12,14 +12,14 @@ export interface LegendProps {
   value?: number | string;
   /** Additional CSS classes */
   className?: string;
-  /** Click handler; makes the legend item a button when provided */
+  /** Click handler; renders the legend item as a button when provided */
   onClick?: () => void;
 }
 
 /**
  * A legend item component with a colored bullet, text, and optional value
  * Designed as a rectangle container with padding and default styling.
- * When `onClick` is provided it acts as a button — Enter or Space activates.
+ * When `onClick` is provided it renders as a native button.
  */
 const Legend: FC<LegendProps> = ({
   color,
@@ -28,29 +28,10 @@ const Legend: FC<LegendProps> = ({
   className = "",
   onClick,
 }) => {
-  const stateStyles = onClick
-    ? "cursor-pointer hover:bg-secondary-accent focus-visible:ring-2 focus-visible:ring-black"
-    : "";
+  const layoutClasses = `flex items-center justify-between rounded-lg px-3 py-2 ${className}`;
 
-  const interactiveProps = onClick
-    ? {
-        role: "button",
-        tabIndex: 0,
-        onClick,
-        onKeyDown: (e: React.KeyboardEvent<HTMLDivElement>) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            onClick();
-          }
-        },
-      }
-    : {};
-
-  return (
-    <div
-      {...interactiveProps}
-      className={`flex items-center justify-between rounded-lg px-3 py-2 ${stateStyles} ${className}`}
-    >
+  const content = (
+    <>
       <div className="flex items-center gap-2">
         <div className={`h-3 w-3 flex-shrink-0 rounded-full ${color}`} />
 
@@ -62,8 +43,22 @@ const Legend: FC<LegendProps> = ({
           {value}
         </span>
       )}
-    </div>
+    </>
   );
+
+  if (onClick) {
+    return (
+      <button
+        type="button"
+        onClick={onClick}
+        className={`${layoutClasses} hover:bg-secondary-accent w-full cursor-pointer text-left focus-visible:ring-2 focus-visible:ring-black focus-visible:outline-none`}
+      >
+        {content}
+      </button>
+    );
+  }
+
+  return <div className={layoutClasses}>{content}</div>;
 };
 
 export default Legend;
