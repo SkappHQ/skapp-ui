@@ -77,19 +77,19 @@ YearZoom.args = {
   rows: sampleRows,
 };
 
-const sampleToday = new Date();
+const today = new Date();
 
 const sampleOffDays: TimelineGridOffDay[] = Array.from(
-  { length: 120 },
-  (_, index) => addDays(sampleToday, index - 60),
+  { length: 365 },
+  (_, index) => addDays(today, index - 182),
 )
   .filter((date) => date.getDay() === 0 || date.getDay() === 6)
   .map((date) => ({ date }));
 
 const sampleLeaves: TimelineGridLeave[] = [
-  { personKey: "1", date: addDays(sampleToday, 1) },
-  { personKey: "1", date: addDays(sampleToday, 2) },
-  { personKey: "2", date: addDays(sampleToday, 2) },
+  { personKey: "1", date: addDays(today, 1) },
+  { personKey: "1", date: addDays(today, 2) },
+  { personKey: "2", date: addDays(today, 2) },
 ];
 
 /**
@@ -132,8 +132,6 @@ interface SampleBar {
   color: string;
   leaveDays?: Date[];
 }
-
-const today = new Date();
 
 const initialBars: SampleBar[] = [
   {

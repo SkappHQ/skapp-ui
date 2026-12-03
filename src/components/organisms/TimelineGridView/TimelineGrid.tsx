@@ -40,13 +40,13 @@ export interface TimelineGridTodayButtonLabel {
   forward: string;
 }
 
-/** A day greyed out across the rows, e.g. a weekend or a holiday. Its day number is boxed. */
+/** A day greyed out across the rows, e.g. a weekend or a holiday. Its day number is boxed. `date` is read as a local calendar day, so build it with `new Date(year, monthIndex, day)`, not by parsing a "YYYY-MM-DD" string (which gives UTC midnight). */
 export interface TimelineGridOffDay {
   date: Date;
   label?: string;
 }
 
-/** One day of leave of one person. `personKey` identifies the person, so each period counts a person once. */
+/** One day of leave of one person. `personKey` identifies the person, so each period counts a person once. `date` is read as a local calendar day, as in `TimelineGridOffDay`. */
 export interface TimelineGridLeave {
   personKey: string;
   date: Date;
@@ -348,6 +348,9 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
   const offDayByTime = new Map(
     offDays.map((offDay) => [startOfDay(offDay.date).getTime(), offDay]),
   );
+  const offDayIndexes = offDays
+    .map((offDay) => differenceInCalendarDays(offDay.date, rangeStart))
+    .filter((index) => index >= 0 && index < totalDays);
   const leaveDayTimes = new Set(
     leaves.map((leave) => startOfDay(leave.date).getTime()),
   );
@@ -522,11 +525,11 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
             style={{ top: headerHeight }}
             aria-hidden="true"
           >
-            {offDays.map((offDay) => (
+            {offDayIndexes.map((index) => (
               <div
-                key={offDay.date.toISOString()}
+                key={index}
                 className="bg-tertiary-background absolute top-0 bottom-0"
-                style={getBarSpan(offDay.date, offDay.date)}
+                style={getGanttBarSpan(index * dayWidth, 0, dayWidth)}
               />
             ))}
           </div>
