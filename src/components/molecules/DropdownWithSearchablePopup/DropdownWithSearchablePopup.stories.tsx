@@ -933,7 +933,9 @@ export const CustomOptionRenderer: Story = {
       return (
         <div
           key={user.id}
-          className="flex cursor-pointer items-center gap-3 px-3 py-3 transition-colors hover:bg-gray-50"
+          role="option"
+          aria-selected={false}
+          className="flex cursor-pointer items-center gap-3 px-3 py-3 transition-colors hover:bg-gray-50 focus:bg-gray-50 focus:outline-none"
           onClick={() => onSelect(option)}
           tabIndex={-1}
         >
@@ -1023,7 +1025,9 @@ export const AvatarWithNameAndSelection: Story = {
       return (
         <div
           key={user.id}
-          className="flex cursor-pointer items-center gap-3 px-3 py-3 transition-colors hover:bg-blue-50"
+          role="option"
+          aria-selected={false}
+          className="flex cursor-pointer items-center gap-3 px-3 py-3 transition-colors hover:bg-blue-50 focus:bg-blue-50 focus:outline-none"
           onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();
@@ -1096,7 +1100,9 @@ export const AvatarCompactView: Story = {
       return (
         <div
           key={user.id}
-          className="flex cursor-pointer items-center gap-2 px-3 py-2.5 transition-colors hover:bg-gray-50"
+          role="option"
+          aria-selected={false}
+          className="flex cursor-pointer items-center gap-2 px-3 py-2.5 transition-colors hover:bg-gray-50 focus:bg-gray-50 focus:outline-none"
           onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();
@@ -1154,7 +1160,9 @@ export const CountrySelector: Story = {
       return (
         <div
           key={country.id}
-          className="flex cursor-pointer items-center gap-3 px-3 py-2 transition-colors hover:bg-gray-50"
+          role="option"
+          aria-selected={false}
+          className="flex cursor-pointer items-center gap-3 px-3 py-2 transition-colors hover:bg-gray-50 focus:bg-gray-50 focus:outline-none"
           onClick={() => onSelect(option)}
           tabIndex={-1}
         >
@@ -1193,7 +1201,9 @@ export const EnvironmentSelector: Story = {
       return (
         <div
           key={env.id}
-          className="flex cursor-pointer items-center justify-between px-3 py-2 transition-colors hover:bg-gray-50"
+          role="option"
+          aria-selected={false}
+          className="flex cursor-pointer items-center justify-between px-3 py-2 transition-colors hover:bg-gray-50 focus:bg-gray-50 focus:outline-none"
           onClick={() => onSelect(option)}
           tabIndex={-1}
         >
@@ -1238,7 +1248,9 @@ export const LongList: Story = {
       return (
         <div
           key={user.id}
-          className="flex cursor-pointer items-center gap-3 px-3 py-2 transition-colors hover:bg-gray-50"
+          role="option"
+          aria-selected={false}
+          className="flex cursor-pointer items-center gap-3 px-3 py-2 transition-colors hover:bg-gray-50 focus:bg-gray-50 focus:outline-none"
           onClick={() => onSelect(option)}
           tabIndex={-1}
         >
@@ -1283,7 +1295,9 @@ export const MixedContent: Story = {
       return (
         <div
           key={item.id}
-          className="group flex cursor-pointer items-center justify-between px-3 py-2 transition-colors hover:bg-gray-50"
+          role="option"
+          aria-selected={false}
+          className="group flex cursor-pointer items-center justify-between px-3 py-2 transition-colors hover:bg-gray-50 focus:bg-gray-50 focus:outline-none"
           onClick={() => onSelect(option)}
           tabIndex={-1}
         >

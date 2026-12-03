@@ -788,11 +788,9 @@ export const DropdownWithSearchablePopup: React.FC<
                   rightIcon={<SearchIcon />}
                   aria-label={screenReaderTexts.searchInput}
                   aria-controls={listboxId}
-                  aria-activedescendant={
-                    focusedIndex >= 0
-                      ? `${listboxId}-option-${focusedIndex}`
-                      : undefined
-                  }
+                  {...(focusedIndex >= 0 && {
+                    "aria-activedescendant": getOptionId(focusedIndex),
+                  })}
                 />
               </div>
             </div>
@@ -806,17 +804,15 @@ export const DropdownWithSearchablePopup: React.FC<
               id={listboxId}
               role="listbox"
               aria-multiselectable="false"
-              aria-activedescendant={
-                focusedIndex >= 0
-                  ? `${listboxId}-option-${focusedIndex}`
-                  : undefined
-              }
+              {...(focusedIndex >= 0 && {
+                "aria-activedescendant": getOptionId(focusedIndex),
+              })}
               className={`${actionFixed ? "flex-1" : ""} overflow-x-hidden overflow-y-auto ${maxHeight} focus:outline-none`}
               tabIndex={searchable ? -1 : 0}
               onKeyDown={handleListboxKeyDown}
             >
               {/* Render recent items first if no search term */}
-              {showRecentItems && recentItems.length > 0 && !searchTerm && (
+              {isShowingRecentItems && (
                 <>
                   {recentItems.map((item, index) =>
                     renderOptionAt(item, index),
@@ -835,7 +831,7 @@ export const DropdownWithSearchablePopup: React.FC<
                     ? renderNoResults(searchTerm)
                     : defaultNoResultsRenderer()
                 : // When not searching, show all options (unless recent items are shown instead)
-                  (!showRecentItems || recentItems.length === 0) &&
+                  !isShowingRecentItems &&
                   filteredOptions.map((option, index) =>
                     renderOptionAt(option, index),
                   )}
