@@ -1,3 +1,5 @@
+import type { TimelineGridRange, TimelineGridZoom } from "./TimelineGrid";
+
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
 export const startOfDay = (date: Date): Date =>
@@ -129,4 +131,23 @@ export const getDayRuns = (dayIndexes: number[]): DayRun[] => {
       }
     });
   return runs;
+};
+
+export const getZoomRange = (
+  zoom: TimelineGridZoom,
+  firstDay: Date,
+  lastDay: Date,
+): TimelineGridRange => {
+  switch (zoom) {
+    case "week":
+    case "month":
+      return {
+        start: startOfWeek(startOfMonth(firstDay)),
+        end: endOfMonth(lastDay),
+      };
+    case "quarter":
+      return { start: startOfQuarter(firstDay), end: endOfQuarter(lastDay) };
+    case "year":
+      return { start: startOfYear(firstDay), end: endOfYear(lastDay) };
+  }
 };

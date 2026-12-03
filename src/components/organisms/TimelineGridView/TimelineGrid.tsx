@@ -21,11 +21,8 @@ import {
   getDayRuns,
   getGanttBarSpan,
   getQuarter,
+  getZoomRange,
   startOfDay,
-  startOfMonth,
-  startOfQuarter,
-  startOfWeek,
-  startOfYear,
 } from "./utils";
 
 export type TimelineGridZoom = "week" | "month" | "quarter" | "year";
@@ -153,25 +150,6 @@ const DAY_NUMBER_TEXT_CLASSES = {
 const DAY_NUMBER_BOX_CLASSES = {
   offDay: "border-border-surface-secondary border bg-white",
   workday: "",
-};
-
-const getZoomRange = (
-  zoom: TimelineGridZoom,
-  firstDay: Date,
-  lastDay: Date,
-): TimelineGridRange => {
-  switch (zoom) {
-    case "week":
-    case "month":
-      return {
-        start: startOfWeek(startOfMonth(firstDay)),
-        end: endOfMonth(lastDay),
-      };
-    case "quarter":
-      return { start: startOfQuarter(firstDay), end: endOfQuarter(lastDay) };
-    case "year":
-      return { start: startOfYear(firstDay), end: endOfYear(lastDay) };
-  }
 };
 
 /**
