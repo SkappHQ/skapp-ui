@@ -688,10 +688,40 @@ export const DropdownWithSearchablePopup: React.FC<
       return element;
     }
 
-    return cloneElement(element, {
-      id: getOptionId(index),
-      tabIndex: element.props.tabIndex ?? -1,
-    });
+    const optionId = getOptionId(index);
+
+    if (typeof element.type === "string") {
+      return cloneElement(element, {
+        id: optionId,
+        tabIndex: element.props.tabIndex ?? -1,
+      });
+    }
+
+    const isFocused = focusedIndex === index;
+
+    const handleWrappedOptionClick = (
+      event: React.MouseEvent<HTMLDivElement>,
+    ) => {
+      if (event.target !== event.currentTarget) return;
+
+      const content = event.currentTarget.firstElementChild;
+      if (content instanceof HTMLElement) content.click();
+    };
+
+    return (
+      <div
+        key={element.key ?? String(getOptionValue(option))}
+        id={optionId}
+        role="option"
+        aria-selected={isOptionSelected(option)}
+        tabIndex={-1}
+        className={`focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-black ${isFocused ? "bg-[var(--color-primary-background)] text-[var(--color-primary-text)]" : ""}`}
+        onFocus={() => setFocusedIndex(index)}
+        onClick={handleWrappedOptionClick}
+      >
+        {element}
+      </div>
+    );
   };
 
   // Default no results renderer
