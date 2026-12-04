@@ -688,9 +688,11 @@ export const DropdownWithSearchablePopup: React.FC<
       return element;
     }
 
+    const optionId = getOptionId(index);
+
     if (typeof element.type === "string") {
       return cloneElement(element, {
-        id: getOptionId(index),
+        id: optionId,
         tabIndex: element.props.tabIndex ?? -1,
       });
     }
@@ -699,12 +701,12 @@ export const DropdownWithSearchablePopup: React.FC<
 
     return (
       <div
-        key={getOptionId(index)}
-        id={getOptionId(index)}
+        key={element.key ?? String(getOptionValue(option))}
+        id={optionId}
         role="option"
         aria-selected={isOptionSelected(option)}
         tabIndex={-1}
-        className={`focus:outline-none ${isFocused ? "bg-[var(--color-primary-background)] text-[var(--color-primary-text)]" : ""}`}
+        className={`focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-black ${isFocused ? "bg-[var(--color-primary-background)] text-[var(--color-primary-text)]" : ""}`}
         onFocus={() => setFocusedIndex(index)}
         onClick={(event) => {
           if (event.target !== event.currentTarget) return;
