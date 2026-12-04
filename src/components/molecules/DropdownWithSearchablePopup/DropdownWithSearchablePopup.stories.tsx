@@ -420,6 +420,19 @@ const defaultScreenReaderTexts = {
   pressEscapeToClose: "Press Escape to close",
 };
 
+const EnvironmentOptionRow: React.FC<{
+  environment: EnvironmentOption;
+  onSelect: () => void;
+}> = ({ environment, onSelect }) => (
+  <div
+    className="flex cursor-pointer items-center justify-between bg-white px-3 py-2 transition-colors hover:bg-gray-50"
+    onClick={onSelect}
+  >
+    <div className="text-sm font-medium">{environment.label}</div>
+    <div className="text-xs text-gray-500">{environment.status}</div>
+  </div>
+);
+
 const meta: Meta<typeof DropdownWithSearchablePopup> = {
   title: "Components/Molecules/DropdownWithSearchablePopup",
   component: DropdownWithSearchablePopup,
@@ -591,7 +604,7 @@ const meta: Meta<typeof DropdownWithSearchablePopup> = {
     renderOption: {
       control: false,
       description:
-        'Custom option renderer function. Return a single element. A plain element gets its id and tabIndex from the dropdown, so set role="option" and aria-selected on it and style keyboard focus with focus classes. A component is wrapped by the dropdown in an element that already has role="option", aria-selected, an id and a focus highlight, so the component must not set role="option" itself or render a focusable root.',
+        'Custom option renderer function. Return a single element. A plain element gets its id and tabIndex from the dropdown, so set role="option" and aria-selected on it and style keyboard focus with focus classes. A component is wrapped by the dropdown in an element that already has role="option", aria-selected, an id and a focus highlight, so the component must not set role="option" itself, and must render a single root element that is not focusable (no null, no Fragment), since Enter and Space are forwarded to it as a click.',
     },
     renderNoResults: {
       control: false,
@@ -1230,6 +1243,38 @@ export const EnvironmentSelector: Story = {
     docs: {
       description: {
         story: "Environment selector showing status indicators and URLs.",
+      },
+    },
+  },
+};
+
+export const ComponentOption: Story = {
+  args: {
+    options: environmentOptions,
+    placeholder: "Select environment",
+    searchPlaceholder: "Search environments...",
+    noResultsText: "No environments found",
+    label: "Environment",
+    renderOption: (option, index, onSelect) => {
+      const environment = option as EnvironmentOption;
+      return (
+        <EnvironmentOptionRow
+          key={environment.id}
+          environment={environment}
+          onSelect={() => onSelect(option)}
+        />
+      );
+    },
+    screenReaderTexts: {
+      ...defaultScreenReaderTexts,
+      dropdownButton: "Select environment",
+    },
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "renderOption returns a component with its own background that calls onSelect. The dropdown wraps it in an option element, so arrow keys, Home, End, Enter and Space work without the component handling focus.",
       },
     },
   },
