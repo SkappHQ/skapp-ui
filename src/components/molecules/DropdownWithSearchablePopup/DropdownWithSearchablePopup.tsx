@@ -699,6 +699,15 @@ export const DropdownWithSearchablePopup: React.FC<
 
     const isFocused = focusedIndex === index;
 
+    const handleWrappedOptionClick = (
+      event: React.MouseEvent<HTMLDivElement>,
+    ) => {
+      if (event.target !== event.currentTarget) return;
+
+      const content = event.currentTarget.firstElementChild;
+      if (content instanceof HTMLElement) content.click();
+    };
+
     return (
       <div
         key={element.key ?? String(getOptionValue(option))}
@@ -708,12 +717,7 @@ export const DropdownWithSearchablePopup: React.FC<
         tabIndex={-1}
         className={`focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-black ${isFocused ? "bg-[var(--color-primary-background)] text-[var(--color-primary-text)]" : ""}`}
         onFocus={() => setFocusedIndex(index)}
-        onClick={(event) => {
-          if (event.target !== event.currentTarget) return;
-
-          const content = event.currentTarget.firstElementChild;
-          if (content instanceof HTMLElement) content.click();
-        }}
+        onClick={handleWrappedOptionClick}
       >
         {element}
       </div>
