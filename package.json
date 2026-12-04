@@ -1,6 +1,6 @@
 {
   "name": "@skapp/skapp-ui",
-  "version": "1.0.1-beta.10",
+  "version": "1.0.1-beta.11",
   "description": "React component library for Skapp, built with TypeScript and Tailwind CSS v4.",
   "type": "module",
   "publishConfig": {
