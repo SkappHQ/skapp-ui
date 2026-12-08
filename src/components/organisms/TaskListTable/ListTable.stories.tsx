@@ -172,7 +172,7 @@ export default {
     columnHeaders: {
       control: { type: "object" },
       description:
-        "Array of column configurations. Set `headerAction` to show content such as a button on the right of a column header. Set `isRowHeader: true` on one column only, the one that names the row (for example the item title), so screen readers announce it with each cell in that row. Do not set it on the `rowDragColumn`. It only changes the ARIA role, not the styling.",
+        "Array of column configurations. Set `headerAction` to show content such as a button on the right of a column header. Set `headerSubContent` to show content such as a badge under the column title, and `headerAlign` to centre the header. Both only affect the header cell, not the body cells. Set `isRowHeader: true` on one column only, the one that names the row (for example the item title), so screen readers announce it with each cell in that row. Do not set it on the `rowDragColumn`. It only changes the ARIA role, not the styling.",
       table: {
         type: { summary: "Column<T>[]" },
       },
@@ -466,6 +466,43 @@ export const WithHeaderAction = () => {
             >
               Create work
             </ButtonV2>
+          ),
+        }
+      : column,
+  );
+
+  return (
+    <div className="p-6">
+      <div className="h-fit w-fit">
+        <ListTable<Task>
+          data={data}
+          columnHeaders={columns}
+          rowDragColumn="key"
+          menuLabels={customMenuLabels}
+        />
+      </div>
+    </div>
+  );
+};
+
+// #################################################################################################
+
+/**
+ * A centred column header with sub content under the title, e.g. a badge.
+ * Set `headerSubContent` and `headerAlign` on the column; they only affect the header cell.
+ */
+export const WithHeaderSubContent = () => {
+  const data: GroupData<Task>[] = [{ items: basicTasks }];
+  const columns: Column[] = defaultColumns.map((column) =>
+    column.id === "title"
+      ? {
+          ...column,
+          width: 240,
+          headerAlign: "center",
+          headerSubContent: (
+            <span className="rounded-full bg-amber-100 px-3 text-xs text-amber-900">
+              Badge
+            </span>
           ),
         }
       : column,

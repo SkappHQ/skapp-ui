@@ -187,6 +187,19 @@ const ListTable = <T extends BaseRowData = BaseRowData>({
     setGroupedData(data);
   }, [data]);
 
+  const theadRef = useRef<HTMLTableSectionElement>(null);
+  const [measuredHeaderHeight, setMeasuredHeaderHeight] = useState(52);
+
+  useEffect(() => {
+    const thead = theadRef.current;
+    if (!thead) return;
+    const observer = new ResizeObserver(() => {
+      setMeasuredHeaderHeight(thead.offsetHeight);
+    });
+    observer.observe(thead);
+    return () => observer.disconnect();
+  }, []);
+
   // Sync columns when prop changes
   useEffect(() => {
     setColumns(columnHeaders);
@@ -728,7 +741,7 @@ const ListTable = <T extends BaseRowData = BaseRowData>({
 
   // Calculate total table height including header and all visible rows
   const calculateTotalTableHeight = () => {
-    const headerHeight = 52;
+    const headerHeight = measuredHeaderHeight;
     const rowHeight = 60;
     const groupHeaderHeight = 60;
 
@@ -781,7 +794,7 @@ const ListTable = <T extends BaseRowData = BaseRowData>({
           }}
           role="grid"
         >
-          <thead className="sticky top-0 z-20">
+          <thead ref={theadRef} className="sticky top-0 z-20">
             <tr>
               <SortableContext
                 items={draggableColumns.map((col) => col.id)}
