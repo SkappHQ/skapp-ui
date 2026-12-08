@@ -187,6 +187,7 @@ const SortableHeader = <T extends BaseRowData>({
           : ""
       } ${column.locked ? "border-r-[3px]" : ""}`}
       scope="col"
+      aria-label={column.title}
     >
       <div className="flex items-center justify-between">
         <div

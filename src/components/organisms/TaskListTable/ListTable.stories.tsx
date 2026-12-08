@@ -501,7 +501,7 @@ export const WithHeaderContent = () => {
           headerContent: (
             <div className="flex flex-col items-center">
               <span>Title</span>
-              <span className="bg-semantic-amber-background text-semantic-amber-text rounded-full px-3 text-xs font-normal">
+              <span className="bg-semantic-amber-background text-semantic-amber-text body3 rounded-full px-3">
                 Badge
               </span>
             </div>
