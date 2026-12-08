@@ -693,7 +693,7 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
       {todayDirection && todayButtonLabel && (
         <button
           type="button"
-          className="focus-visible:ring-primary-accent absolute bottom-12 left-1/2 z-[10] flex size-10 -translate-x-1/2 cursor-pointer items-center justify-center rounded-full bg-white shadow-md focus-visible:ring-2 focus-visible:outline-none"
+          className="focus-visible:ring-primary-accent hover:bg-tertiary-background absolute bottom-12 left-1/2 z-[10] flex size-10 -translate-x-1/2 cursor-pointer items-center justify-center rounded-full bg-white shadow-md focus-visible:ring-2 focus-visible:outline-none"
           aria-label={todayButtonAriaLabel}
           title={todayButtonAriaLabel}
           onClick={handleTodayClick}
