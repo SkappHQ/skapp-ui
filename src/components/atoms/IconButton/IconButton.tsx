@@ -27,6 +27,9 @@ interface IconButtonProps
   };
 }
 
+// Matches size-*, w-* and h-* classes
+const ICON_SIZE_CLASS_REGEX = /(^| )(size|w|h)-/;
+
 /**
  * An icon button component with hover state and optional badge
  *
@@ -119,8 +122,8 @@ const IconButton: React.FC<IconButtonProps> = ({
 
   type IconAsElement = React.ReactElement<IconProps>;
 
-  const iconClassName = (icon?.props as IconProps)?.className || "";
-  const hasOwnIconSize = /(^| )(size|w|h)-/.test(iconClassName);
+  const iconClassName = icon.props.className || "";
+  const hasOwnIconSize = ICON_SIZE_CLASS_REGEX.test(iconClassName);
 
   const iconElement = icon && React.isValidElement(icon) && (
     <span
