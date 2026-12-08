@@ -5,7 +5,7 @@ interface IconProps extends React.SVGProps<SVGSVGElement> {
   className?: string;
 }
 
-type IconButtonSize = "md" | "lg";
+type IconButtonSize = "md" | "base" | "lg";
 
 interface IconButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -18,6 +18,7 @@ interface IconButtonProps
     | "default"
     | "outlined"
     | "tertiary"
+    | "floating"
     | "transparent"
     | "no-background";
   badge?: {
@@ -31,7 +32,7 @@ interface IconButtonProps
  *
  * @param icon - React element to display as an icon (required)
  * @param badge - Optional badge configuration with count and visibility
- * @param size - Size of the rounded shape: md (36px, default) or lg (48px)
+ * @param size - Size of the rounded shape: md (36px, default), base (40px) or lg (48px)
  * @param rest - All other native HTML button attributes
  * @returns TSX.Element - Rendered icon button component
  */
@@ -50,6 +51,7 @@ const IconButton: React.FC<IconButtonProps> = ({
 
   const roundedSizeStyles: Record<IconButtonSize, string> = {
     md: "h-9 w-9",
+    base: "h-10 w-10",
     lg: "h-12 w-12",
   };
 
@@ -86,6 +88,12 @@ const IconButton: React.FC<IconButtonProps> = ({
             "bg-tertiary-background border border-secondary-accent cursor-pointer box-border transition-all duration-200 ease-in-out hover:shadow-[inset_0_0_0_1px_var(--color-secondary-accent)] hover:border-secondary-accent",
           disabled:
             "bg-tertiary-background border border-secondary-accent text-disabled-text cursor-not-allowed",
+        };
+      case "floating":
+        return {
+          enabled:
+            "bg-white shadow-md cursor-pointer hover:bg-tertiary-background",
+          disabled: "bg-tertiary-background text-gray-400 cursor-not-allowed",
         };
       case "no-background":
         return {
