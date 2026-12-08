@@ -416,13 +416,13 @@ export default {
         defaultValue: { summary: '"h-12"' },
       },
     },
-    scrollContainerClassName: {
-      control: { type: "text" },
+    isVerticalScrollbarHidden: {
+      control: { type: "boolean" },
       description:
-        "Classes added to the scroll container after its defaults (`h-full overflow-auto rounded-lg`), e.g. to hide its vertical scrollbar.",
+        "Hides the vertical scrollbar and keeps a styled horizontal one, e.g. when a sibling scroller drives vertical scrolling.",
       table: {
-        type: { summary: "string" },
-        defaultValue: { summary: '""' },
+        type: { summary: "boolean" },
+        defaultValue: { summary: "false" },
       },
     },
   },
