@@ -41,6 +41,8 @@ import {
 } from "./types";
 import SortableRow from "./components/SortableRow";
 import SortableHeader from "./components/SortableHeader";
+
+const DEFAULT_HEADER_HEIGHT = 52;
 import InfiniteScrollLoader, {
   type LoaderVariant,
 } from "./components/InfiniteScrollLoader";
@@ -153,6 +155,20 @@ const ListTable = <T extends BaseRowData = BaseRowData>({
   const [internalSortConfig, setInternalSortConfig] =
     useState<SortConfig[]>(sortConfig);
   const [openKebabMenuId, setOpenKebabMenuId] = useState<string | null>(null);
+  const [measuredHeaderHeight, setMeasuredHeaderHeight] = useState(
+    DEFAULT_HEADER_HEIGHT,
+  );
+  const theadRef = useRef<HTMLTableSectionElement>(null);
+
+  useEffect(() => {
+    const thead = theadRef.current;
+    if (!thead) return;
+    const observer = new ResizeObserver(() => {
+      setMeasuredHeaderHeight(thead.offsetHeight);
+    });
+    observer.observe(thead);
+    return () => observer.disconnect();
+  }, []);
 
   // Use external sortConfig if provided, otherwise use internal state
   const effectiveSortConfig = onSort ? sortConfig : internalSortConfig;
@@ -186,19 +202,6 @@ const ListTable = <T extends BaseRowData = BaseRowData>({
   useEffect(() => {
     setGroupedData(data);
   }, [data]);
-
-  const theadRef = useRef<HTMLTableSectionElement>(null);
-  const [measuredHeaderHeight, setMeasuredHeaderHeight] = useState(52);
-
-  useEffect(() => {
-    const thead = theadRef.current;
-    if (!thead) return;
-    const observer = new ResizeObserver(() => {
-      setMeasuredHeaderHeight(thead.offsetHeight);
-    });
-    observer.observe(thead);
-    return () => observer.disconnect();
-  }, []);
 
   // Sync columns when prop changes
   useEffect(() => {

@@ -500,7 +500,7 @@ export const WithHeaderSubContent = () => {
           width: 240,
           headerAlign: "center",
           headerSubContent: (
-            <span className="rounded-full bg-amber-100 px-3 text-xs text-amber-900">
+            <span className="bg-semantic-amber-background text-semantic-amber-text rounded-full px-3 text-xs">
               Badge
             </span>
           ),

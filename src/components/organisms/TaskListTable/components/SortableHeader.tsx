@@ -25,6 +25,21 @@ interface SortableHeaderProps<T extends BaseRowData> {
   tableHeaderClass?: string;
 }
 
+const TITLE_PADDING: Record<"withSubContent" | "plain", string> = {
+  withSubContent: "pt-[12px]",
+  plain: "py-[12px]",
+};
+
+const TITLE_ALIGN: Record<"left" | "center", string> = {
+  left: "",
+  center: "text-center",
+};
+
+const SUB_CONTENT_ALIGN: Record<"left" | "center", string> = {
+  left: "",
+  center: "flex justify-center",
+};
+
 const SortableHeader = <T extends BaseRowData>({
   column,
   columnIndex,
@@ -174,6 +189,8 @@ const SortableHeader = <T extends BaseRowData>({
 
   const hasSubContent =
     column.headerSubContent != null && column.headerSubContent !== false;
+  const alignVariant = column.headerAlign ?? "left";
+  const spacingVariant = hasSubContent ? "withSubContent" : "plain";
 
   return (
     <th
@@ -199,7 +216,7 @@ const SortableHeader = <T extends BaseRowData>({
           {...(column.draggable && !disableColumnDragging && !isResizing
             ? listeners
             : {})}
-          className={`text-secondary-text flex-1 truncate ${hasSubContent ? "pt-[12px]" : "py-[12px]"} ${column.headerAlign === "center" ? "text-center" : ""}`}
+          className={`text-secondary-text flex-1 truncate ${TITLE_PADDING[spacingVariant]} ${TITLE_ALIGN[alignVariant]}`}
           tabIndex={0}
         >
           <span className={`body2 font-medium uppercase ${tableHeaderClass}`}>
@@ -236,9 +253,7 @@ const SortableHeader = <T extends BaseRowData>({
         </div>
       </div>
       {hasSubContent && (
-        <div
-          className={`pt-0.5 pb-1.5 ${column.headerAlign === "center" ? "flex justify-center" : ""}`}
-        >
+        <div className={`pt-0.5 pb-1.5 ${SUB_CONTENT_ALIGN[alignVariant]}`}>
           {column.headerSubContent}
         </div>
       )}
