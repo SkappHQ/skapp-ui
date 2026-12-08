@@ -89,6 +89,8 @@ export interface ListTableProps<T extends BaseRowData = BaseRowData> {
   focusScrollBehavior?: ScrollBehavior;
   // Custom class name for table headers
   tableHeaderClassName?: string;
+  tableHeaderHeightClassName?: string;
+  scrollContainerClassName?: string;
   customGroupHeaderClassName?: string;
   // Column spanning per row: rowId → columnId → colSpan
   rowColSpans?: Record<string, Record<string, number>>;
@@ -128,6 +130,8 @@ const ListTable = <T extends BaseRowData = BaseRowData>({
   focusColumnId,
   focusScrollBehavior = "smooth",
   tableHeaderClassName = "",
+  tableHeaderHeightClassName = "h-12",
+  scrollContainerClassName = "",
   customGroupHeaderClassName = "",
   rowColSpans,
   rowRowSpans,
@@ -760,7 +764,7 @@ const ListTable = <T extends BaseRowData = BaseRowData>({
   return (
     <div
       ref={tableContainerRef}
-      className="h-full overflow-auto rounded-lg"
+      className={`h-full overflow-auto rounded-lg ${scrollContainerClassName}`}
       onScroll={handleScroll}
       aria-busy={isLoadingMore}
     >
@@ -811,6 +815,7 @@ const ListTable = <T extends BaseRowData = BaseRowData>({
                     disableColumnDragging={disableColumnDragging}
                     stickyLeftOffset={lockedColumnLeftOffsets[index]}
                     tableHeaderClass={tableHeaderClassName}
+                    tableHeaderHeightClass={tableHeaderHeightClassName}
                   />
                 ))}
                 {/* Column visibility toggle header */}
