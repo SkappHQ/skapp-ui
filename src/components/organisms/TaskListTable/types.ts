@@ -36,6 +36,5 @@ export interface Column<T extends BaseRowData = BaseRowData> {
   locked?: boolean;
   isRowHeader?: boolean;
   headerAction?: React.ReactNode;
-  headerSubContent?: React.ReactNode;
-  headerAlign?: "left" | "center";
+  headerContent?: React.ReactNode;
 }

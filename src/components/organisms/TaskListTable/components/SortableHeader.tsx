@@ -25,21 +25,6 @@ interface SortableHeaderProps<T extends BaseRowData> {
   tableHeaderClass?: string;
 }
 
-const TITLE_PADDING: Record<"withSubContent" | "plain", string> = {
-  withSubContent: "pt-[12px]",
-  plain: "py-[12px]",
-};
-
-const TITLE_ALIGN: Record<"left" | "center", string> = {
-  left: "",
-  center: "text-center",
-};
-
-const SUB_CONTENT_ALIGN: Record<"left" | "center", string> = {
-  left: "",
-  center: "flex justify-center",
-};
-
 const SortableHeader = <T extends BaseRowData>({
   column,
   columnIndex,
@@ -187,11 +172,6 @@ const SortableHeader = <T extends BaseRowData>({
     [column.id, column.resizable, column.width, column.minWidth, onResize],
   );
 
-  const hasSubContent =
-    column.headerSubContent != null && column.headerSubContent !== false;
-  const alignVariant = column.headerAlign ?? "left";
-  const spacingVariant = hasSubContent ? "withSubContent" : "plain";
-
   return (
     <th
       ref={(node) => {
@@ -216,12 +196,18 @@ const SortableHeader = <T extends BaseRowData>({
           {...(column.draggable && !disableColumnDragging && !isResizing
             ? listeners
             : {})}
-          className={`text-secondary-text flex-1 truncate ${TITLE_PADDING[spacingVariant]} ${TITLE_ALIGN[alignVariant]}`}
+          className="text-secondary-text flex-1 truncate py-[12px]"
           tabIndex={0}
         >
-          <span className={`body2 font-medium uppercase ${tableHeaderClass}`}>
-            {column.title}
-          </span>
+          {column.headerContent ? (
+            <div className={`body2 font-medium uppercase ${tableHeaderClass}`}>
+              {column.headerContent}
+            </div>
+          ) : (
+            <span className={`body2 font-medium uppercase ${tableHeaderClass}`}>
+              {column.title}
+            </span>
+          )}
         </div>
         <div
           onMouseDown={(e) => e.stopPropagation()}
@@ -252,11 +238,6 @@ const SortableHeader = <T extends BaseRowData>({
           )}
         </div>
       </div>
-      {hasSubContent && (
-        <div className={`pt-0.5 pb-1.5 ${SUB_CONTENT_ALIGN[alignVariant]}`}>
-          {column.headerSubContent}
-        </div>
-      )}
 
       {column.resizable && (
         <div
