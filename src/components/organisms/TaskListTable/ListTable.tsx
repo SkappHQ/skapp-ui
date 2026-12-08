@@ -41,11 +41,11 @@ import {
 } from "./types";
 import SortableRow from "./components/SortableRow";
 import SortableHeader from "./components/SortableHeader";
-
-const DEFAULT_HEADER_HEIGHT = 52;
 import InfiniteScrollLoader, {
   type LoaderVariant,
 } from "./components/InfiniteScrollLoader";
+
+const DEFAULT_HEADER_HEIGHT_PX = 52;
 
 export interface ListTableMenuLabels {
   sortAscending?: string;
@@ -156,7 +156,7 @@ const ListTable = <T extends BaseRowData = BaseRowData>({
     useState<SortConfig[]>(sortConfig);
   const [openKebabMenuId, setOpenKebabMenuId] = useState<string | null>(null);
   const [measuredHeaderHeight, setMeasuredHeaderHeight] = useState(
-    DEFAULT_HEADER_HEIGHT,
+    DEFAULT_HEADER_HEIGHT_PX,
   );
   const theadRef = useRef<HTMLTableSectionElement>(null);
 
