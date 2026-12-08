@@ -559,7 +559,7 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
               <span
                 key={run.firstIndex}
                 aria-hidden="true"
-                className="bg-lemon-solstice absolute bottom-0 h-1 rounded-t-sm"
+                className="bg-semantic-amber-accent absolute bottom-0 h-1 rounded-t-sm"
                 style={{
                   left: run.firstIndex * dayWidth,
                   width: (run.lastIndex - run.firstIndex + 1) * dayWidth,
