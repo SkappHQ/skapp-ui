@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import ChevronLeftIcon from "../../../icons/ChevronLeftIcon";
 import ChevronRightIcon from "../../../icons/ChevronRightIcon";
-import IconButton from "../../atoms/IconButton/IconButton";
 import GanttPlaceholder from "./GanttPlaceholder";
 import GanttTodayLine from "./GanttTodayLine";
 import TimelineLeaveCount from "./TimelineLeaveCount";
@@ -494,9 +493,9 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
       : todayButtonLabel?.forward;
   const todayButtonIcon =
     todayDirection === TodayDirection.LEFT ? (
-      <ChevronLeftIcon />
+      <ChevronLeftIcon className="h-2 w-auto" />
     ) : (
-      <ChevronRightIcon />
+      <ChevronRightIcon className="h-2 w-auto" />
     );
 
   return (
@@ -692,17 +691,17 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
         </div>
       </div>
       {todayDirection && todayButtonLabel && (
-        <div className="absolute bottom-6 left-1/2 z-[10] -translate-x-1/2 rounded-full shadow-lg">
-          <IconButton
-            shape="rounded"
-            size="lg"
-            variant="tertiary"
-            icon={todayButtonIcon}
-            aria-label={todayButtonAriaLabel}
-            title={todayButtonAriaLabel}
-            onClick={handleTodayClick}
-          />
-        </div>
+        <button
+          type="button"
+          className="focus-visible:ring-primary-accent absolute bottom-12 left-1/2 z-[10] flex size-10 -translate-x-1/2 cursor-pointer items-center justify-center rounded-full bg-white shadow-md focus-visible:ring-2 focus-visible:outline-none"
+          aria-label={todayButtonAriaLabel}
+          title={todayButtonAriaLabel}
+          onClick={handleTodayClick}
+        >
+          <span className="flex size-4 items-center justify-center">
+            {todayButtonIcon}
+          </span>
+        </button>
       )}
     </div>
   );

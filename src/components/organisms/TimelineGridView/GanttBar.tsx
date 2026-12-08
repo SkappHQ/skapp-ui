@@ -60,7 +60,7 @@ const SEGMENT_GAP = 4;
 const SEGMENT_GAP_MAX_DAY_SHARE = 1 / 4;
 const SEGMENT_CLASSES = {
   leave:
-    "border-lemon-solstice bg-[repeating-linear-gradient(135deg,var(--color-lemon-solstice)_0_1.5px,var(--color-semantic-amber-background)_1.5px_5px)]",
+    "border-semantic-amber-accent bg-[repeating-linear-gradient(135deg,var(--color-semantic-amber-accent)_0_1.5px,var(--color-semantic-amber-background)_1.5px_5px)]",
   work: "border-(--gantt-border) bg-(--gantt-fill)",
 };
 const EDGE_MIN_BAR_WIDTH = 12;
