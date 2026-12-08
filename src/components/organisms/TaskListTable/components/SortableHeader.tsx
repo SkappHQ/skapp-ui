@@ -23,7 +23,7 @@ interface SortableHeaderProps<T extends BaseRowData> {
   disableColumnDragging?: boolean;
   stickyLeftOffset?: number;
   tableHeaderClass?: string;
-  tableHeaderHeightClass?: string;
+  tableHeaderHeightClass: string;
 }
 
 const SortableHeader = <T extends BaseRowData>({
@@ -45,7 +45,7 @@ const SortableHeader = <T extends BaseRowData>({
   disableColumnDragging = false,
   stickyLeftOffset = 0,
   tableHeaderClass = "",
-  tableHeaderHeightClass = "h-12",
+  tableHeaderHeightClass,
 }: SortableHeaderProps<T>) => {
   const [isResizing, setIsResizing] = useState(false);
   const headerRef = useRef<HTMLTableCellElement>(null);

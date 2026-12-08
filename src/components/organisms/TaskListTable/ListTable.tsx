@@ -89,7 +89,9 @@ export interface ListTableProps<T extends BaseRowData = BaseRowData> {
   focusScrollBehavior?: ScrollBehavior;
   // Custom class name for table headers
   tableHeaderClassName?: string;
+  /** Height class for the header row. Replaces the default `h-12`, e.g. `h-15` for a 60px header. */
   tableHeaderHeightClassName?: string;
+  /** Classes added to the scroll container, after its default `h-full overflow-auto rounded-lg`. */
   scrollContainerClassName?: string;
   customGroupHeaderClassName?: string;
   // Column spanning per row: rowId → columnId → colSpan
@@ -140,6 +142,7 @@ const ListTable = <T extends BaseRowData = BaseRowData>({
   focusableCells = false,
 }: ListTableProps<T>) => {
   const tableContainerRef = useRef<HTMLDivElement>(null);
+  const tableHeadRef = useRef<HTMLTableSectionElement>(null);
   const [groupedData, setGroupedData] = useState<GroupData<T>[]>(data);
   const [columns, setColumns] = useState<Column<T>[]>(columnHeaders);
   const [activeId, setActiveId] = useState<UniqueIdentifier | null>(null);
@@ -732,7 +735,7 @@ const ListTable = <T extends BaseRowData = BaseRowData>({
 
   // Calculate total table height including header and all visible rows
   const calculateTotalTableHeight = () => {
-    const headerHeight = 52;
+    const headerHeight = tableHeadRef.current?.offsetHeight ?? 52;
     const rowHeight = 60;
     const groupHeaderHeight = 60;
 
@@ -785,7 +788,7 @@ const ListTable = <T extends BaseRowData = BaseRowData>({
           }}
           role="grid"
         >
-          <thead className="sticky top-0 z-20">
+          <thead ref={tableHeadRef} className="sticky top-0 z-20">
             <tr>
               <SortableContext
                 items={draggableColumns.map((col) => col.id)}

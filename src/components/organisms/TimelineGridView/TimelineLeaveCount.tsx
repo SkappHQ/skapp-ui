@@ -22,7 +22,7 @@ const TimelineLeaveCount: React.FC<TimelineLeaveCountProps> = ({
     role="img"
     aria-label={label}
     title={label}
-    className="bg-semantic-amber-background border-semantic-amber-accent text-semantic-amber-text body3 flex items-center gap-1 rounded-full border px-3 py-1 leading-4"
+    className="bg-semantic-amber-background border-semantic-amber-accent text-semantic-amber-text body3 flex items-center gap-1 rounded-full border px-3 py-[3px] leading-4"
   >
     <LeaveIcon width={12} height={12} aria-hidden="true" />
     {count}
