@@ -93,7 +93,8 @@ const IconButton: React.FC<IconButtonProps> = ({
         return {
           enabled:
             "bg-white shadow-md cursor-pointer hover:bg-tertiary-background",
-          disabled: "bg-tertiary-background text-gray-400 cursor-not-allowed",
+          disabled:
+            "bg-tertiary-background text-disabled-text cursor-not-allowed",
         };
       case "no-background":
         return {
@@ -118,6 +119,9 @@ const IconButton: React.FC<IconButtonProps> = ({
 
   type IconAsElement = React.ReactElement<IconProps>;
 
+  const iconClassName = (icon?.props as IconProps)?.className || "";
+  const hasOwnIconSize = /(^| )(size|w|h)-/.test(iconClassName);
+
   const iconElement = icon && React.isValidElement(icon) && (
     <span
       className={`flex items-center ${
@@ -128,7 +132,7 @@ const IconButton: React.FC<IconButtonProps> = ({
       aria-hidden="true"
     >
       {React.cloneElement(icon as IconAsElement, {
-        className: `${(icon.props as IconProps).className || ""} w-4 h-4`,
+        className: hasOwnIconSize ? iconClassName : `${iconClassName} w-4 h-4`,
       })}
     </span>
   );

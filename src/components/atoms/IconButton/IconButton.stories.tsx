@@ -35,10 +35,16 @@ const meta: Meta<typeof IconButton> = {
         "default",
         "outlined",
         "tertiary",
+        "floating",
         "transparent",
         "no-background",
       ],
       description: "Visual variant of the button",
+    },
+    size: {
+      control: "select",
+      options: ["md", "base", "lg"],
+      description: "Size of the rounded button: 36px, 40px or 48px",
     },
     shape: {
       control: "select",
@@ -206,6 +212,49 @@ export const TertiaryDisabled: Story = {
   },
 };
 
+export const Floating: Story = {
+  args: {
+    icon: <PlusIcon />,
+    variant: "floating",
+    shape: "rounded",
+    size: "base",
+    "aria-label": "Add item (floating)",
+    onClick: fn(),
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const button = canvas.getByRole("button");
+
+    await expect(button).toBeEnabled();
+    await expect(button).toHaveClass("bg-white");
+    await expect(button).toHaveClass("shadow-md");
+    await expect(button).toHaveClass("h-10");
+    await expect(button).toHaveClass("w-10");
+    await userEvent.click(button);
+    await expect(args.onClick).toHaveBeenCalledTimes(1);
+  },
+};
+
+export const FloatingDisabled: Story = {
+  args: {
+    icon: <PlusIcon />,
+    variant: "floating",
+    shape: "rounded",
+    size: "base",
+    disabled: true,
+    "aria-label": "Add item (floating, disabled)",
+    onClick: fn(),
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const button = canvas.getByRole("button");
+
+    await expect(button).toBeDisabled();
+    await userEvent.click(button);
+    await expect(args.onClick).not.toHaveBeenCalled();
+  },
+};
+
 export const Transparent: Story = {
   args: {
     icon: <PlusIcon />,
@@ -280,6 +329,26 @@ export const Rounded: Story = {
     await expect(button).toHaveClass("rounded-full");
     await expect(button).toHaveClass("h-9");
     await expect(button).toHaveClass("w-9");
+  },
+};
+
+export const RoundedBase: Story = {
+  args: {
+    icon: <PlusIcon />,
+    shape: "rounded",
+    size: "base",
+    "aria-label": "Add item (rounded, base size)",
+    onClick: fn(),
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const button = canvas.getByRole("button");
+
+    await expect(button).toHaveClass("rounded-full");
+    await expect(button).toHaveClass("h-10");
+    await expect(button).toHaveClass("w-10");
+    await userEvent.click(button);
+    await expect(args.onClick).toHaveBeenCalledTimes(1);
   },
 };
 

@@ -494,9 +494,9 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
       : todayButtonLabel?.forward;
   const todayButtonIcon =
     todayDirection === TodayDirection.LEFT ? (
-      <ChevronLeftIcon className="h-2! w-auto!" />
+      <ChevronLeftIcon className="h-2 w-auto" />
     ) : (
-      <ChevronRightIcon className="h-2! w-auto!" />
+      <ChevronRightIcon className="h-2 w-auto" />
     );
 
   return (
@@ -692,7 +692,7 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
         </div>
       </div>
       {todayDirection && todayButtonLabel && (
-        <div className="absolute bottom-12 left-1/2 z-[10] -translate-x-1/2 rounded-full">
+        <div className="absolute bottom-12 left-1/2 z-[10] -translate-x-1/2">
           <IconButton
             shape="rounded"
             size="base"
