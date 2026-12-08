@@ -196,12 +196,19 @@ const SortableHeader = <T extends BaseRowData>({
           {...(column.draggable && !disableColumnDragging && !isResizing
             ? listeners
             : {})}
-          className="text-secondary-text flex-1 truncate py-[12px]"
+          className={`text-secondary-text flex-1 truncate ${column.headerSubContent ? "pt-[12px]" : "py-[12px]"} ${column.headerAlign === "center" ? "text-center" : ""}`}
           tabIndex={0}
         >
           <span className={`body2 font-medium uppercase ${tableHeaderClass}`}>
             {column.title}
           </span>
+          {column.headerSubContent && (
+            <div
+              className={`pt-0.5 pb-1.5 ${column.headerAlign === "center" ? "flex justify-center" : ""}`}
+            >
+              {column.headerSubContent}
+            </div>
+          )}
         </div>
         <div
           onMouseDown={(e) => e.stopPropagation()}
