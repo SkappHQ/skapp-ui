@@ -744,8 +744,8 @@ const ListTable = <T extends BaseRowData = BaseRowData>({
         activeBehavior: column.visible ? "bg-primary-background" : "",
       }));
 
-  const hasHeaderContent = visibleColumns.some(
-    (column) => column.headerContent,
+  const hasHeaderContent = visibleColumns.some((column) =>
+    Boolean(column.headerContent),
   );
 
   const totalTableWidth =
@@ -847,7 +847,9 @@ const ListTable = <T extends BaseRowData = BaseRowData>({
                 ))}
                 {/* Column visibility toggle header */}
                 {showColumnVisibilityToggle && (
-                  <th className="bg-tertiary-background border-secondary-accent text-secondary-text sticky right-0 z-10 w-[25px] border-b border-l-[2px]">
+                  <th
+                    className={`bg-tertiary-background border-secondary-accent text-secondary-text sticky right-0 z-10 w-[25px] border-b border-l-[2px] ${hasHeaderContent ? "align-top" : ""}`}
+                  >
                     <div className="flex items-center justify-center py-[14px]">
                       <MultiSelectOptionMenu
                         id="column-visibility-menu"

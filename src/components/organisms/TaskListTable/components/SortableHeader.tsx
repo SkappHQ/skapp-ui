@@ -47,7 +47,7 @@ const SortableHeader = <T extends BaseRowData>({
   stickyLeftOffset = 0,
   tableHeaderClass = "",
   tableHeaderHeightClass,
-  isTopAligned,
+  isTopAligned = false,
 }: SortableHeaderProps<T>) => {
   const [isResizing, setIsResizing] = useState(false);
   const headerRef = useRef<HTMLTableCellElement>(null);
@@ -193,7 +193,9 @@ const SortableHeader = <T extends BaseRowData>({
       scope="col"
       aria-label={column.title}
     >
-      <div className="flex items-center justify-between">
+      <div
+        className={`flex justify-between ${isTopAligned ? "items-start" : "items-center"}`}
+      >
         <div
           {...(column.draggable && !disableColumnDragging && !isResizing
             ? attributes
