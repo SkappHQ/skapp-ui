@@ -6,7 +6,7 @@ import TimelineGrid, {
   TimelineGridProps,
   TimelineGridRow,
 } from "./TimelineGrid";
-import GanttBar, { GanttBarLinkSide } from "./GanttBar";
+import GanttBar, { GanttBarLinkSide, GanttBarVariant } from "./GanttBar";
 import GanttDependencyArrow, { GanttPoint } from "./GanttDependencyArrow";
 import { addDays } from "./utils";
 
@@ -132,7 +132,7 @@ interface SampleBar {
   label: string;
   start: Date;
   end: Date;
-  color: string;
+  variant?: GanttBarVariant;
   leaveDays?: Date[];
 }
 
@@ -142,14 +142,13 @@ const initialBars: SampleBar[] = [
     label: "Epic",
     start: addDays(today, -2),
     end: addDays(today, 40),
-    color: "var(--color-label-bg-purple)",
+    variant: "level1",
   },
   {
     key: "row-1",
     label: "Design",
     start: addDays(today, -2),
     end: addDays(today, 8),
-    color: "var(--color-primary-background)",
     leaveDays: [addDays(today, 2), addDays(today, 3)],
   },
   {
@@ -157,7 +156,6 @@ const initialBars: SampleBar[] = [
     label: "Build",
     start: addDays(today, 9),
     end: addDays(today, 40),
-    color: "var(--color-primary-background)",
   },
 ];
 
@@ -279,7 +277,7 @@ export const WithBarsAndDependencies: StoryFn<TimelineGridProps> = (args) => {
                 dayWidth={dayWidth}
                 label={bar.label}
                 aria-roledescription="draggable bar"
-                color={bar.color}
+                variant={bar.variant}
                 leaveDays={bar.leaveDays}
                 onDragChange={(range) =>
                   setPreview(range && { ...bar, ...range })

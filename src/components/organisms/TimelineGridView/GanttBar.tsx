@@ -148,7 +148,7 @@ const getBarSegments = (
  * @param label - Text shown inside the bar
  * @param variant - Default colors of the bar: "item" (blue) or "level1" (purple, e.g. an epic). `color`, `borderColor` and `textColor` override them
  * @param color - Any CSS color for the bar fill
- * @param borderColor - Any CSS color for the border. Defaults to `color` mixed with the primary text color
+ * @param borderColor - Any CSS color for the border. Defaults to the variant's border: purple for "level1", or `color` mixed with the primary text color for "item"
  * @param textColor - Any CSS color for the label
  * @param locale - Locale used to format the date range in the tooltip
  * @param tooltipPlacement - Shows the tooltip above or below the bar, e.g. "top" for the last row so it isn't clipped

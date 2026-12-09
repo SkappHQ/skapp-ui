@@ -161,6 +161,8 @@ const DEFAULT_DAY_WIDTH_BY_ZOOM: Record<TimelineGridZoom, number> = {
 const TODAY_VIEWPORT_SHARE = 1 / 3;
 
 const CONTENT_PADDING_DAYS = 21;
+/** Days from the range start to the last day of its leading week, which can fall in the previous month. */
+const LEADING_WEEK_LAST_DAY_OFFSET = 6;
 const VIEW_SETTLE_DELAY_MS = 150;
 
 const DAY_COLUMN_BORDER_CLASSES = {
@@ -558,7 +560,9 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
   const getViewDays = (): TimelineGridViewDays | undefined => {
     const container = scrollRef.current;
     if (!container) return undefined;
-    const firstFullMonth = startOfMonth(addDays(rangeStart, 6));
+    const firstFullMonth = startOfMonth(
+      addDays(rangeStart, LEADING_WEEK_LAST_DAY_OFFSET),
+    );
     const firstVisibleDay = addDays(
       rangeStart,
       Math.floor(container.scrollLeft / dayWidth),
