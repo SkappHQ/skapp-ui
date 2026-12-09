@@ -45,6 +45,8 @@ import InfiniteScrollLoader, {
   type LoaderVariant,
 } from "./components/InfiniteScrollLoader";
 
+const DEFAULT_HEADER_HEIGHT_PX = 52;
+
 export interface ListTableMenuLabels {
   sortAscending?: string;
   sortDescending?: string;
@@ -142,7 +144,6 @@ const ListTable = <T extends BaseRowData = BaseRowData>({
   focusableCells = false,
 }: ListTableProps<T>) => {
   const tableContainerRef = useRef<HTMLDivElement>(null);
-  const tableHeadRef = useRef<HTMLTableSectionElement>(null);
   const [groupedData, setGroupedData] = useState<GroupData<T>[]>(data);
   const [columns, setColumns] = useState<Column<T>[]>(columnHeaders);
   const [activeId, setActiveId] = useState<UniqueIdentifier | null>(null);
@@ -160,6 +161,20 @@ const ListTable = <T extends BaseRowData = BaseRowData>({
   const [internalSortConfig, setInternalSortConfig] =
     useState<SortConfig[]>(sortConfig);
   const [openKebabMenuId, setOpenKebabMenuId] = useState<string | null>(null);
+  const [measuredHeaderHeight, setMeasuredHeaderHeight] = useState(
+    DEFAULT_HEADER_HEIGHT_PX,
+  );
+  const theadRef = useRef<HTMLTableSectionElement>(null);
+
+  useEffect(() => {
+    const thead = theadRef.current;
+    if (!thead) return;
+    const observer = new ResizeObserver(() => {
+      setMeasuredHeaderHeight(thead.offsetHeight);
+    });
+    observer.observe(thead);
+    return () => observer.disconnect();
+  }, []);
 
   // Use external sortConfig if provided, otherwise use internal state
   const effectiveSortConfig = onSort ? sortConfig : internalSortConfig;
@@ -735,7 +750,7 @@ const ListTable = <T extends BaseRowData = BaseRowData>({
 
   // Calculate total table height including header and all visible rows
   const calculateTotalTableHeight = () => {
-    const headerHeight = tableHeadRef.current?.offsetHeight ?? 52;
+    const headerHeight = measuredHeaderHeight;
     const rowHeight = 60;
     const groupHeaderHeight = 60;
 
@@ -792,7 +807,7 @@ const ListTable = <T extends BaseRowData = BaseRowData>({
           }}
           role="grid"
         >
-          <thead ref={tableHeadRef} className="sticky top-0 z-20">
+          <thead ref={theadRef} className="sticky top-0 z-20">
             <tr>
               <SortableContext
                 items={draggableColumns.map((col) => col.id)}

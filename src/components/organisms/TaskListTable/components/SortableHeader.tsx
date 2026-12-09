@@ -189,6 +189,7 @@ const SortableHeader = <T extends BaseRowData>({
           : ""
       } ${column.locked ? "border-r-[3px]" : ""}`}
       scope="col"
+      aria-label={column.title}
     >
       <div className="flex items-center justify-between">
         <div
@@ -201,9 +202,15 @@ const SortableHeader = <T extends BaseRowData>({
           className="text-secondary-text flex-1 truncate py-[12px]"
           tabIndex={0}
         >
-          <span className={`body2 font-medium uppercase ${tableHeaderClass}`}>
-            {column.title}
-          </span>
+          {column.headerContent ? (
+            <div className={`body2 font-medium uppercase ${tableHeaderClass}`}>
+              {column.headerContent}
+            </div>
+          ) : (
+            <span className={`body2 font-medium uppercase ${tableHeaderClass}`}>
+              {column.title}
+            </span>
+          )}
         </div>
         <div
           onMouseDown={(e) => e.stopPropagation()}
