@@ -27,9 +27,6 @@ interface IconButtonProps
   };
 }
 
-// Matches size-*, w-* and h-* classes
-const ICON_SIZE_CLASS_REGEX = /(^| )(size|w|h)-/;
-
 /**
  * An icon button component with hover state and optional badge
  *
@@ -122,9 +119,6 @@ const IconButton: React.FC<IconButtonProps> = ({
 
   type IconAsElement = React.ReactElement<IconProps>;
 
-  const iconClassName = icon.props.className || "";
-  const hasOwnIconSize = ICON_SIZE_CLASS_REGEX.test(iconClassName);
-
   const iconElement = icon && React.isValidElement(icon) && (
     <span
       className={`flex items-center ${
@@ -135,7 +129,7 @@ const IconButton: React.FC<IconButtonProps> = ({
       aria-hidden="true"
     >
       {React.cloneElement(icon as IconAsElement, {
-        className: hasOwnIconSize ? iconClassName : `${iconClassName} w-4 h-4`,
+        className: `${(icon.props as IconProps).className || ""} w-4 h-4`,
       })}
     </span>
   );
