@@ -5,7 +5,7 @@ interface IconProps extends React.SVGProps<SVGSVGElement> {
   className?: string;
 }
 
-type IconButtonSize = "md" | "base" | "lg";
+type IconButtonSize = "md" | "lg";
 
 interface IconButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -14,11 +14,11 @@ interface IconButtonProps
   isRounded?: boolean;
   shape?: "default" | "rounded" | "square";
   size?: IconButtonSize;
+  hasDropShadow?: boolean;
   variant?:
     | "default"
     | "outlined"
     | "tertiary"
-    | "floating"
     | "transparent"
     | "no-background";
   badge?: {
@@ -32,7 +32,8 @@ interface IconButtonProps
  *
  * @param icon - React element to display as an icon (required)
  * @param badge - Optional badge configuration with count and visibility
- * @param size - Size of the rounded shape: md (36px, default), base (40px) or lg (48px)
+ * @param size - Size of the rounded shape: md (36px, default) or lg (48px)
+ * @param hasDropShadow - Shows a white button with a drop shadow instead of the variant background
  * @param rest - All other native HTML button attributes
  * @returns TSX.Element - Rendered icon button component
  */
@@ -41,6 +42,7 @@ const IconButton: React.FC<IconButtonProps> = ({
   isRounded = false,
   shape = "default",
   size = "md",
+  hasDropShadow = false,
   variant = "default",
   badge,
   ...rest
@@ -51,7 +53,6 @@ const IconButton: React.FC<IconButtonProps> = ({
 
   const roundedSizeStyles: Record<IconButtonSize, string> = {
     md: "h-9 w-9",
-    base: "h-10 w-10",
     lg: "h-12 w-12",
   };
 
@@ -89,13 +90,6 @@ const IconButton: React.FC<IconButtonProps> = ({
           disabled:
             "bg-tertiary-background border border-secondary-accent text-disabled-text cursor-not-allowed",
         };
-      case "floating":
-        return {
-          enabled:
-            "bg-white shadow-md cursor-pointer hover:bg-tertiary-background",
-          disabled:
-            "bg-tertiary-background text-disabled-text cursor-not-allowed",
-        };
       case "no-background":
         return {
           enabled:
@@ -113,9 +107,13 @@ const IconButton: React.FC<IconButtonProps> = ({
 
   const variantStyles = getVariantStyles();
 
+  const enabledStyles = hasDropShadow
+    ? "bg-white shadow-icon-button cursor-pointer hover:bg-tertiary-background"
+    : variantStyles.enabled;
+
   const finalStyles = rest?.disabled
     ? `${baseStyles} ${variantStyles.disabled}`
-    : `${baseStyles} ${variantStyles.enabled}`;
+    : `${baseStyles} ${enabledStyles}`;
 
   type IconAsElement = React.ReactElement<IconProps>;
 

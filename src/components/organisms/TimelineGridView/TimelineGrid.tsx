@@ -695,8 +695,7 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
         <div className="absolute bottom-12 left-1/2 z-[10] -translate-x-1/2">
           <IconButton
             shape="rounded"
-            size="base"
-            variant="floating"
+            hasDropShadow
             icon={todayButtonIcon}
             aria-label={todayButtonAriaLabel}
             title={todayButtonAriaLabel}
