@@ -744,8 +744,8 @@ const ListTable = <T extends BaseRowData = BaseRowData>({
         activeBehavior: column.visible ? "bg-primary-background" : "",
       }));
 
-  const hasHeaderContent = visibleColumns.some((column) =>
-    Boolean(column.headerContent),
+  const hasHeaderContent = visibleColumns.some(
+    (column) => column.headerContent,
   );
 
   const totalTableWidth =
