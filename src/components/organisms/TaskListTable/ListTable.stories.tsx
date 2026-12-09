@@ -405,6 +405,26 @@ export default {
         defaultValue: { summary: "{}" },
       },
     },
+
+    // Styling
+    tableHeaderHeightClassName: {
+      control: { type: "text" },
+      description:
+        "Height class for the header row. Replaces the default rather than adding to it, e.g. `h-15` for a 60px header.",
+      table: {
+        type: { summary: "string" },
+        defaultValue: { summary: '"h-12"' },
+      },
+    },
+    isVerticalScrollbarHidden: {
+      control: { type: "boolean" },
+      description:
+        "Hides the vertical scrollbar and keeps a styled horizontal one, e.g. when a sibling scroller drives vertical scrolling.",
+      table: {
+        type: { summary: "boolean" },
+        defaultValue: { summary: "false" },
+      },
+    },
   },
 } as Meta<typeof ListTable>;
 

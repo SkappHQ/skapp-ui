@@ -91,6 +91,10 @@ export interface ListTableProps<T extends BaseRowData = BaseRowData> {
   focusScrollBehavior?: ScrollBehavior;
   // Custom class name for table headers
   tableHeaderClassName?: string;
+  /** Height class for the header row. Replaces the default `h-12`, e.g. `h-15` for a 60px header. */
+  tableHeaderHeightClassName?: string;
+  /** Hides the vertical scrollbar and keeps the horizontal one, e.g. when a sibling scroller drives vertical scrolling. */
+  isVerticalScrollbarHidden?: boolean;
   customGroupHeaderClassName?: string;
   // Column spanning per row: rowId → columnId → colSpan
   rowColSpans?: Record<string, Record<string, number>>;
@@ -130,6 +134,8 @@ const ListTable = <T extends BaseRowData = BaseRowData>({
   focusColumnId,
   focusScrollBehavior = "smooth",
   tableHeaderClassName = "",
+  tableHeaderHeightClassName = "h-12",
+  isVerticalScrollbarHidden = false,
   customGroupHeaderClassName = "",
   rowColSpans,
   rowRowSpans,
@@ -776,7 +782,11 @@ const ListTable = <T extends BaseRowData = BaseRowData>({
   return (
     <div
       ref={tableContainerRef}
-      className="h-full overflow-auto rounded-lg"
+      className={`h-full overflow-auto rounded-lg ${
+        isVerticalScrollbarHidden
+          ? "[&::-webkit-scrollbar-thumb]:bg-disabled-text [&::-webkit-scrollbar-track]:bg-secondary-accent [&::-webkit-scrollbar]:h-2 [&::-webkit-scrollbar]:w-0 [&::-webkit-scrollbar-thumb]:rounded-lg [&::-webkit-scrollbar-track]:rounded-lg"
+          : ""
+      }`}
       onScroll={handleScroll}
       aria-busy={isLoadingMore}
     >
@@ -827,6 +837,7 @@ const ListTable = <T extends BaseRowData = BaseRowData>({
                     disableColumnDragging={disableColumnDragging}
                     stickyLeftOffset={lockedColumnLeftOffsets[index]}
                     tableHeaderClass={tableHeaderClassName}
+                    tableHeaderHeightClass={tableHeaderHeightClassName}
                   />
                 ))}
                 {/* Column visibility toggle header */}
