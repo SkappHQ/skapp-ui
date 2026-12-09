@@ -68,6 +68,11 @@ export interface TimelineGridRange {
   end: Date;
 }
 
+interface TimelineGridDivider {
+  key: string;
+  left: number;
+}
+
 interface TimelineGridPeriod {
   key: string;
   date: Date;
@@ -138,7 +143,6 @@ export interface TimelineGridProps
   getQuarterLabel?: (quarter: number, year?: number) => string;
   onRangeChange?: (range: TimelineGridRange) => void;
   contentRange?: TimelineGridRange;
-  contentPaddingDays?: number;
   className?: string;
 }
 
@@ -151,10 +155,7 @@ const DEFAULT_DAY_WIDTH_BY_ZOOM: Record<TimelineGridZoom, number> = {
 
 const TODAY_VIEWPORT_SHARE = 1 / 3;
 
-const DEFAULT_CONTENT_PADDING_DAYS = 21;
-
-const TODAY_COLUMN_BACKGROUND =
-  "color-mix(in srgb, var(--color-primary-accent) 8%, transparent)";
+const CONTENT_PADDING_DAYS = 21;
 
 const DAY_NUMBER_TEXT_CLASSES = {
   leave: "text-semantic-amber-text",
@@ -201,8 +202,7 @@ const DAY_NUMBER_BOX_CLASSES = {
  * @param leaves - Days people are on leave (`days`) and the accessible text of the leave count badge (`getCountLabel`). Leave days get an amber line under them and, at week zoom, amber day numbers. Each upper-row period shows how many people are on leave in it at its right end, kept in view while the period is scrolled
  * @param getQuarterLabel - Label of a quarter (1 to 4): with `year` for the upper row at quarter zoom (e.g. "Q4 2026"), without it for the lower row at year zoom (e.g. "Q1")
  * @param onRangeChange - Called with the first and last rendered day on mount and whenever they change, e.g. to fetch leave or holidays for the whole range. The range can be wider than `monthsBefore` / `monthsAfter`
- * @param contentRange - First and last day of the content, e.g. the earliest and latest bar, including one being dragged. The range grows to keep `contentPaddingDays` beyond it, and shrinks back when the content does, but never past the dates in view, so the view doesn't jump
- * @param contentPaddingDays - Days kept before and after today's week and `contentRange`
+ * @param contentRange - First and last day of the content, e.g. the earliest and latest bar, including one being dragged. The range keeps 3 weeks before and after it and today's week, growing with the content and shrinking back when it does, but never past the dates in view, so the view doesn't jump
  * @param className - Additional CSS classes for the scroll container
  * @returns TSX.Element - Rendered timeline grid
  */
@@ -230,7 +230,6 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
   getQuarterLabel,
   onRangeChange,
   contentRange,
-  contentPaddingDays = DEFAULT_CONTENT_PADDING_DAYS,
   className = "",
   "aria-label": ariaLabel,
   onScroll,
@@ -284,10 +283,13 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
           today,
           -Math.ceil((viewportWidth * TODAY_VIEWPORT_SHARE) / dayWidth),
         ).getTime(),
-        addDays(startOfWeek(today), -contentPaddingDays).getTime(),
+        addDays(startOfWeek(today), -CONTENT_PADDING_DAYS).getTime(),
         contentStartTime === undefined
           ? Infinity
-          : addDays(new Date(contentStartTime), -contentPaddingDays).getTime(),
+          : addDays(
+              new Date(contentStartTime),
+              -CONTENT_PADDING_DAYS,
+            ).getTime(),
         viewStartTime ?? Infinity,
       ),
     );
@@ -298,10 +300,10 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
           today,
           Math.ceil((viewportWidth * (1 - TODAY_VIEWPORT_SHARE)) / dayWidth),
         ).getTime(),
-        addDays(startOfWeek(today), 6 + contentPaddingDays).getTime(),
+        addDays(startOfWeek(today), 6 + CONTENT_PADDING_DAYS).getTime(),
         contentEndTime === undefined
           ? -Infinity
-          : addDays(new Date(contentEndTime), contentPaddingDays).getTime(),
+          : addDays(new Date(contentEndTime), CONTENT_PADDING_DAYS).getTime(),
         viewEndTime ?? -Infinity,
       ),
     );
@@ -389,7 +391,6 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
     viewportWidth,
     contentStartTime,
     contentEndTime,
-    contentPaddingDays,
     viewStartTime,
     viewEndTime,
   ]);
@@ -462,11 +463,10 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
         .map((leave) => leave.personKey),
     ).size;
 
-  const dividers: Pick<TimelineGridPeriod, "key" | "left">[] = isDayColumns
-    ? ticks
-    : subPeriods.length > 0
-      ? subPeriods
-      : periods;
+  const getDividers = (): TimelineGridDivider[] => {
+    if (isDayColumns) return ticks;
+    return subPeriods.length > 0 ? subPeriods : periods;
+  };
 
   const getBarSpan = (start: Date, end: Date) =>
     getGanttBarSpan(
@@ -672,12 +672,11 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
           {/* Today column */}
           {isDayColumns && (
             <div
-              className="pointer-events-none absolute bottom-0"
+              className="bg-primary-accent/10 pointer-events-none absolute bottom-0"
               style={{
                 top: headerHeight,
                 left: todayLeft - dayWidth / 2,
                 width: dayWidth,
-                background: TODAY_COLUMN_BACKGROUND,
               }}
               aria-hidden="true"
             />
@@ -757,7 +756,7 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
             style={{ top: headerHeight }}
             aria-hidden="true"
           >
-            {dividers.map((divider) => (
+            {getDividers().map((divider) => (
               <div
                 key={divider.key}
                 className="border-secondary-accent absolute top-0 bottom-0 border-l"

@@ -185,6 +185,11 @@ export const WithBarsAndDependencies: StoryFn<TimelineGridProps> = (args) => {
   const barByKey = new Map(
     bars.map((bar) => [bar.key, preview?.key === bar.key ? preview : bar]),
   );
+  const shownBars = [...barByKey.values()];
+  const contentRange = {
+    start: new Date(Math.min(...shownBars.map((bar) => bar.start.getTime()))),
+    end: new Date(Math.max(...shownBars.map((bar) => bar.end.getTime()))),
+  };
 
   const toLayerPoint = (e: { clientX: number; clientY: number }) => {
     const rect = rowLayerRef.current?.getBoundingClientRect();
@@ -250,6 +255,7 @@ export const WithBarsAndDependencies: StoryFn<TimelineGridProps> = (args) => {
         {...args}
         rows={sampleRows}
         rowLayerRef={rowLayerRef}
+        contentRange={contentRange}
         renderRowContent={(row, { dayWidth, getOffset }) => {
           const bar = barByKey.get(row.key);
           return (

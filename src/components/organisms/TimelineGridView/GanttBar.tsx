@@ -63,9 +63,9 @@ const SEGMENT_CLASSES = {
   work: "border-(--gantt-border) bg-(--gantt-fill)",
 };
 const EDGE_MIN_BAR_WIDTH = 12;
+const EDGE_NARROW_BAR_WIDTH = 24;
 const AUTO_SCROLL_EDGE = 48;
 const AUTO_SCROLL_MAX_STEP = 16;
-const EDGE_NARROW_BAR_WIDTH = 24;
 
 const getDragRange = (drag: DragState) => {
   const durationDays = differenceInCalendarDays(drag.end, drag.start);
@@ -252,6 +252,11 @@ const GanttBar: React.FC<GanttBarProps> = ({
   const isEdgeVisible = !isDisabled && barWidth >= EDGE_MIN_BAR_WIDTH;
   const isNarrow = barWidth < EDGE_NARROW_BAR_WIDTH;
 
+  const getContentX = (clientX: number) => {
+    const parent = barRef.current?.offsetParent;
+    return clientX - (parent?.getBoundingClientRect().left ?? 0);
+  };
+
   const startDrag =
     (handle: GanttBarHandle) => (e: React.PointerEvent<HTMLElement>) => {
       if (isDisabled || e.button !== 0) return;
@@ -268,11 +273,6 @@ const GanttBar: React.FC<GanttBarProps> = ({
         isEmitted: false,
       });
     };
-
-  const getContentX = (clientX: number) => {
-    const parent = barRef.current?.offsetParent;
-    return clientX - (parent?.getBoundingClientRect().left ?? 0);
-  };
 
   const moveDrag = (clientX: number) => {
     const current = dragRef.current;
