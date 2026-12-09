@@ -14,6 +14,7 @@ interface IconButtonProps
   isRounded?: boolean;
   shape?: "default" | "rounded" | "square";
   size?: IconButtonSize;
+  hasDropShadow?: boolean;
   variant?:
     | "default"
     | "outlined"
@@ -32,6 +33,7 @@ interface IconButtonProps
  * @param icon - React element to display as an icon (required)
  * @param badge - Optional badge configuration with count and visibility
  * @param size - Size of the rounded shape: md (36px, default) or lg (48px)
+ * @param hasDropShadow - Shows a white button with a drop shadow instead of the variant background
  * @param rest - All other native HTML button attributes
  * @returns TSX.Element - Rendered icon button component
  */
@@ -40,6 +42,7 @@ const IconButton: React.FC<IconButtonProps> = ({
   isRounded = false,
   shape = "default",
   size = "md",
+  hasDropShadow = false,
   variant = "default",
   badge,
   ...rest
@@ -104,9 +107,13 @@ const IconButton: React.FC<IconButtonProps> = ({
 
   const variantStyles = getVariantStyles();
 
+  const enabledStyles = hasDropShadow
+    ? "bg-white shadow-icon-button cursor-pointer hover:bg-tertiary-background"
+    : variantStyles.enabled;
+
   const finalStyles = rest?.disabled
     ? `${baseStyles} ${variantStyles.disabled}`
-    : `${baseStyles} ${variantStyles.enabled}`;
+    : `${baseStyles} ${enabledStyles}`;
 
   type IconAsElement = React.ReactElement<IconProps>;
 
@@ -129,8 +136,8 @@ const IconButton: React.FC<IconButtonProps> = ({
     <div className="relative inline-flex items-center justify-center">
       {/* Badge */}
       {badge && badge.show !== false && badge.count > 0 && (
-        <div className="bg-primary-text pointer-events-none absolute -top-1 -right-1 z-10 flex size-4 flex-col items-center justify-center rounded-2xl p-[2.78px]">
-          <div className="justify-start text-[9.74px] leading-none font-[var(--app-font)] font-normal text-white">
+        <div className="bg-primary-text pointer-events-none absolute -top-1 -right-1 z-10 flex size-4 flex-col items-center justify-center rounded-2xl">
+          <div className="justify-start text-[9.74px] leading-4 font-[var(--app-font)] font-normal text-white">
             {badge.count > 99 ? "99+" : badge.count}
           </div>
         </div>

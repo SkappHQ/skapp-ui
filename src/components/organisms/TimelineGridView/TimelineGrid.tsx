@@ -559,7 +559,7 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
               <span
                 key={run.firstIndex}
                 aria-hidden="true"
-                className="bg-lemon-solstice absolute bottom-0 h-1 rounded-t-sm"
+                className="bg-semantic-amber-accent absolute bottom-0 h-1 rounded-t-sm"
                 style={{
                   left: run.firstIndex * dayWidth,
                   width: (run.lastIndex - run.firstIndex + 1) * dayWidth,
@@ -692,11 +692,10 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
         </div>
       </div>
       {todayDirection && todayButtonLabel && (
-        <div className="absolute bottom-6 left-1/2 z-[10] -translate-x-1/2 rounded-full shadow-lg">
+        <div className="absolute bottom-12 left-1/2 z-[10] -translate-x-1/2">
           <IconButton
             shape="rounded"
-            size="lg"
-            variant="tertiary"
+            hasDropShadow
             icon={todayButtonIcon}
             aria-label={todayButtonAriaLabel}
             title={todayButtonAriaLabel}
