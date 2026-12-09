@@ -29,6 +29,7 @@ import {
   getQuarter,
   getZoomRange,
   startOfDay,
+  startOfMonth,
   startOfWeek,
 } from "./utils";
 
@@ -156,6 +157,37 @@ const DEFAULT_DAY_WIDTH_BY_ZOOM: Record<TimelineGridZoom, number> = {
 const TODAY_VIEWPORT_SHARE = 1 / 3;
 
 const CONTENT_PADDING_DAYS = 21;
+const VIEW_SETTLE_DELAY = 150;
+
+interface TimelineGridViewDays {
+  viewKey: string;
+  start: number;
+  end: number;
+}
+
+const getValidTime = (date?: Date) => {
+  const time = date?.getTime();
+  return time !== undefined && Number.isFinite(time) ? time : undefined;
+};
+
+const getViewPeriod = (
+  zoom: TimelineGridZoom,
+  firstDay: Date,
+  lastDay: Date,
+): TimelineGridRange =>
+  zoom === "week" || zoom === "month"
+    ? { start: startOfMonth(firstDay), end: endOfMonth(lastDay) }
+    : getZoomRange(zoom, firstDay, lastDay);
+
+const keepSameViewDays = (
+  current: TimelineGridViewDays | undefined,
+  next: TimelineGridViewDays,
+) =>
+  current?.viewKey === next.viewKey &&
+  current.start === next.start &&
+  current.end === next.end
+    ? current
+    : next;
 
 const DAY_NUMBER_TEXT_CLASSES = {
   leave: "text-semantic-amber-text",
@@ -247,8 +279,8 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
     hoveredRowKeyProp === undefined ? internalHoveredKey : hoveredRowKeyProp;
   const [pointerDay, setPointerDay] = useState<number | null>(null);
   const [viewportWidth, setViewportWidth] = useState(0);
-  const [viewStartTime, setViewStartTime] = useState<number>();
-  const [viewEndTime, setViewEndTime] = useState<number>();
+  const [viewDays, setViewDays] = useState<TimelineGridViewDays>();
+  const viewSettleTimerRef = useRef<number | null>(null);
   const setHoveredRowKey = (key: string | null) => {
     setInternalHoveredKey(key);
     onHoveredRowChange?.(key);
@@ -259,8 +291,14 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
   }[zoom];
   const headerRowHeight = headerHeight / 2;
   const todayTime = todayProp?.getTime();
-  const contentStartTime = contentRange?.start.getTime();
-  const contentEndTime = contentRange?.end.getTime();
+  const contentStartTime = getValidTime(contentRange?.start);
+  const contentEndTime = getValidTime(contentRange?.end);
+  const hasContentRange =
+    contentStartTime !== undefined && contentEndTime !== undefined;
+  const viewKey = `${zoom}:${dayWidth}:${todayTime}`;
+  const view = viewDays?.viewKey === viewKey ? viewDays : undefined;
+  const viewStartTime = view?.start;
+  const viewEndTime = view?.end;
 
   const isTodayMarked = zoom === "week" || zoom === "month";
   const isDayColumns = zoom === "week";
@@ -283,7 +321,9 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
           today,
           -Math.ceil((viewportWidth * TODAY_VIEWPORT_SHARE) / dayWidth),
         ).getTime(),
-        addDays(startOfWeek(today), -CONTENT_PADDING_DAYS).getTime(),
+        hasContentRange
+          ? addDays(startOfWeek(today), -CONTENT_PADDING_DAYS).getTime()
+          : Infinity,
         contentStartTime === undefined
           ? Infinity
           : addDays(
@@ -300,7 +340,9 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
           today,
           Math.ceil((viewportWidth * (1 - TODAY_VIEWPORT_SHARE)) / dayWidth),
         ).getTime(),
-        addDays(startOfWeek(today), 6 + CONTENT_PADDING_DAYS).getTime(),
+        hasContentRange
+          ? addDays(startOfWeek(today), 6 + CONTENT_PADDING_DAYS).getTime()
+          : -Infinity,
         contentEndTime === undefined
           ? -Infinity
           : addDays(new Date(contentEndTime), CONTENT_PADDING_DAYS).getTime(),
@@ -534,20 +576,56 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
     return () => observer.disconnect();
   }, [todayLeft]);
 
-  const updateViewDays = () => {
+  const getViewDays = (): TimelineGridViewDays | undefined => {
     const container = scrollRef.current;
-    if (!container) return;
-    setViewStartTime(
+    if (!container) return undefined;
+    const { start, end } = getViewPeriod(
+      zoom,
+      addDays(rangeStart, Math.floor(container.scrollLeft / dayWidth)),
       addDays(
         rangeStart,
-        Math.floor(container.scrollLeft / dayWidth),
-      ).getTime(),
+        Math.ceil((container.scrollLeft + container.clientWidth) / dayWidth) -
+          1,
+      ),
     );
-    setViewEndTime(
-      addDays(
-        rangeStart,
-        Math.ceil((container.scrollLeft + container.clientWidth) / dayWidth),
-      ).getTime(),
+    return { viewKey, start: start.getTime(), end: end.getTime() };
+  };
+  const getViewDaysRef = useRef(getViewDays);
+  getViewDaysRef.current = getViewDays;
+
+  const settleViewDays = () => {
+    viewSettleTimerRef.current = null;
+    const settled = getViewDaysRef.current();
+    if (settled) setViewDays((current) => keepSameViewDays(current, settled));
+  };
+
+  useEffect(
+    () => () => {
+      if (viewSettleTimerRef.current !== null) {
+        clearTimeout(viewSettleTimerRef.current);
+      }
+    },
+    [],
+  );
+
+  const updateViewDays = () => {
+    const next = getViewDays();
+    if (!next) return;
+    setViewDays((current) =>
+      keepSameViewDays(current, {
+        ...next,
+        start:
+          current?.viewKey === next.viewKey
+            ? Math.min(current.start, next.start)
+            : next.start,
+      }),
+    );
+    if (viewSettleTimerRef.current !== null) {
+      clearTimeout(viewSettleTimerRef.current);
+    }
+    viewSettleTimerRef.current = window.setTimeout(
+      settleViewDays,
+      VIEW_SETTLE_DELAY,
     );
   };
 

@@ -200,6 +200,9 @@ const GanttBar: React.FC<GanttBarProps> = ({
   onDragChangeRef.current = onDragChange;
   const leftRef = useRef(left);
   leftRef.current = left;
+  const startRef = useRef(start);
+  startRef.current = start;
+  const scrollParentRef = useRef<HTMLElement | null>(null);
   const pointerXRef = useRef(0);
   const autoScrollFrameRef = useRef<number | null>(null);
 
@@ -230,7 +233,10 @@ const GanttBar: React.FC<GanttBarProps> = ({
   const dragRange = drag && getDragRange(drag);
   const previewStart = dragRange?.start ?? start;
   const previewEnd = dragRange?.end ?? end;
-  const startX = left + (dragRange?.startDelta ?? 0) * dayWidth;
+  const dragLeft = drag
+    ? left + differenceInCalendarDays(drag.start, start) * dayWidth
+    : left;
+  const startX = dragLeft + (dragRange?.startDelta ?? 0) * dayWidth;
   const previewDurationDays = differenceInCalendarDays(
     previewEnd,
     previewStart,
@@ -264,6 +270,7 @@ const GanttBar: React.FC<GanttBarProps> = ({
       barRef.current?.setPointerCapture(e.pointerId);
       isClickSuppressedRef.current = false;
       pointerXRef.current = e.clientX;
+      scrollParentRef.current = getScrollParent(barRef.current);
       updateDrag({
         handle,
         pointerOffset: getContentX(e.clientX) - left,
@@ -277,9 +284,11 @@ const GanttBar: React.FC<GanttBarProps> = ({
   const moveDrag = (clientX: number) => {
     const current = dragRef.current;
     if (!current) return null;
+    const originLeft =
+      leftRef.current +
+      differenceInCalendarDays(current.start, startRef.current) * dayWidth;
     const deltaDays = Math.round(
-      (getContentX(clientX) - leftRef.current - current.pointerOffset) /
-        dayWidth,
+      (getContentX(clientX) - originLeft - current.pointerOffset) / dayWidth,
     );
     if (deltaDays === current.deltaDays) return current;
     const next = { ...current, deltaDays, isEmitted: true };
@@ -291,7 +300,7 @@ const GanttBar: React.FC<GanttBarProps> = ({
 
   const autoScroll = () => {
     autoScrollFrameRef.current = null;
-    const container = getScrollParent(barRef.current);
+    const container = scrollParentRef.current;
     if (!dragRef.current || !container) return;
     const step = getAutoScrollStep(pointerXRef.current, container);
     if (step === 0) return;
@@ -387,7 +396,7 @@ const GanttBar: React.FC<GanttBarProps> = ({
           return;
         }
         pointerXRef.current = e.clientX;
-        if (moveDrag(e.clientX)) startAutoScroll();
+        if (moveDrag(e.clientX)?.isEmitted) startAutoScroll();
       }}
       onPointerUp={(e) => {
         onPointerUp?.(e);

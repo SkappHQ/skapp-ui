@@ -36,6 +36,7 @@ export default {
     placeholderHint: { control: "text" },
     placeholderDays: { control: { type: "number", min: 1 } },
     todayButtonLabel: { control: "object" },
+    contentRange: { control: "object" },
   },
   args: {
     "aria-label": "Timeline",
@@ -186,10 +187,16 @@ export const WithBarsAndDependencies: StoryFn<TimelineGridProps> = (args) => {
     bars.map((bar) => [bar.key, preview?.key === bar.key ? preview : bar]),
   );
   const shownBars = [...barByKey.values()];
-  const contentRange = {
-    start: new Date(Math.min(...shownBars.map((bar) => bar.start.getTime()))),
-    end: new Date(Math.max(...shownBars.map((bar) => bar.end.getTime()))),
-  };
+  const contentRange =
+    args.contentRange ??
+    (shownBars.length > 0
+      ? {
+          start: new Date(
+            Math.min(...shownBars.map((bar) => bar.start.getTime())),
+          ),
+          end: new Date(Math.max(...shownBars.map((bar) => bar.end.getTime()))),
+        }
+      : undefined);
 
   const toLayerPoint = (e: { clientX: number; clientY: number }) => {
     const rect = rowLayerRef.current?.getBoundingClientRect();
