@@ -744,6 +744,10 @@ const ListTable = <T extends BaseRowData = BaseRowData>({
         activeBehavior: column.visible ? "bg-primary-background" : "",
       }));
 
+  const hasHeaderContent = visibleColumns.some(
+    (column) => column.headerContent,
+  );
+
   const totalTableWidth =
     visibleColumns.reduce((sum, col) => sum + col.width, 0) +
     (showColumnVisibilityToggle ? 25 : 0); // +25 for the plus icon column if enabled
@@ -838,6 +842,7 @@ const ListTable = <T extends BaseRowData = BaseRowData>({
                     stickyLeftOffset={lockedColumnLeftOffsets[index]}
                     tableHeaderClass={tableHeaderClassName}
                     tableHeaderHeightClass={tableHeaderHeightClassName}
+                    isTopAligned={hasHeaderContent}
                   />
                 ))}
                 {/* Column visibility toggle header */}

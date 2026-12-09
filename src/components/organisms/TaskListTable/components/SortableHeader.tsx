@@ -24,6 +24,7 @@ interface SortableHeaderProps<T extends BaseRowData> {
   stickyLeftOffset?: number;
   tableHeaderClass?: string;
   tableHeaderHeightClass: string;
+  isTopAligned?: boolean;
 }
 
 const SortableHeader = <T extends BaseRowData>({
@@ -46,6 +47,7 @@ const SortableHeader = <T extends BaseRowData>({
   stickyLeftOffset = 0,
   tableHeaderClass = "",
   tableHeaderHeightClass,
+  isTopAligned,
 }: SortableHeaderProps<T>) => {
   const [isResizing, setIsResizing] = useState(false);
   const headerRef = useRef<HTMLTableCellElement>(null);
@@ -187,7 +189,7 @@ const SortableHeader = <T extends BaseRowData>({
         showDropIndicator && tableHeight
           ? "[&::after]:!h-[var(--drop-indicator-height)]"
           : ""
-      } ${column.locked ? "border-r-[3px]" : ""}`}
+      } ${column.locked ? "border-r-[3px]" : ""} ${isTopAligned ? "align-top" : ""}`}
       scope="col"
       aria-label={column.title}
     >
