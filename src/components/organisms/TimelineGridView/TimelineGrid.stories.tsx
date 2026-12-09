@@ -18,7 +18,7 @@ export default {
     docs: {
       description: {
         component:
-          "A horizontally scrolling timeline with a month row, a day row, month divider lines, optional rows and a today line (GanttTodayLine). Rows are positioned by the caller so they can mirror another list's rows; use `rowLayerRef` to keep them in line with that list's scroll. Hovering a row highlights it, here or in a list sharing `hoveredRowKey`, and rows marked `isPlaceable` show a GanttPlaceholder when `onPlaceRow` is set. Draw other content in a row with `renderRowContent`, and content spanning rows (such as GanttDependencyArrow) with `renderOverlay`.",
+          "A horizontally scrolling timeline with a month row, a day row, month divider lines, optional rows and a today line (GanttTodayLine). Rows are positioned by the caller so they can mirror another list's rows; use `rowLayerRef` to keep them in line with that list's scroll. Hover is shared with a list through `hoveredRowKey`, and a hovered row marked `isPlaceable` shows a GanttPlaceholder when `onPlaceRow` is set. Draw other content in a row with `renderRowContent`, and content spanning rows (such as GanttDependencyArrow) with `renderOverlay`.",
       },
     },
   },

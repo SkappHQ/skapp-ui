@@ -172,7 +172,7 @@ export default {
     columnHeaders: {
       control: { type: "object" },
       description:
-        "Array of column configurations. Set `headerAction` to show content such as a button on the right of a column header. Set `isRowHeader: true` on one column only, the one that names the row (for example the item title), so screen readers announce it with each cell in that row. Do not set it on the `rowDragColumn`. It only changes the ARIA role, not the styling.",
+        "Array of column configurations. Set `headerAction` to show content such as a button on the right of a column header. Set `headerContent` to replace the column title text with your own content, such as a label with a badge under it. `title` is still used for accessible names and menus. Set `isRowHeader: true` on one column only, the one that names the row (for example the item title), so screen readers announce it with each cell in that row. Do not set it on the `rowDragColumn`. It only changes the ARIA role, not the styling.",
       table: {
         type: { summary: "Column<T>[]" },
       },
@@ -405,6 +405,26 @@ export default {
         defaultValue: { summary: "{}" },
       },
     },
+
+    // Styling
+    tableHeaderHeightClassName: {
+      control: { type: "text" },
+      description:
+        "Height class for the header row. Replaces the default rather than adding to it, e.g. `h-15` for a 60px header.",
+      table: {
+        type: { summary: "string" },
+        defaultValue: { summary: '"h-12"' },
+      },
+    },
+    isVerticalScrollbarHidden: {
+      control: { type: "boolean" },
+      description:
+        "Hides the vertical scrollbar and keeps a styled horizontal one, e.g. when a sibling scroller drives vertical scrolling.",
+      table: {
+        type: { summary: "boolean" },
+        defaultValue: { summary: "false" },
+      },
+    },
   },
 } as Meta<typeof ListTable>;
 
@@ -466,6 +486,45 @@ export const WithHeaderAction = () => {
             >
               Create work
             </ButtonV2>
+          ),
+        }
+      : column,
+  );
+
+  return (
+    <div className="p-6">
+      <div className="h-fit w-fit">
+        <ListTable<Task>
+          data={data}
+          columnHeaders={columns}
+          rowDragColumn="key"
+          menuLabels={customMenuLabels}
+        />
+      </div>
+    </div>
+  );
+};
+
+// #################################################################################################
+
+/**
+ * A column header with custom content, e.g. a label with a badge under it.
+ * Set `headerContent` on the column; it replaces the title text in the header cell.
+ */
+export const WithHeaderContent = () => {
+  const data: GroupData<Task>[] = [{ items: basicTasks }];
+  const columns: Column[] = defaultColumns.map((column) =>
+    column.id === "title"
+      ? {
+          ...column,
+          width: 240,
+          headerContent: (
+            <div className="flex flex-col items-center">
+              <span>Title</span>
+              <span className="bg-semantic-amber-background text-semantic-amber-text body3 rounded-full px-3">
+                Badge
+              </span>
+            </div>
           ),
         }
       : column,

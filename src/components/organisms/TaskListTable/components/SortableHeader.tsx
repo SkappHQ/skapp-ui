@@ -23,6 +23,7 @@ interface SortableHeaderProps<T extends BaseRowData> {
   disableColumnDragging?: boolean;
   stickyLeftOffset?: number;
   tableHeaderClass?: string;
+  tableHeaderHeightClass: string;
 }
 
 const SortableHeader = <T extends BaseRowData>({
@@ -44,6 +45,7 @@ const SortableHeader = <T extends BaseRowData>({
   disableColumnDragging = false,
   stickyLeftOffset = 0,
   tableHeaderClass = "",
+  tableHeaderHeightClass,
 }: SortableHeaderProps<T>) => {
   const [isResizing, setIsResizing] = useState(false);
   const headerRef = useRef<HTMLTableCellElement>(null);
@@ -179,7 +181,7 @@ const SortableHeader = <T extends BaseRowData>({
         headerRef.current = node;
       }}
       style={{ ...style, ...dropIndicatorStyle }}
-      className={`relative ${isLast ? "border-b" : "border-r border-b"} bg-tertiary-background border-secondary-accent h-12 px-3 text-left tracking-wider select-none ${
+      className={`relative ${isLast ? "border-b" : "border-r border-b"} bg-tertiary-background border-secondary-accent ${tableHeaderHeightClass} px-3 text-left tracking-wider select-none ${
         isDragging ? "z-10" : ""
       } ${isOver ? "opacity-50" : ""} ${dropIndicatorClass} ${
         showDropIndicator && tableHeight
@@ -187,6 +189,7 @@ const SortableHeader = <T extends BaseRowData>({
           : ""
       } ${column.locked ? "border-r-[3px]" : ""}`}
       scope="col"
+      aria-label={column.title}
     >
       <div className="flex items-center justify-between">
         <div
@@ -199,9 +202,15 @@ const SortableHeader = <T extends BaseRowData>({
           className="text-secondary-text flex-1 truncate py-[12px]"
           tabIndex={0}
         >
-          <span className={`body2 font-medium uppercase ${tableHeaderClass}`}>
-            {column.title}
-          </span>
+          {column.headerContent ? (
+            <div className={`body2 font-medium uppercase ${tableHeaderClass}`}>
+              {column.headerContent}
+            </div>
+          ) : (
+            <span className={`body2 font-medium uppercase ${tableHeaderClass}`}>
+              {column.title}
+            </span>
+          )}
         </div>
         <div
           onMouseDown={(e) => e.stopPropagation()}

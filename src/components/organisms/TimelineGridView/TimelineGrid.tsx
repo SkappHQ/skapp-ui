@@ -612,7 +612,7 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
                 return (
                   <div
                     key={row.key}
-                    className={`border-secondary-accent absolute inset-x-0 border-b ${isHovered ? "bg-secondary-background" : ""} ${isHovered && isPlacing ? "z-[1]" : ""}`}
+                    className={`border-secondary-accent absolute inset-x-0 border-b ${isHovered && isPlacing ? "z-[1]" : ""}`}
                     style={{ top: row.top, height: row.height }}
                     onMouseEnter={() => setHoveredRowKey(row.key)}
                     onMouseLeave={() => {
