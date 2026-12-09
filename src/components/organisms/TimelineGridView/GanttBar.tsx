@@ -3,8 +3,10 @@ import {
   addDays,
   DayRun,
   differenceInCalendarDays,
+  getAutoScrollStep,
   getDayRuns,
   getGanttBarSpan,
+  getScrollParent,
 } from "./utils";
 
 type GanttBarHandle = "body" | "start" | "end";
@@ -12,6 +14,8 @@ type GanttBarHandle = "body" | "start" | "end";
 export type GanttBarLinkSide = "start" | "end";
 
 export type GanttBarTooltipPlacement = "top" | "bottom";
+
+export type GanttBarVariant = "item" | "level1";
 
 export interface GanttBarDateRange {
   start: Date;
@@ -25,6 +29,7 @@ export interface GanttBarProps
   left: number;
   dayWidth: number;
   label?: string;
+  variant?: GanttBarVariant;
   color?: string;
   borderColor?: string;
   textColor?: string;
@@ -62,10 +67,22 @@ const SEGMENT_CLASSES = {
     "border-lemon-solstice bg-[repeating-linear-gradient(135deg,var(--color-lemon-solstice)_0_1.5px,var(--color-semantic-amber-background)_1.5px_5px)]",
   work: "border-(--gantt-border) bg-(--gantt-fill)",
 };
+const VARIANT_COLORS: Record<
+  GanttBarVariant,
+  { color: string; borderColor?: string; textColor: string }
+> = {
+  item: {
+    color: "var(--color-primary-background)",
+    textColor: "var(--color-primary-text)",
+  },
+  level1: {
+    color: "var(--color-label-bg-purple)",
+    borderColor: "var(--color-label-text-purple)",
+    textColor: "var(--color-label-text-purple)",
+  },
+};
 const EDGE_MIN_BAR_WIDTH = 12;
 const EDGE_NARROW_BAR_WIDTH = 24;
-const AUTO_SCROLL_EDGE = 48;
-const AUTO_SCROLL_MAX_STEP = 16;
 
 const getDragRange = (drag: DragState) => {
   const durationDays = differenceInCalendarDays(drag.end, drag.start);
@@ -86,26 +103,6 @@ const getDragRange = (drag: DragState) => {
     end: addDays(drag.end, endDelta),
     startDelta,
   };
-};
-
-const getScrollParent = (element: HTMLElement | null): HTMLElement | null => {
-  for (let node = element?.parentElement; node; node = node.parentElement) {
-    if (/(auto|scroll)/.test(getComputedStyle(node).overflowX)) return node;
-  }
-  return null;
-};
-
-const getAutoScrollStep = (clientX: number, container: HTMLElement) => {
-  const { left, right } = container.getBoundingClientRect();
-  const toStep = (depth: number) =>
-    Math.ceil(Math.min(depth / AUTO_SCROLL_EDGE, 1) * AUTO_SCROLL_MAX_STEP);
-  if (clientX < left + AUTO_SCROLL_EDGE) {
-    return -toStep(left + AUTO_SCROLL_EDGE - clientX);
-  }
-  if (clientX > right - AUTO_SCROLL_EDGE) {
-    return toStep(clientX - (right - AUTO_SCROLL_EDGE));
-  }
-  return 0;
 };
 
 const getBarSegments = (
@@ -142,11 +139,14 @@ const getBarSegments = (
 };
 
 /**
+ * A bar on a TimelineGrid row that can be dragged, resized and linked. While dragging near an edge of the scrolling container, it scrolls sideways.
+ *
  * @param start - First day of the bar
  * @param end - Last day of the bar (inclusive)
  * @param left - X position of the start of `start`, in px (e.g. `getOffset(start)` from TimelineGrid)
- * @param dayWidth - Width of one day, in px; drags snap to it. While dragging near an edge of the scrolling container, it scrolls sideways
+ * @param dayWidth - Width of one day, in px; drags snap to it
  * @param label - Text shown inside the bar
+ * @param variant - Default colors of the bar: "item" (blue) or "level1" (purple, e.g. an epic). `color`, `borderColor` and `textColor` override them
  * @param color - Any CSS color for the bar fill
  * @param borderColor - Any CSS color for the border. Defaults to `color` mixed with the primary text color
  * @param textColor - Any CSS color for the label
@@ -168,9 +168,11 @@ const GanttBar: React.FC<GanttBarProps> = ({
   left,
   dayWidth,
   label,
-  color = "var(--color-primary-background)",
-  borderColor = `color-mix(in srgb, ${color} 75%, var(--color-primary-text))`,
-  textColor = "var(--color-primary-text)",
+  variant = "item",
+  color = VARIANT_COLORS[variant].color,
+  borderColor = VARIANT_COLORS[variant].borderColor ??
+    `color-mix(in srgb, ${color} 75%, var(--color-primary-text))`,
+  textColor = VARIANT_COLORS[variant].textColor,
   locale,
   tooltipPlacement = "bottom",
   leaveDays = [],

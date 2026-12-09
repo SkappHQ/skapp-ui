@@ -151,3 +151,62 @@ export const getZoomRange = (
       return { start: startOfYear(firstDay), end: endOfYear(lastDay) };
   }
 };
+
+const AUTO_SCROLL_EDGE_PX = 48;
+const AUTO_SCROLL_MAX_STEP_PX = 16;
+
+export const getScrollParent = (
+  element: HTMLElement | null,
+): HTMLElement | null => {
+  for (let node = element?.parentElement; node; node = node.parentElement) {
+    if (/(auto|scroll)/.test(getComputedStyle(node).overflowX)) return node;
+  }
+  return null;
+};
+
+/** Pixels to scroll this frame while dragging: more the deeper the pointer is in the container's edge zone, 0 outside it. */
+export const getAutoScrollStep = (clientX: number, container: HTMLElement) => {
+  const { left, right } = container.getBoundingClientRect();
+  const toStep = (depth: number) =>
+    Math.ceil(
+      Math.min(depth / AUTO_SCROLL_EDGE_PX, 1) * AUTO_SCROLL_MAX_STEP_PX,
+    );
+  if (clientX < left + AUTO_SCROLL_EDGE_PX) {
+    return -toStep(left + AUTO_SCROLL_EDGE_PX - clientX);
+  }
+  if (clientX > right - AUTO_SCROLL_EDGE_PX) {
+    return toStep(clientX - (right - AUTO_SCROLL_EDGE_PX));
+  }
+  return 0;
+};
+
+export interface TimelineGridViewDays {
+  viewKey: string;
+  start: number;
+  end: number;
+}
+
+export const getValidTime = (date?: Date) => {
+  const time = date?.getTime();
+  return Number.isFinite(time) ? time : undefined;
+};
+
+/** The visible days rounded out to whole months (week and month zoom) or the zoom's period, so they only change when scrolling crosses one. */
+export const getViewPeriod = (
+  zoom: TimelineGridZoom,
+  firstDay: Date,
+  lastDay: Date,
+): TimelineGridRange =>
+  zoom === "week" || zoom === "month"
+    ? { start: startOfMonth(firstDay), end: endOfMonth(lastDay) }
+    : getZoomRange(zoom, firstDay, lastDay);
+
+export const keepSameViewDays = (
+  current: TimelineGridViewDays | undefined,
+  next: TimelineGridViewDays,
+) =>
+  current?.viewKey === next.viewKey &&
+  current.start === next.start &&
+  current.end === next.end
+    ? current
+    : next;

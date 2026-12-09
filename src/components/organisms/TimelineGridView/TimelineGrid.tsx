@@ -27,10 +27,14 @@ import {
   getDayRuns,
   getGanttBarSpan,
   getQuarter,
+  getValidTime,
+  getViewPeriod,
   getZoomRange,
+  keepSameViewDays,
   startOfDay,
   startOfMonth,
   startOfWeek,
+  TimelineGridViewDays,
 } from "./utils";
 
 export type TimelineGridZoom = "week" | "month" | "quarter" | "year";
@@ -157,37 +161,12 @@ const DEFAULT_DAY_WIDTH_BY_ZOOM: Record<TimelineGridZoom, number> = {
 const TODAY_VIEWPORT_SHARE = 1 / 3;
 
 const CONTENT_PADDING_DAYS = 21;
-const VIEW_SETTLE_DELAY = 150;
+const VIEW_SETTLE_DELAY_MS = 150;
 
-interface TimelineGridViewDays {
-  viewKey: string;
-  start: number;
-  end: number;
-}
-
-const getValidTime = (date?: Date) => {
-  const time = date?.getTime();
-  return time !== undefined && Number.isFinite(time) ? time : undefined;
+const DAY_COLUMN_BORDER_CLASSES = {
+  dayColumn: "border-secondary-accent border-l",
+  regular: "",
 };
-
-const getViewPeriod = (
-  zoom: TimelineGridZoom,
-  firstDay: Date,
-  lastDay: Date,
-): TimelineGridRange =>
-  zoom === "week" || zoom === "month"
-    ? { start: startOfMonth(firstDay), end: endOfMonth(lastDay) }
-    : getZoomRange(zoom, firstDay, lastDay);
-
-const keepSameViewDays = (
-  current: TimelineGridViewDays | undefined,
-  next: TimelineGridViewDays,
-) =>
-  current?.viewKey === next.viewKey &&
-  current.start === next.start &&
-  current.end === next.end
-    ? current
-    : next;
 
 const DAY_NUMBER_TEXT_CLASSES = {
   leave: "text-semantic-amber-text",
@@ -579,9 +558,14 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
   const getViewDays = (): TimelineGridViewDays | undefined => {
     const container = scrollRef.current;
     if (!container) return undefined;
+    const firstFullMonth = startOfMonth(addDays(rangeStart, 6));
+    const firstVisibleDay = addDays(
+      rangeStart,
+      Math.floor(container.scrollLeft / dayWidth),
+    );
     const { start, end } = getViewPeriod(
       zoom,
-      addDays(rangeStart, Math.floor(container.scrollLeft / dayWidth)),
+      firstVisibleDay < firstFullMonth ? firstFullMonth : firstVisibleDay,
       addDays(
         rangeStart,
         Math.ceil((container.scrollLeft + container.clientWidth) / dayWidth) -
@@ -625,7 +609,7 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
     }
     viewSettleTimerRef.current = window.setTimeout(
       settleViewDays,
-      VIEW_SETTLE_DELAY,
+      VIEW_SETTLE_DELAY_MS,
     );
   };
 
@@ -719,7 +703,7 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
                 <span
                   key={tick.key}
                   title={offDayLabels.get(tick.time)}
-                  className={`body3 absolute top-0 flex h-full items-center justify-center ${isDayColumns ? "border-secondary-accent border-l" : ""} ${DAY_NUMBER_TEXT_CLASSES[leaveDayTimes.has(tick.time) ? "leave" : "regular"]}`}
+                  className={`body3 absolute top-0 flex h-full items-center justify-center ${DAY_COLUMN_BORDER_CLASSES[isDayColumns ? "dayColumn" : "regular"]} ${DAY_NUMBER_TEXT_CLASSES[leaveDayTimes.has(tick.time) ? "leave" : "regular"]}`}
                   style={{ left: tick.left, width: dayWidth }}
                 >
                   <span
@@ -750,7 +734,7 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
           {/* Today column */}
           {isDayColumns && (
             <div
-              className="bg-primary-accent/10 pointer-events-none absolute bottom-0"
+              className="bg-pale-blue pointer-events-none absolute bottom-0"
               style={{
                 top: headerHeight,
                 left: todayLeft - dayWidth / 2,

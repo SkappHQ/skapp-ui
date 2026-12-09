@@ -187,16 +187,20 @@ export const WithBarsAndDependencies: StoryFn<TimelineGridProps> = (args) => {
     bars.map((bar) => [bar.key, preview?.key === bar.key ? preview : bar]),
   );
   const shownBars = [...barByKey.values()];
-  const contentRange =
-    args.contentRange ??
-    (shownBars.length > 0
-      ? {
-          start: new Date(
-            Math.min(...shownBars.map((bar) => bar.start.getTime())),
-          ),
-          end: new Date(Math.max(...shownBars.map((bar) => bar.end.getTime()))),
-        }
-      : undefined);
+  const getContentRange = () => {
+    if (args.contentRange) {
+      return {
+        start: new Date(args.contentRange.start),
+        end: new Date(args.contentRange.end),
+      };
+    }
+    if (shownBars.length === 0) return undefined;
+    return {
+      start: new Date(Math.min(...shownBars.map((bar) => bar.start.getTime()))),
+      end: new Date(Math.max(...shownBars.map((bar) => bar.end.getTime()))),
+    };
+  };
+  const contentRange = getContentRange();
 
   const toLayerPoint = (e: { clientX: number; clientY: number }) => {
     const rect = rowLayerRef.current?.getBoundingClientRect();

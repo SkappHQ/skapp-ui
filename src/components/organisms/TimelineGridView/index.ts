@@ -26,6 +26,7 @@ export type {
   GanttBarLinkSide,
   GanttBarTooltipPlacement,
   GanttBarDateRange,
+  GanttBarVariant,
 } from "./GanttBar";
 export type { GanttBarSpan } from "./utils";
 
