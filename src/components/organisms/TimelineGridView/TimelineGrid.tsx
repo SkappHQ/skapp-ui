@@ -165,8 +165,10 @@ const CONTENT_PADDING_DAYS = 21;
 const LEADING_WEEK_LAST_DAY_OFFSET = 6;
 const VIEW_SETTLE_DELAY_MS = 150;
 
-const DAY_COLUMN_BORDER_CLASSES = {
-  dayColumn: "border-secondary-accent border-l",
+const TODAY_COLOR = "var(--color-blue-mid)";
+
+const TICK_BORDER_CLASSES = {
+  periodStart: "border-secondary-accent border-l",
   regular: "",
 };
 
@@ -182,12 +184,14 @@ const DAY_NUMBER_BOX_CLASSES = {
 
 /**
  * A horizontally scrolling timeline with a two-row header, divider lines,
- * optional rows and a today line. The upper row groups the lower row: weeks
+ * optional rows and a blue today line with a diamond on top, plus today's day
+ * number at week and month zoom. Divider lines separate the upper-row periods
+ * at week and month zoom, and the lower-row periods at quarter and year zoom. The upper row groups the lower row: weeks
  * over days at week zoom, months over week starts at month zoom, quarters over
  * months at quarter zoom and years over quarters at year zoom. It scrolls to
  * show today when mounted or when the zoom or today changes; when the range
  * grows because the grid got wider, the visible dates stay in place. When today is scrolled out of view, a round
- * arrow button at the bottom points towards it and scrolls back to it.
+ * arrow button at the bottom points towards it and scrolls back to it. Hovering it shows its label.
  *
  * Rows are positioned by the caller, so they can mirror another list's rows.
  * Text props are used as-is (no built-in i18n defaults) — pass translated
@@ -486,10 +490,12 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
         .map((leave) => leave.personKey),
     ).size;
 
-  const getDividers = (): TimelineGridDivider[] => {
-    if (isDayColumns) return ticks;
-    return subPeriods.length > 0 ? subPeriods : periods;
-  };
+  const periodStartTimes = new Set(
+    periods.map((period) => period.date.getTime()),
+  );
+
+  const getDividers = (): TimelineGridDivider[] =>
+    subPeriods.length > 0 ? subPeriods : periods;
 
   const getBarSpan = (start: Date, end: Date) =>
     getGanttBarSpan(
@@ -531,11 +537,12 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
         anchor?.zoom === zoom &&
         anchor.dayWidth === dayWidth &&
         anchor.todayTime === todayTime;
-      if (isSameView) {
-        container.scrollLeft +=
-          differenceInCalendarDays(anchor.rangeStart, rangeStart) * dayWidth;
-      } else {
+      if (!isSameView) {
         container.scrollLeft = getTodayScrollLeft(container);
+      } else {
+        const shift =
+          differenceInCalendarDays(anchor.rangeStart, rangeStart) * dayWidth;
+        if (shift !== 0) container.scrollLeft += shift;
       }
     }
     scrollAnchorRef.current = { zoom, dayWidth, todayTime, rangeStart };
@@ -707,7 +714,7 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
                 <span
                   key={tick.key}
                   title={offDayLabels.get(tick.time)}
-                  className={`body3 absolute top-0 flex h-full items-center justify-center ${DAY_COLUMN_BORDER_CLASSES[isDayColumns ? "dayColumn" : "regular"]} ${DAY_NUMBER_TEXT_CLASSES[leaveDayTimes.has(tick.time) ? "leave" : "regular"]}`}
+                  className={`body3 absolute top-0 flex h-full items-center justify-center ${TICK_BORDER_CLASSES[isDayColumns && periodStartTimes.has(tick.time) ? "periodStart" : "regular"]} ${DAY_NUMBER_TEXT_CLASSES[leaveDayTimes.has(tick.time) ? "leave" : "regular"]}`}
                   style={{ left: tick.left, width: dayWidth }}
                 >
                   <span
@@ -734,19 +741,6 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
               />
             ))}
           </div>
-
-          {/* Today column */}
-          {isDayColumns && (
-            <div
-              className="bg-pale-blue pointer-events-none absolute bottom-0"
-              style={{
-                top: headerHeight,
-                left: todayLeft - dayWidth / 2,
-                width: dayWidth,
-              }}
-              aria-hidden="true"
-            />
-          )}
 
           {/* Rows */}
           <div
@@ -835,21 +829,25 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
             left={todayLeft}
             top={headerRowHeight}
             label={todayMarkerLabel}
-            isMarkerVisible={isTodayMarked}
-            isLineVisible={!isDayColumns}
+            color={TODAY_COLOR}
           />
         </div>
       </div>
       {todayDirection && todayButtonLabel && (
-        <div className="absolute bottom-12 left-1/2 z-[10] -translate-x-1/2">
+        <div className="group absolute bottom-12 left-1/2 z-[10] -translate-x-1/2">
           <IconButton
             shape="rounded"
             hasDropShadow
             icon={todayButtonIcon}
             aria-label={todayButtonAriaLabel}
-            title={todayButtonAriaLabel}
             onClick={handleTodayClick}
           />
+          <span
+            aria-hidden="true"
+            className="bg-secondary-text pointer-events-none absolute bottom-full left-1/2 mb-1.5 -translate-x-1/2 rounded-md px-2 py-1 text-[11px] whitespace-nowrap text-white opacity-0 shadow-md group-focus-within:opacity-100 group-hover:opacity-100"
+          >
+            {todayButtonAriaLabel}
+          </span>
         </div>
       )}
     </div>

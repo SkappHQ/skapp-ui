@@ -65,7 +65,7 @@ const GanttTodayLine: React.FC<GanttTodayLineProps> = ({
         <div className="absolute top-0 left-0 flex -translate-x-1/2 flex-col items-center">
           {hasLabel && (
             <span
-              className="relative z-[1] min-w-[22px] rounded-[5px] px-1 text-center text-[11.5px] leading-5 font-semibold text-white"
+              className="subtitle4 relative z-[1] rounded-full px-2 py-0.5 text-center leading-4 text-white"
               style={colorStyle}
             >
               {label}
@@ -73,7 +73,7 @@ const GanttTodayLine: React.FC<GanttTodayLineProps> = ({
           )}
           {isMarkerVisible && (
             <span
-              className={`size-2.5 rotate-45 ${hasLabel ? "-mt-1.5" : ""}`}
+              className={`size-2 rotate-45 ${hasLabel ? "-mt-1" : "mt-0.5"}`}
               style={colorStyle}
             />
           )}
