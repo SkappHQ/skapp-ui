@@ -1430,7 +1430,8 @@ export const InteractiveStateDemo: Story = {
           <br />
           • Click input → "pressed" state (border + shadow)
           <br />
-          • Type text → "filled" state (blue border)
+          • Type text and click away → "filled" state (no border, same as
+          default)
           <br />• Click away → returns to appropriate state
         </p>
       </div>
