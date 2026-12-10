@@ -186,12 +186,14 @@ const DAY_NUMBER_BOX_CLASSES = {
  * A horizontally scrolling timeline with a two-row header, divider lines,
  * optional rows and a blue today line with a diamond on top, plus today's day
  * number at week and month zoom. Divider lines separate the upper-row periods
- * at week and month zoom, and the lower-row periods at quarter and year zoom. The upper row groups the lower row: weeks
- * over days at week zoom, months over week starts at month zoom, quarters over
- * months at quarter zoom and years over quarters at year zoom. It scrolls to
- * show today when mounted or when the zoom or today changes; when the range
- * grows because the grid got wider, the visible dates stay in place. When today is scrolled out of view, a round
- * arrow button at the bottom points towards it and scrolls back to it. Hovering it shows its label.
+ * at week and month zoom, and the lower-row periods at quarter and year zoom.
+ * The upper row groups the lower row: weeks over days at week zoom, months
+ * over week starts at month zoom, quarters over months at quarter zoom and
+ * years over quarters at year zoom. It scrolls to show today when mounted or
+ * when the zoom or today changes; when the range grows because the grid got
+ * wider, the visible dates stay in place. When today is scrolled out of view,
+ * a round arrow button at the bottom points towards it and scrolls back to it.
+ * Hovering it shows its label.
  *
  * Rows are positioned by the caller, so they can mirror another list's rows.
  * Text props are used as-is (no built-in i18n defaults) — pass translated
