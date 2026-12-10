@@ -278,12 +278,10 @@ const GanttBar: React.FC<GanttBarProps> = ({
         hoveredDayIndex >= segment.firstIndex &&
         hoveredDayIndex <= segment.lastIndex,
     );
-  const customTooltip =
-    isLeaveDayHovered && hoveredDayIndex !== null
-      ? getLeaveDayTooltip?.(addDays(previewStart, hoveredDayIndex))
-      : null;
   const leaveDayTooltip =
-    customTooltip || customTooltip === 0 ? customTooltip : null;
+    (isLeaveDayHovered &&
+      getLeaveDayTooltip?.(addDays(previewStart, hoveredDayIndex))) ||
+    null;
   const tooltipPosition = getTooltipPosition(
     leaveDayTooltip === null ? null : hoveredDayIndex,
     previewDurationDays,
