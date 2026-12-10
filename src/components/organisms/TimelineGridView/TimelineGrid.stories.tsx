@@ -6,7 +6,7 @@ import TimelineGrid, {
   TimelineGridProps,
   TimelineGridRow,
 } from "./TimelineGrid";
-import GanttBar, { GanttBarLinkSide } from "./GanttBar";
+import GanttBar, { GanttBarLinkSide, GanttBarVariant } from "./GanttBar";
 import GanttDependencyArrow, { GanttPoint } from "./GanttDependencyArrow";
 import { addDays } from "./utils";
 
@@ -36,6 +36,7 @@ export default {
     placeholderHint: { control: "text" },
     placeholderDays: { control: { type: "number", min: 1 } },
     todayButtonLabel: { control: "object" },
+    contentRange: { control: "object" },
   },
   args: {
     "aria-label": "Timeline",
@@ -131,7 +132,7 @@ interface SampleBar {
   label: string;
   start: Date;
   end: Date;
-  color: string;
+  variant?: GanttBarVariant;
   leaveDays?: Date[];
 }
 
@@ -141,14 +142,13 @@ const initialBars: SampleBar[] = [
     label: "Epic",
     start: addDays(today, -2),
     end: addDays(today, 40),
-    color: "var(--color-label-bg-purple)",
+    variant: "level1",
   },
   {
     key: "row-1",
     label: "Design",
     start: addDays(today, -2),
     end: addDays(today, 8),
-    color: "var(--color-primary-background)",
     leaveDays: [addDays(today, 2), addDays(today, 3)],
   },
   {
@@ -156,7 +156,6 @@ const initialBars: SampleBar[] = [
     label: "Build",
     start: addDays(today, 9),
     end: addDays(today, 40),
-    color: "var(--color-primary-background)",
   },
 ];
 
@@ -185,6 +184,21 @@ export const WithBarsAndDependencies: StoryFn<TimelineGridProps> = (args) => {
   const barByKey = new Map(
     bars.map((bar) => [bar.key, preview?.key === bar.key ? preview : bar]),
   );
+  const shownBars = [...barByKey.values()];
+  const getContentRange = () => {
+    if (args.contentRange) {
+      return {
+        start: new Date(args.contentRange.start),
+        end: new Date(args.contentRange.end),
+      };
+    }
+    if (shownBars.length === 0) return undefined;
+    return {
+      start: new Date(Math.min(...shownBars.map((bar) => bar.start.getTime()))),
+      end: new Date(Math.max(...shownBars.map((bar) => bar.end.getTime()))),
+    };
+  };
+  const contentRange = getContentRange();
 
   const toLayerPoint = (e: { clientX: number; clientY: number }) => {
     const rect = rowLayerRef.current?.getBoundingClientRect();
@@ -250,6 +264,7 @@ export const WithBarsAndDependencies: StoryFn<TimelineGridProps> = (args) => {
         {...args}
         rows={sampleRows}
         rowLayerRef={rowLayerRef}
+        contentRange={contentRange}
         renderRowContent={(row, { dayWidth, getOffset }) => {
           const bar = barByKey.get(row.key);
           return (
@@ -262,7 +277,7 @@ export const WithBarsAndDependencies: StoryFn<TimelineGridProps> = (args) => {
                 dayWidth={dayWidth}
                 label={bar.label}
                 aria-roledescription="draggable bar"
-                color={bar.color}
+                variant={bar.variant}
                 leaveDays={bar.leaveDays}
                 onDragChange={(range) =>
                   setPreview(range && { ...bar, ...range })

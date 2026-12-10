@@ -3,8 +3,10 @@ import {
   addDays,
   DayRun,
   differenceInCalendarDays,
+  getAutoScrollStep,
   getDayRuns,
   getGanttBarSpan,
+  getScrollParent,
 } from "./utils";
 
 type GanttBarHandle = "body" | "start" | "end";
@@ -12,6 +14,8 @@ type GanttBarHandle = "body" | "start" | "end";
 export type GanttBarLinkSide = "start" | "end";
 
 export type GanttBarTooltipPlacement = "top" | "bottom";
+
+export type GanttBarVariant = "item" | "level1";
 
 export interface GanttBarDateRange {
   start: Date;
@@ -25,6 +29,7 @@ export interface GanttBarProps
   left: number;
   dayWidth: number;
   label?: string;
+  variant?: GanttBarVariant;
   color?: string;
   borderColor?: string;
   textColor?: string;
@@ -44,11 +49,10 @@ export interface GanttBarProps
 
 interface DragState {
   handle: GanttBarHandle;
-  originX: number;
+  pointerOffset: number;
   deltaDays: number;
   start: Date;
   end: Date;
-  left: number;
   isEmitted: boolean;
 }
 
@@ -62,6 +66,20 @@ const SEGMENT_CLASSES = {
   leave:
     "border-semantic-amber-accent bg-[repeating-linear-gradient(135deg,var(--color-semantic-amber-accent)_0_1.5px,var(--color-semantic-amber-background)_1.5px_5px)]",
   work: "border-(--gantt-border) bg-(--gantt-fill)",
+};
+const VARIANT_COLORS: Record<
+  GanttBarVariant,
+  { color: string; borderColor?: string; textColor: string }
+> = {
+  item: {
+    color: "var(--color-primary-background)",
+    textColor: "var(--color-primary-text)",
+  },
+  level1: {
+    color: "var(--color-label-bg-purple)",
+    borderColor: "var(--color-label-text-purple)",
+    textColor: "var(--color-label-text-purple)",
+  },
 };
 const EDGE_MIN_BAR_WIDTH = 12;
 const EDGE_NARROW_BAR_WIDTH = 24;
@@ -121,13 +139,16 @@ const getBarSegments = (
 };
 
 /**
+ * A bar on a TimelineGrid row that can be dragged, resized and linked. While dragging near an edge of the scrolling container, it scrolls sideways.
+ *
  * @param start - First day of the bar
  * @param end - Last day of the bar (inclusive)
  * @param left - X position of the start of `start`, in px (e.g. `getOffset(start)` from TimelineGrid)
  * @param dayWidth - Width of one day, in px; drags snap to it
  * @param label - Text shown inside the bar
+ * @param variant - Default colors of the bar: "item" (blue) or "level1" (purple, e.g. an epic). `color`, `borderColor` and `textColor` override them
  * @param color - Any CSS color for the bar fill
- * @param borderColor - Any CSS color for the border. Defaults to `color` mixed with the primary text color
+ * @param borderColor - Any CSS color for the border. Defaults to the variant's border: purple for "level1", or `color` mixed with the primary text color for "item"
  * @param textColor - Any CSS color for the label
  * @param locale - Locale used to format the date range in the tooltip
  * @param tooltipPlacement - Shows the tooltip above or below the bar, e.g. "top" for the last row so it isn't clipped
@@ -147,9 +168,11 @@ const GanttBar: React.FC<GanttBarProps> = ({
   left,
   dayWidth,
   label,
-  color = "var(--color-primary-background)",
-  borderColor = `color-mix(in srgb, ${color} 75%, var(--color-primary-text))`,
-  textColor = "var(--color-primary-text)",
+  variant = "item",
+  color = VARIANT_COLORS[variant].color,
+  borderColor = VARIANT_COLORS[variant].borderColor ??
+    `color-mix(in srgb, ${color} 75%, var(--color-primary-text))`,
+  textColor = VARIANT_COLORS[variant].textColor,
   locale,
   tooltipPlacement = "bottom",
   leaveDays = [],
@@ -177,13 +200,27 @@ const GanttBar: React.FC<GanttBarProps> = ({
   const isClickSuppressedRef = useRef(false);
   const onDragChangeRef = useRef(onDragChange);
   onDragChangeRef.current = onDragChange;
+  const leftRef = useRef(left);
+  leftRef.current = left;
+  const startRef = useRef(start);
+  startRef.current = start;
+  const scrollParentRef = useRef<HTMLElement | null>(null);
+  const pointerXRef = useRef(0);
+  const autoScrollFrameRef = useRef<number | null>(null);
 
   const updateDrag = (next: DragState | null) => {
     dragRef.current = next;
     setDrag(next);
   };
 
+  const stopAutoScroll = () => {
+    if (autoScrollFrameRef.current === null) return;
+    cancelAnimationFrame(autoScrollFrameRef.current);
+    autoScrollFrameRef.current = null;
+  };
+
   const emitDragEndOnUnmount = () => {
+    stopAutoScroll();
     if (dragRef.current?.isEmitted) onDragChangeRef.current?.(null);
   };
 
@@ -198,8 +235,10 @@ const GanttBar: React.FC<GanttBarProps> = ({
   const dragRange = drag && getDragRange(drag);
   const previewStart = dragRange?.start ?? start;
   const previewEnd = dragRange?.end ?? end;
-  const startX =
-    drag && dragRange ? drag.left + dragRange.startDelta * dayWidth : left;
+  const dragLeft = drag
+    ? left + differenceInCalendarDays(drag.start, start) * dayWidth
+    : left;
+  const startX = dragLeft + (dragRange?.startDelta ?? 0) * dayWidth;
   const previewDurationDays = differenceInCalendarDays(
     previewEnd,
     previewStart,
@@ -221,19 +260,25 @@ const GanttBar: React.FC<GanttBarProps> = ({
   const isEdgeVisible = !isDisabled && barWidth >= EDGE_MIN_BAR_WIDTH;
   const isNarrow = barWidth < EDGE_NARROW_BAR_WIDTH;
 
+  const getContentX = (clientX: number) => {
+    const parent = barRef.current?.offsetParent;
+    return clientX - (parent?.getBoundingClientRect().left ?? 0);
+  };
+
   const startDrag =
     (handle: GanttBarHandle) => (e: React.PointerEvent<HTMLElement>) => {
       if (isDisabled || e.button !== 0) return;
       e.stopPropagation();
       barRef.current?.setPointerCapture(e.pointerId);
       isClickSuppressedRef.current = false;
+      pointerXRef.current = e.clientX;
+      scrollParentRef.current = getScrollParent(barRef.current);
       updateDrag({
         handle,
-        originX: e.clientX,
+        pointerOffset: getContentX(e.clientX) - left,
         deltaDays: 0,
         start,
         end,
-        left,
         isEmitted: false,
       });
     };
@@ -241,17 +286,39 @@ const GanttBar: React.FC<GanttBarProps> = ({
   const moveDrag = (clientX: number) => {
     const current = dragRef.current;
     if (!current) return null;
-    const deltaDays = Math.round((clientX - current.originX) / dayWidth);
+    const originLeft =
+      leftRef.current +
+      differenceInCalendarDays(current.start, startRef.current) * dayWidth;
+    const deltaDays = Math.round(
+      (getContentX(clientX) - originLeft - current.pointerOffset) / dayWidth,
+    );
     if (deltaDays === current.deltaDays) return current;
     const next = { ...current, deltaDays, isEmitted: true };
     updateDrag(next);
     const range = getDragRange(next);
-    onDragChange?.({ start: range.start, end: range.end });
+    onDragChangeRef.current?.({ start: range.start, end: range.end });
     return next;
+  };
+
+  const autoScroll = () => {
+    autoScrollFrameRef.current = null;
+    const container = scrollParentRef.current;
+    if (!dragRef.current || !container) return;
+    const step = getAutoScrollStep(pointerXRef.current, container);
+    if (step === 0) return;
+    container.scrollLeft += step;
+    moveDrag(pointerXRef.current);
+    autoScrollFrameRef.current = requestAnimationFrame(autoScroll);
+  };
+
+  const startAutoScroll = () => {
+    if (autoScrollFrameRef.current !== null) return;
+    autoScrollFrameRef.current = requestAnimationFrame(autoScroll);
   };
 
   const endDrag = (final: DragState | null, isCommitted: boolean) => {
     if (!final) return;
+    stopAutoScroll();
     updateDrag(null);
     if (final.isEmitted) onDragChange?.(null);
     const range = getDragRange(final);
@@ -330,7 +397,8 @@ const GanttBar: React.FC<GanttBarProps> = ({
           endDrag(dragRef.current, false);
           return;
         }
-        moveDrag(e.clientX);
+        pointerXRef.current = e.clientX;
+        if (moveDrag(e.clientX)?.isEmitted) startAutoScroll();
       }}
       onPointerUp={(e) => {
         onPointerUp?.(e);
