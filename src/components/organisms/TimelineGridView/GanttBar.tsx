@@ -257,17 +257,17 @@ const GanttBar: React.FC<GanttBarProps> = ({
   const hasLeave = segments.some((segment) => segment.isLeave);
   const rangeText = formatter.formatRange(previewStart, previewEnd);
   const tooltipText = getTooltipText?.(rangeText, hasLeave) ?? rangeText;
-  const hoveredLeaveSegment =
-    drag || hoveredDayIndex === null
-      ? undefined
-      : segments.find(
-          (segment) =>
-            segment.isLeave &&
-            hoveredDayIndex >= segment.firstIndex &&
-            hoveredDayIndex <= segment.lastIndex,
-        );
+  const isLeaveDayHovered =
+    !drag &&
+    hoveredDayIndex !== null &&
+    segments.some(
+      (segment) =>
+        segment.isLeave &&
+        hoveredDayIndex >= segment.firstIndex &&
+        hoveredDayIndex <= segment.lastIndex,
+    );
   const leaveDayTooltip =
-    hoveredLeaveSegment && hoveredDayIndex !== null
+    isLeaveDayHovered && hoveredDayIndex !== null
       ? (getLeaveDayTooltip?.(addDays(start, hoveredDayIndex)) ?? null)
       : null;
   const tooltipLeft =
@@ -415,7 +415,7 @@ const GanttBar: React.FC<GanttBarProps> = ({
       }}
       onPointerMove={(e) => {
         onPointerMove?.(e);
-        if (getLeaveDayTooltip) {
+        if (getLeaveDayTooltip && hasLeave) {
           setHoveredDayIndex(
             Math.floor((getContentX(e.clientX) - left) / dayWidth),
           );
