@@ -285,7 +285,7 @@ export const WithBarsAndDependencies: StoryFn<TimelineGridProps> = (args) => {
                     <span className="flex gap-3">
                       <span>Alex Morgan</span>
                       <span>
-                        {`Company holiday · ${day.toLocaleDateString(undefined, { month: "short", day: "numeric" })}`}
+                        {`Annual leave · ${day.toLocaleDateString(args.locale, { month: "short", day: "numeric" })}`}
                       </span>
                     </span>
                   ))
