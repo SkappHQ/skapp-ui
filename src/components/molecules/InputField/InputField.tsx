@@ -180,7 +180,7 @@ const STATE_STYLES = {
   },
   filled: {
     background: COMMON_STYLES.bgDefault,
-    border: COMMON_STYLES.borderPressed,
+    border: COMMON_STYLES.borderDefault,
     shadow: COMMON_STYLES.shadowBase,
     input: `${COMMON_STYLES.bgDefault} ${COMMON_STYLES.textDefault} ${COMMON_STYLES.textPlaceholder}`,
     label: COMMON_STYLES.textDefault,
