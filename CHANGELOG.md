@@ -21,6 +21,7 @@ Planned as 1.2.0, the first public release of skapp-ui as open source. It follow
 - Peer dependencies (`@dnd-kit/*`, `react-day-picker`, `dompurify`, `tiptap-extension-resize-image`) are no longer bundled into the package; your app's installed versions are used instead.
 - Declared `@tiptap/core`, `@tiptap/pm` and `@tiptap/suggestion` as peer dependencies, since the library imports them directly.
 - `InputField` (and so the number field of `ContactNumberInput`): the filled state no longer shows the primary-accent border. A field with a value looks the same as an empty one; only focused (pressed) and error fields have a coloured border.
+- `InputField`: the component's own focus, blur and change handling now runs when you pass your own `onFocus`, `onBlur` or `onChange`, so focused fields show the pressed style and go back to normal on blur.
 
 ### Migrating from `@rootcodelabs/skapp-ui`
 

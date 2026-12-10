@@ -560,11 +560,11 @@ const InputField: FC<InputFieldProps> = ({
               aria-invalid={actualState === "error" ? "true" : undefined}
               aria-required={rest.required ? "true" : undefined}
               disabled={isDisabled}
+              {...rest}
               onFocus={handleFocus}
               onBlur={handleBlur}
               onChange={handleChange}
               className={`w-full flex-1 justify-center truncate border-0 bg-transparent leading-normal font-normal tracking-wide outline-none ${currentSize.input} ${stateStyles.input} ${showClearButton ? "hide-native-clear" : ""} ${styleOverrides?.input || ""}`}
-              {...rest}
             />
             {/* Custom clear button for search */}
             {showClearButton && (
