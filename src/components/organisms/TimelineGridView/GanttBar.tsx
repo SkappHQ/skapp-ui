@@ -37,6 +37,7 @@ export interface GanttBarProps
   tooltipPlacement?: GanttBarTooltipPlacement;
   leaveDays?: Date[];
   getTooltipText?: (rangeText: string, hasLeave: boolean) => string;
+  getLeaveDayTooltip?: (day: Date) => React.ReactNode;
   isDisabled?: boolean;
   onDatesChange?: (start: Date, end: Date) => void;
   onDragChange?: (range: GanttBarDateRange | null) => void;
@@ -154,6 +155,7 @@ const getBarSegments = (
  * @param tooltipPlacement - Shows the tooltip above or below the bar, e.g. "top" for the last row so it isn't clipped
  * @param leaveDays - Days the assignee is on leave. The bar splits around those inside it, which show as amber hatched segments
  * @param getTooltipText - Text of the hover tooltip, from the formatted date range and whether the bar has leave days, e.g. "SKAPP-42 · Oct 29 – Nov 11 · overlaps approved leave". Defaults to the date range
+ * @param getLeaveDayTooltip - Content of the tooltip while the pointer is over a hatched day, e.g. who is on holiday that day. It replaces the bar tooltip and starts at that day. Return null to keep the bar tooltip
  * @param isDisabled - Makes the bar read-only: no dragging, resizing, linking or arrow keys
  * @param children - Extra decorative content inside the bar, e.g. an icon. It must not be interactive (the bar is a button); mark it `aria-hidden`
  * @param onDatesChange - Called with the new start and end dates when a drag or key press changes them
@@ -177,6 +179,7 @@ const GanttBar: React.FC<GanttBarProps> = ({
   tooltipPlacement = "bottom",
   leaveDays = [],
   getTooltipText,
+  getLeaveDayTooltip,
   isDisabled = false,
   onDatesChange,
   onDragChange,
@@ -186,6 +189,7 @@ const GanttBar: React.FC<GanttBarProps> = ({
   children,
   onPointerDown,
   onPointerMove,
+  onPointerLeave,
   onPointerUp,
   onPointerCancel,
   onLostPointerCapture,
@@ -196,6 +200,7 @@ const GanttBar: React.FC<GanttBarProps> = ({
 }) => {
   const barRef = useRef<HTMLDivElement>(null);
   const [drag, setDrag] = useState<DragState | null>(null);
+  const [hoveredDayIndex, setHoveredDayIndex] = useState<number | null>(null);
   const dragRef = useRef<DragState | null>(null);
   const isClickSuppressedRef = useRef(false);
   const onDragChangeRef = useRef(onDragChange);
@@ -252,6 +257,23 @@ const GanttBar: React.FC<GanttBarProps> = ({
   const hasLeave = segments.some((segment) => segment.isLeave);
   const rangeText = formatter.formatRange(previewStart, previewEnd);
   const tooltipText = getTooltipText?.(rangeText, hasLeave) ?? rangeText;
+  const hoveredLeaveSegment =
+    drag || hoveredDayIndex === null
+      ? undefined
+      : segments.find(
+          (segment) =>
+            segment.isLeave &&
+            hoveredDayIndex >= segment.firstIndex &&
+            hoveredDayIndex <= segment.lastIndex,
+        );
+  const leaveDayTooltip =
+    hoveredLeaveSegment && hoveredDayIndex !== null
+      ? (getLeaveDayTooltip?.(addDays(start, hoveredDayIndex)) ?? null)
+      : null;
+  const tooltipLeft =
+    leaveDayTooltip !== null && hoveredDayIndex !== null
+      ? hoveredDayIndex * dayWidth
+      : 0;
   const segmentGap = Math.min(
     SEGMENT_GAP,
     dayWidth * SEGMENT_GAP_MAX_DAY_SHARE,
@@ -393,12 +415,21 @@ const GanttBar: React.FC<GanttBarProps> = ({
       }}
       onPointerMove={(e) => {
         onPointerMove?.(e);
+        if (getLeaveDayTooltip) {
+          setHoveredDayIndex(
+            Math.floor((getContentX(e.clientX) - left) / dayWidth),
+          );
+        }
         if ((e.buttons & 1) === 0) {
           endDrag(dragRef.current, false);
           return;
         }
         pointerXRef.current = e.clientX;
         if (moveDrag(e.clientX)?.isEmitted) startAutoScroll();
+      }}
+      onPointerLeave={(e) => {
+        onPointerLeave?.(e);
+        setHoveredDayIndex(null);
       }}
       onPointerUp={(e) => {
         onPointerUp?.(e);
@@ -456,9 +487,10 @@ const GanttBar: React.FC<GanttBarProps> = ({
       )}
       <span
         aria-hidden="true"
-        className={`bg-secondary-text pointer-events-none absolute left-0 rounded-md px-2 py-1 text-[11px] whitespace-nowrap text-white shadow-md transition-opacity ${tooltipPlacement === "top" ? "bottom-full mb-1.5" : "top-full mt-1.5"} ${drag ? "opacity-100" : "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"}`}
+        className={`bg-secondary-text pointer-events-none absolute rounded-md px-2 py-1 text-[11px] whitespace-nowrap text-white shadow-md transition-opacity ${tooltipPlacement === "top" ? "bottom-full mb-1.5" : "top-full mt-1.5"} ${drag ? "opacity-100" : "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"}`}
+        style={{ left: tooltipLeft }}
       >
-        {tooltipText}
+        {leaveDayTooltip ?? tooltipText}
       </span>
       {isEdgeVisible && (
         <>

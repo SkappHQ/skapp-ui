@@ -279,6 +279,21 @@ export const WithBarsAndDependencies: StoryFn<TimelineGridProps> = (args) => {
                 aria-roledescription="draggable bar"
                 variant={bar.variant}
                 leaveDays={bar.leaveDays}
+                getLeaveDayTooltip={
+                  bar.leaveDays &&
+                  ((day) => (
+                    <span className="flex gap-3">
+                      <span>Alex Morgan</span>
+                      <span>
+                        Company holiday ·{" "}
+                        {day.toLocaleDateString(undefined, {
+                          month: "short",
+                          day: "numeric",
+                        })}
+                      </span>
+                    </span>
+                  ))
+                }
                 onDragChange={(range) =>
                   setPreview(range && { ...bar, ...range })
                 }
