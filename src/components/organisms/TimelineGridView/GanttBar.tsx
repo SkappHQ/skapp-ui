@@ -37,6 +37,7 @@ export interface GanttBarProps
   tooltipPlacement?: GanttBarTooltipPlacement;
   leaveDays?: Date[];
   getTooltipText?: (rangeText: string, hasLeave: boolean) => string;
+  getLeaveDayTooltip?: (day: Date) => React.ReactNode;
   isDisabled?: boolean;
   onDatesChange?: (start: Date, end: Date) => void;
   onDragChange?: (range: GanttBarDateRange | null) => void;
@@ -138,6 +139,18 @@ const getBarSegments = (
   return segments;
 };
 
+const getTooltipPosition = (
+  dayIndex: number | null,
+  durationDays: number,
+  dayWidth: number,
+): React.CSSProperties => {
+  if (dayIndex === null) return { left: 0 };
+  if (dayIndex > durationDays / 2) {
+    return { right: (durationDays - dayIndex) * dayWidth };
+  }
+  return { left: dayIndex * dayWidth };
+};
+
 /**
  * A bar on a TimelineGrid row that can be dragged, resized and linked. While dragging near an edge of the scrolling container, it scrolls sideways.
  *
@@ -154,6 +167,7 @@ const getBarSegments = (
  * @param tooltipPlacement - Shows the tooltip above or below the bar, e.g. "top" for the last row so it isn't clipped
  * @param leaveDays - Days the assignee is on leave. The bar splits around those inside it, which show as amber hatched segments
  * @param getTooltipText - Text of the hover tooltip, from the formatted date range and whether the bar has leave days, e.g. "SKAPP-42 · Oct 29 – Nov 11 · overlaps approved leave". Defaults to the date range
+ * @param getLeaveDayTooltip - Content of the tooltip while the pointer is over a hatched day, e.g. who is on holiday that day. It replaces the bar tooltip (including `getTooltipText`) and lines up with that day, from its left edge in the first half of the bar and its right edge in the second half. Return null, false or an empty string to keep the bar tooltip. Format dates with the same `locale`. The tooltip is visual only, so put anything screen reader users need in the bar's `aria-label`
  * @param isDisabled - Makes the bar read-only: no dragging, resizing, linking or arrow keys
  * @param children - Extra decorative content inside the bar, e.g. an icon. It must not be interactive (the bar is a button); mark it `aria-hidden`
  * @param onDatesChange - Called with the new start and end dates when a drag or key press changes them
@@ -177,6 +191,7 @@ const GanttBar: React.FC<GanttBarProps> = ({
   tooltipPlacement = "bottom",
   leaveDays = [],
   getTooltipText,
+  getLeaveDayTooltip,
   isDisabled = false,
   onDatesChange,
   onDragChange,
@@ -186,6 +201,7 @@ const GanttBar: React.FC<GanttBarProps> = ({
   children,
   onPointerDown,
   onPointerMove,
+  onPointerLeave,
   onPointerUp,
   onPointerCancel,
   onLostPointerCapture,
@@ -196,6 +212,7 @@ const GanttBar: React.FC<GanttBarProps> = ({
 }) => {
   const barRef = useRef<HTMLDivElement>(null);
   const [drag, setDrag] = useState<DragState | null>(null);
+  const [hoveredDayIndex, setHoveredDayIndex] = useState<number | null>(null);
   const dragRef = useRef<DragState | null>(null);
   const isClickSuppressedRef = useRef(false);
   const onDragChangeRef = useRef(onDragChange);
@@ -252,6 +269,24 @@ const GanttBar: React.FC<GanttBarProps> = ({
   const hasLeave = segments.some((segment) => segment.isLeave);
   const rangeText = formatter.formatRange(previewStart, previewEnd);
   const tooltipText = getTooltipText?.(rangeText, hasLeave) ?? rangeText;
+  const isLeaveDayHovered =
+    !drag &&
+    hoveredDayIndex !== null &&
+    segments.some(
+      (segment) =>
+        segment.isLeave &&
+        hoveredDayIndex >= segment.firstIndex &&
+        hoveredDayIndex <= segment.lastIndex,
+    );
+  const leaveDayTooltip =
+    (isLeaveDayHovered &&
+      getLeaveDayTooltip?.(addDays(previewStart, hoveredDayIndex))) ||
+    null;
+  const tooltipPosition = getTooltipPosition(
+    leaveDayTooltip === null ? null : hoveredDayIndex,
+    previewDurationDays,
+    dayWidth,
+  );
   const segmentGap = Math.min(
     SEGMENT_GAP,
     dayWidth * SEGMENT_GAP_MAX_DAY_SHARE,
@@ -327,6 +362,7 @@ const GanttBar: React.FC<GanttBarProps> = ({
       range.end.getTime() !== final.end.getTime();
     if (isCommitted && isChanged) {
       isClickSuppressedRef.current = true;
+      setHoveredDayIndex(null);
       onDatesChange?.(range.start, range.end);
     }
   };
@@ -342,6 +378,7 @@ const GanttBar: React.FC<GanttBarProps> = ({
     }
     const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
     if (!step || isDisabled || !onDatesChange) return;
+    setHoveredDayIndex(null);
     if (e.shiftKey || e.altKey) {
       const nextDuration = durationDays + (e.shiftKey ? step : -step);
       if (nextDuration < 0) return;
@@ -393,12 +430,21 @@ const GanttBar: React.FC<GanttBarProps> = ({
       }}
       onPointerMove={(e) => {
         onPointerMove?.(e);
+        if (getLeaveDayTooltip) {
+          setHoveredDayIndex(
+            Math.floor((getContentX(e.clientX) - left) / dayWidth),
+          );
+        }
         if ((e.buttons & 1) === 0) {
           endDrag(dragRef.current, false);
           return;
         }
         pointerXRef.current = e.clientX;
         if (moveDrag(e.clientX)?.isEmitted) startAutoScroll();
+      }}
+      onPointerLeave={(e) => {
+        onPointerLeave?.(e);
+        setHoveredDayIndex(null);
       }}
       onPointerUp={(e) => {
         onPointerUp?.(e);
@@ -456,9 +502,10 @@ const GanttBar: React.FC<GanttBarProps> = ({
       )}
       <span
         aria-hidden="true"
-        className={`bg-secondary-text pointer-events-none absolute left-0 rounded-md px-2 py-1 text-[11px] whitespace-nowrap text-white shadow-md transition-opacity ${tooltipPlacement === "top" ? "bottom-full mb-1.5" : "top-full mt-1.5"} ${drag ? "opacity-100" : "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"}`}
+        className={`bg-secondary-text pointer-events-none absolute rounded-md px-2 py-1 text-[11px] whitespace-nowrap text-white shadow-md transition-opacity ${tooltipPlacement === "top" ? "bottom-full mb-1.5" : "top-full mt-1.5"} ${drag ? "opacity-100" : "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"}`}
+        style={tooltipPosition}
       >
-        {tooltipText}
+        {leaveDayTooltip ?? tooltipText}
       </span>
       {isEdgeVisible && (
         <>
