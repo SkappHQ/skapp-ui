@@ -36,8 +36,11 @@ export default [
     plugins: [
       postcss({
         extract: true,
-        minimize: true,
-        plugins: [tailwindcssPostcss(), autoprefixer()],
+        minimize: false,
+        plugins: [
+          tailwindcssPostcss({ optimize: { minify: true } }),
+          autoprefixer(),
+        ],
       }),
     ],
   },
