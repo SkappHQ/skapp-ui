@@ -48,7 +48,7 @@ const meta: Meta<typeof ContactNumberInput> = {
     unicode: {
       control: { type: "text" },
       description:
-        "Controlled country, matched by flag emoji (must match a `Country.unicode` from the country list, e.g. \"🇱🇰\"). The component keeps no selection state of its own, so this prop alone decides which country shows — feed it back from `onUnicodeChange`. A value matching no country renders an unselected trigger.",
+        'Controlled country, matched by flag emoji (must match a `Country.unicode` from the country list, e.g. "🇱🇰"). The component keeps no selection state of its own, so this prop alone decides which country shows — feed it back from `onUnicodeChange`. A value matching no country renders an unselected trigger.',
     },
     phoneNumber: {
       control: { type: "text" },
@@ -58,7 +58,7 @@ const meta: Meta<typeof ContactNumberInput> = {
     onCountryCodeChange: {
       control: false,
       description:
-        "Called with the selected country's calling code (e.g. \"+94\") whenever the country changes.",
+        'Called with the selected country\'s calling code (e.g. "+94") whenever the country changes.',
     },
     onUnicodeChange: {
       control: false,
@@ -86,7 +86,7 @@ const meta: Meta<typeof ContactNumberInput> = {
       control: { type: "select" },
       options: ["default", "success", "error"],
       description:
-        "Styles `message` and the fields (default: \"default\"). \"error\" switches both fields into their error styling.",
+        'Styles `message` and the fields (default: "default"). "error" switches both fields into their error styling.',
     },
     id: {
       control: { type: "text" },
@@ -168,6 +168,10 @@ export const Pressed: Story = {
 
 export const Filled: Story = {
   args: { phoneNumber: "771234567" },
+};
+
+export const Required: Story = {
+  args: { required: true },
 };
 
 export const Disabled: Story = {
