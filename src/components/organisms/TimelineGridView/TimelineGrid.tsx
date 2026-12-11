@@ -167,11 +167,6 @@ const VIEW_SETTLE_DELAY_MS = 150;
 
 const TODAY_COLOR = "var(--color-blue-mid)";
 
-const TICK_BORDER_CLASSES = {
-  periodStart: "border-secondary-accent border-l",
-  regular: "",
-};
-
 const DAY_NUMBER_TEXT_CLASSES = {
   leave: "text-semantic-amber-text",
   regular: "text-tertiary-text",
@@ -287,8 +282,7 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
   const viewStartTime = view?.start;
   const viewEndTime = view?.end;
 
-  const isTodayMarked = zoom === "week" || zoom === "month";
-  const isDayColumns = zoom === "week";
+  const hasTodayLabel = zoom === "week" || zoom === "month";
 
   const {
     rangeStart,
@@ -455,7 +449,7 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
   const canPlace = !!onPlaceRow;
   const totalDays = Math.round(totalWidth / dayWidth);
   const todayDay = Math.round((todayLeft - dayWidth / 2) / dayWidth);
-  const todayMarkerLabel = isTodayMarked ? todayLabel : undefined;
+  const todayMarkerLabel = hasTodayLabel ? todayLabel : undefined;
   const rangeStartTime = rangeStart.getTime();
   const rangeEndTime = rangeEnd.getTime();
 
@@ -491,10 +485,6 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
         })
         .map((leave) => leave.personKey),
     ).size;
-
-  const periodStartTimes = new Set(
-    periods.map((period) => period.date.getTime()),
-  );
 
   const getDividers = (): TimelineGridDivider[] =>
     subPeriods.length > 0 ? subPeriods : periods;
@@ -716,7 +706,7 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
                 <span
                   key={tick.key}
                   title={offDayLabels.get(tick.time)}
-                  className={`body3 absolute top-0 flex h-full items-center justify-center ${TICK_BORDER_CLASSES[isDayColumns && periodStartTimes.has(tick.time) ? "periodStart" : "regular"]} ${DAY_NUMBER_TEXT_CLASSES[leaveDayTimes.has(tick.time) ? "leave" : "regular"]}`}
+                  className={`body3 absolute top-0 flex h-full items-center justify-center ${DAY_NUMBER_TEXT_CLASSES[leaveDayTimes.has(tick.time) ? "leave" : "regular"]}`}
                   style={{ left: tick.left, width: dayWidth }}
                 >
                   <span
@@ -815,7 +805,9 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
           {/* Divider lines */}
           <div
             className="pointer-events-none absolute inset-x-0 bottom-0"
-            style={{ top: headerHeight }}
+            style={{
+              top: subPeriods.length > 0 ? headerHeight : headerRowHeight,
+            }}
             aria-hidden="true"
           >
             {getDividers().map((divider) => (
@@ -835,7 +827,7 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
           />
         </div>
       </div>
-      {todayDirection && todayButtonLabel && (
+      {todayDirection && todayButtonAriaLabel && (
         <div className="group absolute bottom-12 left-1/2 z-[10] -translate-x-1/2">
           <IconButton
             shape="rounded"
