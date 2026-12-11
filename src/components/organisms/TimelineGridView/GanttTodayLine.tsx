@@ -12,6 +12,11 @@ export interface GanttTodayLineProps
   className?: string;
 }
 
+const MARKER_MARGIN_CLASSES = {
+  withLabel: "-mt-1",
+  withoutLabel: "mt-0.5",
+};
+
 /**
  * Vertical "today" indicator for a timeline/Gantt chart: a 2px line with an
  * optional date pill and diamond pointer on top. It ignores pointer events so
@@ -23,7 +28,7 @@ export interface GanttTodayLineProps
  * @param top - Y position of the top of the line, in px
  * @param label - Content of the date pill shown on top. Omit to hide the pill
  * @param isMarkerVisible - Shows the diamond pointer on top of the line
- * @param isLineVisible - Shows the vertical line. Hide it to keep only the pill and pointer, e.g. over a today column drawn by the caller
+ * @param isLineVisible - Shows the vertical line. Hide it to show only the pill and pointer
  * @param color - CSS color of the line, pill and marker
  * @param className - Additional CSS classes for the container
  * @returns TSX.Element - Rendered today line
@@ -65,7 +70,7 @@ const GanttTodayLine: React.FC<GanttTodayLineProps> = ({
         <div className="absolute top-0 left-0 flex -translate-x-1/2 flex-col items-center">
           {hasLabel && (
             <span
-              className="relative z-[1] min-w-[22px] rounded-[5px] px-1 text-center text-[11.5px] leading-5 font-semibold text-white"
+              className="relative z-[1] rounded-full px-2 py-0.5 text-center text-xs leading-4 font-semibold text-white"
               style={colorStyle}
             >
               {label}
@@ -73,7 +78,7 @@ const GanttTodayLine: React.FC<GanttTodayLineProps> = ({
           )}
           {isMarkerVisible && (
             <span
-              className={`size-2.5 rotate-45 ${hasLabel ? "-mt-1.5" : ""}`}
+              className={`size-2 rotate-45 ${MARKER_MARGIN_CLASSES[hasLabel ? "withLabel" : "withoutLabel"]}`}
               style={colorStyle}
             />
           )}
