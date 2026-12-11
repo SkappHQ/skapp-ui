@@ -234,9 +234,7 @@ const ContactNumberInput: FC<ContactNumberInputProps> = ({
   } = CAPTION_STYLES[messageState ?? "default"];
 
   return (
-    <div
-      className="w-full gap-1 inline-flex flex-col items-start justify-start"
-    >
+    <div className="inline-flex w-full flex-col items-start justify-start gap-1">
       {label && (
         <div className="inline-flex items-center gap-2 self-stretch pr-3">
           <label
@@ -246,7 +244,10 @@ const ContactNumberInput: FC<ContactNumberInputProps> = ({
           >
             {label}
             {required && (
-              <span className="text-semantic-red-accent ml-1" aria-hidden="true">
+              <span
+                className="text-semantic-red-accent ml-1"
+                aria-hidden="true"
+              >
                 *
               </span>
             )}
@@ -256,13 +257,15 @@ const ContactNumberInput: FC<ContactNumberInputProps> = ({
 
       <div
         ref={contentRef}
-        className="gap-1 inline-flex flex-col items-start self-stretch"
+        className="inline-flex flex-col items-start gap-1 self-stretch"
       >
         <div className="flex items-start gap-1 self-stretch">
           <button
             ref={triggerRef}
             type="button"
-            onClick={() => (isOpen ? handleDropdownClose() : handleDropdownOpen())}
+            onClick={() =>
+              isOpen ? handleDropdownClose() : handleDropdownOpen()
+            }
             onKeyDown={(event) => {
               if (isOpen) return;
               if (event.key === "ArrowDown" || event.key === "ArrowUp") {
@@ -286,7 +289,7 @@ const ContactNumberInput: FC<ContactNumberInputProps> = ({
                     .join(" ")
                 : ariaLabels?.countryPicker
             }
-            className={`flex w-[106px] shrink-0 items-center gap-1.5 rounded-lg px-3 py-3 body1 leading-normal transition-all duration-150 ${STATE_STYLES[triggerState]} focus:outline-none`}
+            className={`body1 flex w-[106px] shrink-0 items-center gap-1.5 rounded-lg px-3 py-3 leading-normal transition-all duration-150 ${STATE_STYLES[triggerState]} focus:outline-none`}
           >
             <span
               aria-hidden="true"
