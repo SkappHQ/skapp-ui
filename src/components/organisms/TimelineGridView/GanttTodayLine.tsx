@@ -12,6 +12,11 @@ export interface GanttTodayLineProps
   className?: string;
 }
 
+const MARKER_MARGIN_CLASSES = {
+  withLabel: "-mt-1",
+  withoutLabel: "mt-0.5",
+};
+
 /**
  * Vertical "today" indicator for a timeline/Gantt chart: a 2px line with an
  * optional date pill and diamond pointer on top. It ignores pointer events so
@@ -73,7 +78,7 @@ const GanttTodayLine: React.FC<GanttTodayLineProps> = ({
           )}
           {isMarkerVisible && (
             <span
-              className={`size-2 rotate-45 ${hasLabel ? "-mt-1" : "mt-0.5"}`}
+              className={`size-2 rotate-45 ${MARKER_MARGIN_CLASSES[hasLabel ? "withLabel" : "withoutLabel"]}`}
               style={colorStyle}
             />
           )}

@@ -23,7 +23,7 @@ Planned as 1.2.0, the first public release of skapp-ui as open source. It follow
 - `InputField` (and so the number field of `ContactNumberInput`): the filled state no longer shows the primary-accent border. A field with a value looks the same as an empty one; only focused (pressed) and error fields have a coloured border.
 - `InputField`: the component's own focus, blur and change handling now runs when you pass your own `onFocus`, `onBlur` or `onChange`, so focused fields show the pressed style and go back to normal on blur.
 - `GanttTodayLine`: the date pill is fully rounded with 12px semibold text and more horizontal padding, and no longer has a 22px minimum width. The diamond is smaller (8px) and sits just below the top of the line when there is no pill.
-- `TimelineGrid`: the today line and diamond are blue at every zoom, even when `--color-primary-accent` is overridden, and the diamond now also shows at quarter and year zoom. Week zoom no longer draws a today column or a divider between days; dividers separate the weeks at week zoom and the months at month zoom, through the lower header row. The today arrow button is round and shows its label above it on hover or focus.
+- `TimelineGrid`: the today line and diamond are blue at every zoom, even when `--color-primary-accent` is overridden, and the diamond now also shows at quarter and year zoom. Week zoom no longer draws a today column or a divider between days; dividers separate the weeks at week zoom and the months at month zoom, through the lower header row. The today arrow button shows its label above it on hover or focus.
 
 ### Migrating from `@rootcodelabs/skapp-ui`
 

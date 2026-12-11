@@ -165,6 +165,7 @@ const CONTENT_PADDING_DAYS = 21;
 const LEADING_WEEK_LAST_DAY_OFFSET = 6;
 const VIEW_SETTLE_DELAY_MS = 150;
 
+// Stays blue even when a consumer overrides --color-primary-accent.
 const TODAY_COLOR = "var(--color-blue-mid)";
 
 const DAY_NUMBER_TEXT_CLASSES = {
@@ -529,12 +530,12 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
         anchor?.zoom === zoom &&
         anchor.dayWidth === dayWidth &&
         anchor.todayTime === todayTime;
-      if (!isSameView) {
-        container.scrollLeft = getTodayScrollLeft(container);
-      } else {
+      if (isSameView) {
         const shift =
           differenceInCalendarDays(anchor.rangeStart, rangeStart) * dayWidth;
         if (shift !== 0) container.scrollLeft += shift;
+      } else {
+        container.scrollLeft = getTodayScrollLeft(container);
       }
     }
     scrollAnchorRef.current = { zoom, dayWidth, todayTime, rangeStart };
