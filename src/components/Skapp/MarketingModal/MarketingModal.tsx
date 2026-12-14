@@ -109,6 +109,7 @@ const CAPTION_PADDING: Record<MarketingModalSize, string> = {
   small: "p-5",
 };
 
+/** Matches the ButtonV2 `lg` and `md` heights; update together if button sizes change. */
 const CAROUSEL_FOOTER_MIN_HEIGHT: Record<MarketingModalSize, string> = {
   large: "min-h-14",
   small: "min-h-11",
@@ -140,6 +141,11 @@ const CLOSE_BUTTON_SPACE: Record<"reserved" | "none", string> = {
 const PAGINATION_DOT: Record<"active" | "inactive", string> = {
   active: "bg-primary w-5",
   inactive: "bg-secondary-accent w-2 group-hover:bg-secondary-icon",
+};
+
+const PAGINATION_POSITION: Record<"withActions" | "withoutActions", string> = {
+  withActions: "",
+  withoutActions: "ml-auto",
 };
 
 const STAGE_CONTAINER =
@@ -186,7 +192,6 @@ const MarketingModal: React.FC<MarketingModalProps> = ({
 }) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const dotRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const shouldFocusActiveDot = useRef(false);
 
   useEffect(() => {
     if (!isOpen) setActiveIndex(0);
@@ -208,10 +213,8 @@ const MarketingModal: React.FC<MarketingModalProps> = ({
     CAPTION_GAP[layoutVariant === "sideStage" ? "sideStage" : "default"];
   const visibleSecondaryButton =
     isLarge && !isCarousel ? secondaryButton : undefined;
-  const hasActions = Boolean(
-    (isCarousel && !isLastSlide) || primaryButton || visibleSecondaryButton,
-  );
-  const isCloseButtonVisible = showCloseButton || !hasActions;
+  const isCloseButtonVisible =
+    showCloseButton || !(primaryButton || visibleSecondaryButton);
   const closeButtonSpace =
     CLOSE_BUTTON_SPACE[
       isCloseButtonVisible &&
@@ -219,12 +222,6 @@ const MarketingModal: React.FC<MarketingModalProps> = ({
         ? "reserved"
         : "none"
     ];
-
-  useEffect(() => {
-    if (!shouldFocusActiveDot.current) return;
-    shouldFocusActiveDot.current = false;
-    dotRefs.current[currentIndex]?.focus();
-  }, [currentIndex]);
 
   const goToSlide = (index: number) => {
     if (index === currentIndex) return;
@@ -234,8 +231,9 @@ const MarketingModal: React.FC<MarketingModalProps> = ({
 
   const handleNextClick = () => {
     const nextIndex = currentIndex + 1;
-    shouldFocusActiveDot.current =
-      nextIndex === slides.length - 1 && !primaryButton;
+    if (nextIndex === slides.length - 1 && !primaryButton) {
+      dotRefs.current[nextIndex]?.focus();
+    }
     goToSlide(nextIndex);
   };
 
@@ -254,6 +252,7 @@ const MarketingModal: React.FC<MarketingModalProps> = ({
   };
 
   const primaryButtonProps = getPrimaryButtonProps();
+  const hasActions = Boolean(primaryButtonProps || visibleSecondaryButton);
 
   const caption = (
     <div
@@ -326,7 +325,9 @@ const MarketingModal: React.FC<MarketingModalProps> = ({
     >
       {actions}
       <div
-        className={`flex items-center ${hasActions ? "" : "ml-auto"}`}
+        className={`flex items-center ${
+          PAGINATION_POSITION[hasActions ? "withActions" : "withoutActions"]
+        }`}
         role="group"
         aria-label={labels.slides}
       >
