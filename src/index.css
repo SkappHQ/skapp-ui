@@ -181,6 +181,10 @@
     "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 }
 
+.keep-styles-on-autofill:-webkit-autofill {
+  transition: background-color 600000s 0s;
+}
+
 .table-custom-scroll::-webkit-scrollbar {
   width: 8px;
   height: 8px;
