@@ -18,7 +18,7 @@ export default {
     docs: {
       description: {
         component:
-          "A horizontally scrolling timeline with a month row, a day row, month divider lines, optional rows and a today line (GanttTodayLine). Rows are positioned by the caller so they can mirror another list's rows; use `rowLayerRef` to keep them in line with that list's scroll. Hover is shared with a list through `hoveredRowKey`, and a hovered row marked `isPlaceable` shows a GanttPlaceholder when `onPlaceRow` is set. Draw other content in a row with `renderRowContent`, and content spanning rows (such as GanttDependencyArrow) with `renderOverlay`.",
+          "A horizontally scrolling timeline with a period row, a day, week or sub-period row, divider lines, optional rows and a blue today line with a diamond (GanttTodayLine). Dividers separate the upper-row periods at week and month zoom and the lower-row sub-periods at quarter and year zoom. When today is out of view, an arrow button scrolls back to it and shows its label on hover or focus. Rows are positioned by the caller so they can mirror another list's rows; use `rowLayerRef` to keep them in line with that list's scroll. Hover is shared with a list through `hoveredRowKey`, and a hovered row marked `isPlaceable` shows a GanttPlaceholder when `onPlaceRow` is set. Draw other content in a row with `renderRowContent`, and content spanning rows (such as GanttDependencyArrow) with `renderOverlay`.",
       },
     },
   },
