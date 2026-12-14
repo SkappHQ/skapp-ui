@@ -17,7 +17,6 @@ export interface DraggableCardAriaLabels {
  * @param id - Unique id of the card inside its `SortableContext`
  * @param children - Content of the card
  * @param isDraggable - Whether the drag handle is shown and the card can be reordered
- * @param isDisabled - Disables the drag handle and the delete button
  * @param onDelete - Called when the delete button is clicked; without it the button is not shown
  * @param ariaLabels - ARIA labels of the drag handle and the delete button
  * @param className - Additional class names for the root element
@@ -29,7 +28,6 @@ export interface DraggableCardProps
   id: string;
   children: React.ReactNode;
   isDraggable?: boolean;
-  isDisabled?: boolean;
   onDelete?: () => void;
   ariaLabels: DraggableCardAriaLabels;
   className?: string;
@@ -39,7 +37,6 @@ const DraggableCard: React.FC<DraggableCardProps> = ({
   id,
   children,
   isDraggable = true,
-  isDisabled = false,
   onDelete,
   ariaLabels,
   className = "",
@@ -53,7 +50,7 @@ const DraggableCard: React.FC<DraggableCardProps> = ({
     transform,
     transition,
     isDragging,
-  } = useSortable({ id, disabled: isDisabled || !isDraggable });
+  } = useSortable({ id, disabled: !isDraggable });
 
   return (
     <div
@@ -61,7 +58,7 @@ const DraggableCard: React.FC<DraggableCardProps> = ({
       ref={setNodeRef}
       style={{
         ...style,
-        transform: CSS.Transform.toString(transform),
+        transform: CSS.Translate.toString(transform),
         transition,
       }}
       className={`relative flex items-start gap-4 ${isDragging ? "z-10 opacity-50" : ""} ${className}`}
@@ -69,11 +66,10 @@ const DraggableCard: React.FC<DraggableCardProps> = ({
       {isDraggable && (
         <button
           type="button"
-          disabled={isDisabled}
           aria-label={ariaLabels.dragHandle}
           {...attributes}
           {...listeners}
-          className="flex cursor-grab pt-5 disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex cursor-grab pt-5 active:cursor-grabbing"
         >
           <DragIcon />
         </button>
@@ -89,7 +85,6 @@ const DraggableCard: React.FC<DraggableCardProps> = ({
             shape="rounded"
             variant="tertiary"
             icon={<DeleteButtonIcon width="16" height="16" />}
-            disabled={isDisabled}
             aria-label={ariaLabels.delete}
             onClick={onDelete}
           />

@@ -118,17 +118,25 @@ const ControlledQuestionCard = ({
       onQuestionChange={setQuestion}
       options={options}
       onOptionChange={(id, text) =>
-        setOptions(
-          options.map((option) =>
+        setOptions((previous) =>
+          previous.map((option) =>
             option.id === id ? { ...option, text } : option,
           ),
         )
       }
       onOptionRemove={(id) =>
-        setOptions(options.filter((option) => option.id !== id))
+        setOptions((previous) => previous.filter((option) => option.id !== id))
       }
       onAddOption={() =>
-        setOptions([...options, { id: String(options.length + 1), text: "" }])
+        setOptions((previous) => [
+          ...previous,
+          {
+            id: String(
+              Math.max(0, ...previous.map(({ id }) => Number(id))) + 1,
+            ),
+            text: "",
+          },
+        ])
       }
       headerContent={
         hasAudience ? (
@@ -151,7 +159,7 @@ const meta: Meta<QuestionCardProps> = {
     docs: {
       description: {
         component:
-          "A card for one question of a form, editable or read only. It holds no state: the parent owns the values, the option list and the validation. Inside a `QuestionCardList` its handle reorders it with the pointer or the keyboard. The editable header takes extra controls through `headerContent`, and the read only header through `readOnlyHeaderContent`.",
+          "A card for one question of a form, editable or read only. It holds no state: the parent owns the values, the option list and the validation. Inside a `QuestionCardList` its handle reorders it with the pointer or the keyboard. The editable header takes extra controls through `headerContent`, and the read only header through `readOnlyHeaderContent`. The stories keep the type, question, options, required and comment values in their own state, so changing those controls in the panel has no effect after the story has loaded.",
       },
     },
   },
@@ -306,18 +314,22 @@ export const WithoutHeaderContent: Story = {
 };
 
 export const MinOptionsReached: Story = {
-  args: { minOptions: 2, options: initialOptions.slice(0, 2) },
+  args: { minOptions: 2, options: initialOptions.slice(0, 3) },
   parameters: {
     docs: {
       description: {
         story:
-          "At `minOptions` the remove buttons are disabled, and they return when an option is added.",
+          "At `minOptions` the remove buttons are disabled and focus moves to 'Add option'; they return when an option is added.",
       },
     },
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByLabelText("Remove option 3"));
     await expect(canvas.getByLabelText("Remove option 1")).toBeDisabled();
+    await expect(
+      canvas.getByRole("button", { name: "Add option" }),
+    ).toHaveFocus();
     await userEvent.click(canvas.getByText("Add option"));
     await expect(canvas.getByLabelText("Remove option 1")).toBeEnabled();
   },
@@ -348,7 +360,7 @@ export const MaxOptionsReached: Story = {
   },
 };
 
-export const Error: Story = {
+export const ErrorState: Story = {
   args: {
     question: "",
     options: [
@@ -419,48 +431,45 @@ const initialQuestions = [
   { id: "question-3", question: "How does this person handle feedback?" },
 ];
 
+const SortableQuestions = (args: QuestionCardProps) => {
+  const [questions, setQuestions] = useState(initialQuestions);
+  return (
+    <QuestionCardList
+      questionIds={questions.map(({ id }) => id)}
+      onReorder={(ids) =>
+        setQuestions(
+          ids.flatMap((id) =>
+            questions.filter((question) => question.id === id),
+          ),
+        )
+      }
+      texts={{
+        keyboardInstructions:
+          "Press space to pick up the question, use the arrow keys to move it and press space again to drop it",
+        pickedUp: "Picked up question {position} of {total}",
+        moved: "Moved to position {position} of {total}",
+        dropped: "Dropped at position {position} of {total}",
+        cancelled:
+          "Move cancelled, question back at position {position} of {total}",
+      }}
+    >
+      {questions.map(({ id, question }) => (
+        <ControlledQuestionCard
+          key={id}
+          {...args}
+          id={id}
+          question={question}
+          onDelete={() =>
+            setQuestions(questions.filter((item) => item.id !== id))
+          }
+        />
+      ))}
+    </QuestionCardList>
+  );
+};
+
 export const Sortable: Story = {
-  render: (args) => {
-    const [questions, setQuestions] = useState(initialQuestions);
-    return (
-      <QuestionCardList
-        questionIds={questions.map(({ id }) => id)}
-        onReorder={(ids) =>
-          setQuestions(
-            ids.map((id) => questions.find((question) => question.id === id)!),
-          )
-        }
-        texts={{
-          keyboardInstructions:
-            "Press space to pick up the question, use the arrow keys to move it and press space again to drop it",
-          pickedUp: "Picked up question {position} of {total}",
-          moved: "Moved to position {position} of {total}",
-          dropped: "Dropped at position {position} of {total}",
-          cancelled:
-            "Move cancelled, question back at position {position} of {total}",
-        }}
-      >
-        {questions.map(({ id, question }) => (
-          <QuestionCard
-            key={id}
-            {...args}
-            id={id}
-            question={question}
-            onDelete={() =>
-              setQuestions(questions.filter((item) => item.id !== id))
-            }
-            onQuestionChange={(value) =>
-              setQuestions(
-                questions.map((item) =>
-                  item.id === id ? { ...item, question: value } : item,
-                ),
-              )
-            }
-          />
-        ))}
-      </QuestionCardList>
-    );
-  },
+  render: (args) => <SortableQuestions {...args} />,
   parameters: {
     docs: {
       description: {

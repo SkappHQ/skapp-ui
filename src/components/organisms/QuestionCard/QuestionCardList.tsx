@@ -1,6 +1,7 @@
 import {
   closestCenter,
   DndContext,
+  DragCancelEvent,
   DragEndEvent,
   DragOverEvent,
   DragStartEvent,
@@ -15,7 +16,7 @@ import {
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import React from "react";
+import React, { useId } from "react";
 
 /**
  * Lets the `QuestionCard`s inside it be reordered by their drag handles, with the pointer or the
@@ -27,6 +28,7 @@ import React from "react";
  * @param texts - Text read to screen reader users: `keyboardInstructions` when a drag handle is focused, then `pickedUp`, `moved`, `dropped` and `cancelled` while dragging; these four take `{position}` and `{total}` placeholders
  * @param children - The `QuestionCard`s, each with an `id` from `questionIds`
  * @param className - Additional class names for the list element
+ * @param rest - Other HTML attributes, applied to the list element
  * @returns TSX.Element - Rendered sortable list
  */
 export interface QuestionCardListTexts {
@@ -37,7 +39,8 @@ export interface QuestionCardListTexts {
   cancelled: string;
 }
 
-export interface QuestionCardListProps {
+export interface QuestionCardListProps
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {
   questionIds: string[];
   onReorder: (questionIds: string[]) => void;
   texts: QuestionCardListTexts;
@@ -51,7 +54,9 @@ const QuestionCardList: React.FC<QuestionCardListProps> = ({
   texts,
   children,
   className = "",
+  ...rest
 }) => {
+  const dndId = useId();
   const sensors = useSensors(
     useSensor(PointerSensor),
     useSensor(KeyboardSensor, {
@@ -61,18 +66,15 @@ const QuestionCardList: React.FC<QuestionCardListProps> = ({
 
   const announce = (template: string, id: string | number) =>
     template
-      .replace("{position}", String(questionIds.indexOf(String(id)) + 1))
-      .replace("{total}", String(questionIds.length));
+      .replace(/\{position\}/g, String(questionIds.indexOf(String(id)) + 1))
+      .replace(/\{total\}/g, String(questionIds.length));
 
   const handleDragEnd = ({ active, over }: DragEndEvent) => {
     if (!over || active.id === over.id) return;
-    onReorder(
-      arrayMove(
-        questionIds,
-        questionIds.indexOf(String(active.id)),
-        questionIds.indexOf(String(over.id)),
-      ),
-    );
+    const from = questionIds.indexOf(String(active.id));
+    const to = questionIds.indexOf(String(over.id));
+    if (from < 0 || to < 0) return;
+    onReorder(arrayMove(questionIds, from, to));
   };
 
   const announcements = {
@@ -82,12 +84,13 @@ const QuestionCardList: React.FC<QuestionCardListProps> = ({
       over ? announce(texts.moved, over.id) : undefined,
     onDragEnd: ({ over, active }: DragEndEvent) =>
       announce(texts.dropped, over ? over.id : active.id),
-    onDragCancel: ({ active }: DragEndEvent) =>
+    onDragCancel: ({ active }: DragCancelEvent) =>
       announce(texts.cancelled, active.id),
   };
 
   return (
     <DndContext
+      id={dndId}
       sensors={sensors}
       collisionDetection={closestCenter}
       onDragEnd={handleDragEnd}
@@ -100,7 +103,9 @@ const QuestionCardList: React.FC<QuestionCardListProps> = ({
         items={questionIds}
         strategy={verticalListSortingStrategy}
       >
-        <div className={`flex flex-col gap-4 ${className}`}>{children}</div>
+        <div {...rest} className={`flex flex-col gap-4 ${className}`}>
+          {children}
+        </div>
       </SortableContext>
     </DndContext>
   );

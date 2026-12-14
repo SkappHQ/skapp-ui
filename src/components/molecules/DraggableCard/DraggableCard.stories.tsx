@@ -33,10 +33,6 @@ const meta: Meta<typeof DraggableCard> = {
       control: "boolean",
       description: "Whether the drag handle is shown",
     },
-    isDisabled: {
-      control: "boolean",
-      description: "Disables the drag handle and the delete button",
-    },
     onDelete: {
       action: "deleted",
       description:
@@ -50,7 +46,6 @@ const meta: Meta<typeof DraggableCard> = {
   args: {
     id: "card-1",
     isDraggable: true,
-    isDisabled: false,
     onDelete: fn(),
     ariaLabels,
   },
@@ -81,5 +76,3 @@ export const Default: Story = {};
 export const NotDraggable: Story = { args: { isDraggable: false } };
 
 export const WithoutDelete: Story = { args: { onDelete: undefined } };
-
-export const Disabled: Story = { args: { isDisabled: true } };

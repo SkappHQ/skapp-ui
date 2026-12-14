@@ -68,7 +68,7 @@ export const Complete: Story = {
   },
 };
 
-export const Error: Story = {
+export const ErrorState: Story = {
   args: { state: "error", label: "Step 1, error" },
 };
 

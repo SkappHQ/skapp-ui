@@ -15,7 +15,7 @@ export type NumberMarkerSize = 20 | 24 | 32;
  * and options, and can show a step or status. It is decorative unless `label` is given.
  *
  * @param number - Number shown inside; ignored when `state` is "complete", which shows a tick
- * @param state - Visual state of the marker
+ * @param state - Visual state of the marker; it is set by the parent, so "hover" does not react to the pointer on its own
  * @param size - Diameter of the circle in pixels: 20, 24 or 32
  * @param label - Text that gives the marker a meaning for screen readers, e.g. "Step 2, complete"; without it the marker is hidden from them
  * @param className - Additional class names for the root element
@@ -83,7 +83,7 @@ const NumberMarker: React.FC<NumberMarkerProps> = ({
         <path d="M5.5 12.5l4.2 4.2L18.5 7.5" />
       </svg>
     ) : (
-      number
+      <span aria-hidden={label ? true : undefined}>{number}</span>
     )}
   </span>
 );

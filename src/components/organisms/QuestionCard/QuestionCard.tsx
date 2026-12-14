@@ -119,7 +119,7 @@ export interface QuestionCardProps
 }
 
 const withNumber = (template: string, number: number) =>
-  template.replace("{number}", String(number));
+  template.replace(/\{number\}/g, String(number));
 
 const PreviewField: React.FC<{
   label: string;
@@ -179,18 +179,28 @@ const QuestionCard: React.FC<QuestionCardProps> = ({
   const hasOptions = answerFormat === "options";
   const removeButtons = useRef<(HTMLButtonElement | null)[]>([]);
   const addOptionButton = useRef<HTMLButtonElement>(null);
-  const removedIndex = useRef<number | null>(null);
+  const pendingFocus = useRef<{
+    kind: "remove" | "add";
+    index: number;
+    length: number;
+  } | null>(null);
   const canRemoveOption =
     minOptions === undefined || options.length > minOptions;
   const canAddOption = maxOptions === undefined || options.length < maxOptions;
 
   useEffect(() => {
-    if (removedIndex.current === null) return;
-    const nextButton =
-      removeButtons.current[Math.min(removedIndex.current, options.length - 1)];
-    if (nextButton) nextButton.focus();
-    else addOptionButton.current?.focus();
-    removedIndex.current = null;
+    const pending = pendingFocus.current;
+    if (!pending) return;
+    pendingFocus.current = null;
+    if (pending.kind === "remove") {
+      if (options.length >= pending.length) return;
+      const nextButton =
+        removeButtons.current[Math.min(pending.index, options.length - 1)];
+      if (nextButton && !nextButton.disabled) nextButton.focus();
+      else addOptionButton.current?.focus();
+    } else if (options.length > pending.length && !addOptionButton.current) {
+      removeButtons.current[options.length - 1]?.focus();
+    }
   }, [options.length]);
 
   const typeLabel = typeOptions.find((option) => option.value === type)?.label;
@@ -200,7 +210,7 @@ const QuestionCard: React.FC<QuestionCardProps> = ({
       label={texts.commentLabel}
       placeholder={texts.commentPlaceholder}
       isTall={isReadOnly}
-      className={hasOptions && !isReadOnly ? "pl-9" : ""}
+      className={isReadOnly ? "" : "pl-9"}
     />
   );
 
@@ -243,12 +253,16 @@ const QuestionCard: React.FC<QuestionCardProps> = ({
           </div>
           <div className="flex flex-col px-4 pb-3">
             {hasOptions ? (
-              options.map((option, index) => (
-                <div key={option.id} className="flex items-center gap-3 py-2">
-                  <NumberMarker number={index + 1} />
-                  <span className="body2 flex-1 text-black">{option.text}</span>
-                </div>
-              ))
+              <ol className="flex flex-col">
+                {options.map((option, index) => (
+                  <li key={option.id} className="flex items-center gap-3 py-2">
+                    <NumberMarker number={index + 1} />
+                    <span className="body2 flex-1 text-black">
+                      {option.text}
+                    </span>
+                  </li>
+                ))}
+              </ol>
             ) : (
               <PreviewField
                 label={texts.answerLabel}
@@ -329,7 +343,13 @@ const QuestionCard: React.FC<QuestionCardProps> = ({
                           index + 1,
                         )}
                         onClick={() => {
-                          removedIndex.current = index;
+                          if (onOptionRemove) {
+                            pendingFocus.current = {
+                              kind: "remove",
+                              index,
+                              length: options.length,
+                            };
+                          }
                           onOptionRemove?.(option.id);
                         }}
                         className={`focus-visible:ring-primary-accent flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full text-black focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 ${optionError ? "mt-2.5" : ""}`}
@@ -345,7 +365,14 @@ const QuestionCard: React.FC<QuestionCardProps> = ({
                     <button
                       ref={addOptionButton}
                       type="button"
-                      onClick={onAddOption}
+                      onClick={() => {
+                        pendingFocus.current = {
+                          kind: "add",
+                          index: options.length,
+                          length: options.length,
+                        };
+                        onAddOption?.();
+                      }}
                       className="bg-tertiary-background text-tertiary-text body2 focus-visible:ring-primary-accent min-w-0 flex-1 cursor-pointer rounded-lg border border-transparent px-4 py-2.5 text-left focus-visible:ring-2 focus-visible:outline-none"
                     >
                       {texts.addOption}
