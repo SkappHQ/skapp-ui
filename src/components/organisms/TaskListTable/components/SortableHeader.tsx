@@ -26,11 +26,6 @@ interface SortableHeaderProps<T extends BaseRowData> {
   tableHeaderHeightClass: string;
 }
 
-const HEADER_OVERFLOW_CLASSES = {
-  visible: "min-w-0",
-  clipped: "truncate",
-};
-
 const SortableHeader = <T extends BaseRowData>({
   column,
   columnIndex,
@@ -145,7 +140,10 @@ const SortableHeader = <T extends BaseRowData>({
         } as React.CSSProperties & { "--drop-indicator-height": string })
       : {};
 
-  const headerOverflow = column.isHeaderOverflowVisible ? "visible" : "clipped";
+  const headerOverflowClass =
+    column.isHeaderOverflowVisible && column.headerContent
+      ? "min-w-0"
+      : "truncate";
 
   const handleMouseDown = useCallback(
     (e: React.MouseEvent) => {
@@ -206,7 +204,7 @@ const SortableHeader = <T extends BaseRowData>({
           {...(column.draggable && !disableColumnDragging && !isResizing
             ? listeners
             : {})}
-          className={`text-secondary-text flex-1 py-[12px] ${HEADER_OVERFLOW_CLASSES[headerOverflow]}`}
+          className={`text-secondary-text flex-1 py-[12px] ${headerOverflowClass}`}
           tabIndex={0}
         >
           {column.headerContent ? (
