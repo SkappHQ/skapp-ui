@@ -372,7 +372,7 @@ const InputField: FC<InputFieldProps> = ({
   // Style calculations with overrides
   const currentSize = SIZE_STYLES[variant];
   const stateStyles = STATE_STYLES[isDisabled ? "disabled" : actualState];
-  const usesOwnLook =
+  const shouldApplyAutofillStyles =
     !customStyles?.background &&
     !styleOverrides?.inputContainer &&
     !styleOverrides?.input;
@@ -580,7 +580,7 @@ const InputField: FC<InputFieldProps> = ({
               onFocus={handleFocus}
               onBlur={handleBlur}
               onChange={handleChange}
-              className={`w-full flex-1 justify-center truncate border-0 bg-transparent leading-normal font-normal tracking-wide outline-none ${currentSize.input} ${stateStyles.input} ${usesOwnLook ? stateStyles.autofill : ""} ${showClearButton ? "hide-native-clear" : ""} ${styleOverrides?.input || ""}`}
+              className={`w-full flex-1 justify-center truncate border-0 bg-transparent leading-normal font-normal tracking-wide outline-none ${currentSize.input} ${stateStyles.input} ${shouldApplyAutofillStyles ? stateStyles.autofill : ""} ${showClearButton ? "hide-native-clear" : ""} ${styleOverrides?.input || ""}`}
             />
             {/* Custom clear button for search */}
             {showClearButton && (
