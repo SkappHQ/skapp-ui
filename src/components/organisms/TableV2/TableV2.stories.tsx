@@ -915,3 +915,21 @@ export const ListEmpty: Story = {
     },
   },
 };
+
+// ============================================================================
+// Row Highlight
+// ============================================================================
+
+const highlightedRows: GridRow[] = [
+  { ...basicRows[0] },
+  { ...basicRows[1], className: "bg-semantic-amber-background" },
+  { ...basicRows[2], className: "bg-semantic-red-background" },
+];
+
+export const RowHighlight: Story = {
+  args: {
+    tableName: "Team Members",
+    headers: basicHeaders,
+    rows: highlightedRows,
+  },
+};

@@ -106,7 +106,7 @@ const TableBody: FC<Props> = ({
             tabIndex={0}
             onClick={onRowClick ? () => onRowClick(row, row.id) : undefined}
             onKeyDown={(event) => handleKeyDown(event, row)}
-            className={rowClassName(isList, Boolean(onRowClick))}
+            className={`${rowClassName(isList, Boolean(onRowClick))} ${row.className ?? ""}`}
           >
             {headers.map((header, colIndex) => (
               <td

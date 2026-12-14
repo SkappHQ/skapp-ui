@@ -32,11 +32,14 @@ export type GridHeader = {
 /**
  * A row of data. Beyond the required `id`, every other key holds that cell's
  * content (usually a JSX node). `ariaLabel` is used as the row's accessible
- * label when the row is focusable.
+ * label when the row is focusable. `className` adds classes to the row, for
+ * example a background that marks a holiday; in the `list` variant the cells
+ * keep their white background, so a row background shows only in `grid`.
  */
 export type GridRow = {
   id: string | number;
   ariaLabel?: string;
+  className?: string;
   [key: string]: ReactNode;
 };
 
