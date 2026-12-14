@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import BasicModal, {
   DEFAULT_OVERLAY_Z_INDEX,
   DialogRole,
@@ -109,6 +109,11 @@ const CAPTION_PADDING: Record<MarketingModalSize, string> = {
   small: "p-5",
 };
 
+const CAROUSEL_FOOTER_MIN_HEIGHT: Record<MarketingModalSize, string> = {
+  large: "min-h-14",
+  small: "min-h-11",
+};
+
 const CLOSE_BUTTON_POSITION: Record<MarketingModalSize, string> = {
   large: "top-5 right-5",
   small: "top-3 right-3",
@@ -180,6 +185,8 @@ const MarketingModal: React.FC<MarketingModalProps> = ({
   className,
 }) => {
   const [activeIndex, setActiveIndex] = useState(0);
+  const dotRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const shouldFocusActiveDot = useRef(false);
 
   useEffect(() => {
     if (!isOpen) setActiveIndex(0);
@@ -199,14 +206,25 @@ const MarketingModal: React.FC<MarketingModalProps> = ({
   const textColors = CAPTION_TEXT[isFullBleed ? "onScrim" : "onSurface"];
   const captionGap =
     CAPTION_GAP[layoutVariant === "sideStage" ? "sideStage" : "default"];
+  const visibleSecondaryButton =
+    isLarge && !isCarousel ? secondaryButton : undefined;
+  const hasActions = Boolean(
+    (isCarousel && !isLastSlide) || primaryButton || visibleSecondaryButton,
+  );
+  const isCloseButtonVisible = showCloseButton || !hasActions;
   const closeButtonSpace =
     CLOSE_BUTTON_SPACE[
-      showCloseButton && VARIANTS_RESERVING_CLOSE_SPACE.includes(layoutVariant)
+      isCloseButtonVisible &&
+      VARIANTS_RESERVING_CLOSE_SPACE.includes(layoutVariant)
         ? "reserved"
         : "none"
     ];
-  const visibleSecondaryButton =
-    isLarge && !isCarousel ? secondaryButton : undefined;
+
+  useEffect(() => {
+    if (!shouldFocusActiveDot.current) return;
+    shouldFocusActiveDot.current = false;
+    dotRefs.current[currentIndex]?.focus();
+  }, [currentIndex]);
 
   const goToSlide = (index: number) => {
     if (index === currentIndex) return;
@@ -214,7 +232,12 @@ const MarketingModal: React.FC<MarketingModalProps> = ({
     onSlideChange?.(index);
   };
 
-  const handleNextClick = () => goToSlide(currentIndex + 1);
+  const handleNextClick = () => {
+    const nextIndex = currentIndex + 1;
+    shouldFocusActiveDot.current =
+      nextIndex === slides.length - 1 && !primaryButton;
+    goToSlide(nextIndex);
+  };
 
   const arrowIcon = <EastArrowIcon color="currentColor" />;
 
@@ -231,7 +254,6 @@ const MarketingModal: React.FC<MarketingModalProps> = ({
   };
 
   const primaryButtonProps = getPrimaryButtonProps();
-  const hasActions = Boolean(primaryButtonProps || visibleSecondaryButton);
 
   const caption = (
     <div
@@ -273,9 +295,9 @@ const MarketingModal: React.FC<MarketingModalProps> = ({
     </div>
   );
 
-  // The primary button stays the first child of the same wrapper on every slide, so
-  // React keeps its DOM node (and keyboard focus) when Next turns into the last
-  // slide's action.
+  // When `primaryButton` is set, the primary button stays the first child of the same
+  // wrapper on every slide, so React keeps its DOM node (and keyboard focus) when Next
+  // turns into the last slide's action. Without it, focus moves to the active dot.
   const actions = hasActions && (
     <div className="flex flex-wrap items-center gap-3">
       {primaryButtonProps && (
@@ -299,10 +321,12 @@ const MarketingModal: React.FC<MarketingModalProps> = ({
   );
 
   const footer = isCarousel ? (
-    <div className="flex w-full flex-wrap items-center justify-between gap-3">
+    <div
+      className={`flex w-full flex-wrap items-center justify-between gap-3 ${CAROUSEL_FOOTER_MIN_HEIGHT[size]}`}
+    >
       {actions}
       <div
-        className="ml-auto flex items-center"
+        className={`flex items-center ${hasActions ? "" : "ml-auto"}`}
         role="group"
         aria-label={labels.slides}
       >
@@ -311,6 +335,9 @@ const MarketingModal: React.FC<MarketingModalProps> = ({
           return (
             <button
               key={dotSlide.id}
+              ref={(element) => {
+                dotRefs.current[index] = element;
+              }}
               type="button"
               aria-current={isActive ? "step" : undefined}
               aria-label={labels.goToSlide(index + 1, dotSlide.title)}
@@ -408,7 +435,7 @@ const MarketingModal: React.FC<MarketingModalProps> = ({
         DIALOG_WIDTH[size]
       } ${className ?? ""}`}
     >
-      {showCloseButton && (
+      {isCloseButtonVisible && (
         <div className={`absolute z-10 ${CLOSE_BUTTON_POSITION[size]}`}>
           <IconButton
             icon={<CloseIcon className="text-black" />}

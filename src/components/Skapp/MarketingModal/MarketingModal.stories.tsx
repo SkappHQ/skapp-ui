@@ -158,10 +158,18 @@ export const SmallTopStageCarousel: Story = {
   args: { slides: carouselSlides },
 };
 
+const TemplateWithoutButtons: Story["render"] = (args) =>
+  Template({ ...args, primaryButton: undefined, secondaryButton: undefined });
+
 export const SmallTopStageCarouselNoPrimaryButton: Story = {
   name: "Small – Top stage – Carousel – No primary button",
-  render: Template,
-  args: { slides: carouselSlides, primaryButton: undefined },
+  render: TemplateWithoutButtons,
+  args: { slides: carouselSlides },
+};
+
+export const SmallTopStageNoButtons: Story = {
+  name: "Small – Top stage – Single – No buttons",
+  render: TemplateWithoutButtons,
 };
 
 export const SmallTextOnly: Story = {

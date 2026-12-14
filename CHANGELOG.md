@@ -25,6 +25,7 @@ Planned as 1.2.0, the first public release of skapp-ui as open source. It follow
 - `GanttTodayLine`: the date pill is fully rounded with 12px semibold text and more horizontal padding, and no longer has a 22px minimum width. The diamond is smaller (8px) and sits just below the top of the line when there is no pill.
 - `TimelineGrid`: the today line and diamond are blue at every zoom, even when `--color-primary-accent` is overridden, and the diamond now also shows at quarter and year zoom. Week zoom no longer draws a today column or a divider between days; dividers separate the weeks at week zoom and the months at month zoom, through the lower header row. The today arrow button shows its label above it on hover or focus.
 - `ContactNumberInput`: the required asterisk on the label now uses the same red as `InputField` and `TextArea`.
+- `MarketingModal`: **breaking.** The Done fallback is gone, and `labels.done` is removed from `MarketingModalLabels`. Without `primaryButton`, a single-slide modal and the last carousel slide show no primary button, and the close button is always shown when the modal has no buttons, even with `showCloseButton={false}`. Remove `done` from the `labels` you pass, and pass `primaryButton` with `onClick: onClose` if you want a closing button.
 
 ### Migrating from `@rootcodelabs/skapp-ui`
 
