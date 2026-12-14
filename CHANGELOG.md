@@ -23,7 +23,7 @@ Planned as 1.2.0, the first public release of skapp-ui as open source. It follow
 - `InputField` (and so the number field of `ContactNumberInput`): the filled state no longer shows the primary-accent border. A field with a value looks the same as an empty one; only focused (pressed) and error fields have a coloured border.
 - `InputField`: the component's own focus, blur and change handling now runs when you pass your own `onFocus`, `onBlur` or `onChange`, so focused fields show the pressed style and go back to normal on blur.
 - `ContactNumberInput`: the required asterisk on the label now uses the same red as `InputField` and `TextArea`.
-- `InputField` (and every component built on it: `PasswordInputField`, `SearchInputField` and the number field of `ContactNumberInput`) and `OtpInput`: a field the browser autofills keeps the background and text colour of its current state, including error and disabled, instead of the browser's autofill highlight. Checked in Chrome.
+- `InputField` (and every component built on it: `PasswordInputField`, `SearchInputField` and the number field of `ContactNumberInput`) and `OtpInput`: a field the browser autofills keeps the background and text colour of its current state, including error and disabled, instead of the browser's autofill highlight. Checked in Chrome. An `InputField` given its own background or input styles (`customStyles.background`, `styleOverrides.inputContainer` or `styleOverrides.input`) keeps the browser's autofill look; add your own `autofill:` classes through `styleOverrides.input` to change it.
 
 ### Migrating from `@rootcodelabs/skapp-ui`
 
