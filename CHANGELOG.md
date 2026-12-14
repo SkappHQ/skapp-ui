@@ -15,6 +15,7 @@ Planned as 1.2.0, the first public release of skapp-ui as open source. It follow
 - Source maps for the ESM bundle.
 - Public Storybook at https://skapphq.github.io/skapp-ui/.
 - Contributor documentation, Code of Conduct and trademark policy.
+- `CalendarClockIcon`.
 
 ### Changed
 
