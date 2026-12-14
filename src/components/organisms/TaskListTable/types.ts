@@ -37,4 +37,5 @@ export interface Column<T extends BaseRowData = BaseRowData> {
   isRowHeader?: boolean;
   headerAction?: React.ReactNode;
   headerContent?: React.ReactNode;
+  isHeaderOverflowVisible?: boolean;
 }
