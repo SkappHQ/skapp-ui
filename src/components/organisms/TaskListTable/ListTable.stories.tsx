@@ -520,12 +520,20 @@ export const WithHeaderContent = () => {
       ? {
           ...column,
           width: 240,
+          draggable: false,
           isHeaderOverflowVisible: true,
           headerContent: (
             <div className="flex flex-col items-center">
               <span>Title</span>
-              <Tooltip content="Badge details" position="bottom">
-                <span className="bg-semantic-amber-background text-semantic-amber-text body3 rounded-full px-3">
+              <Tooltip
+                content="Badge details"
+                position="bottom"
+                className="tracking-normal normal-case"
+              >
+                <span
+                  tabIndex={0}
+                  className="bg-semantic-amber-background text-semantic-amber-text body3 rounded-full px-3"
+                >
                   Badge
                 </span>
               </Tooltip>
