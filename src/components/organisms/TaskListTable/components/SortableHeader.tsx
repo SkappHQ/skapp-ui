@@ -140,10 +140,7 @@ const SortableHeader = <T extends BaseRowData>({
         } as React.CSSProperties & { "--drop-indicator-height": string })
       : {};
 
-  const headerOverflowClass =
-    column.isHeaderOverflowVisible && column.headerContent
-      ? "min-w-0"
-      : "truncate";
+  const headerOverflowClass = column.headerContent ? "min-w-0" : "truncate";
 
   const handleMouseDown = useCallback(
     (e: React.MouseEvent) => {

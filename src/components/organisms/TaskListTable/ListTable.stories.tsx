@@ -173,7 +173,7 @@ export default {
     columnHeaders: {
       control: { type: "object" },
       description:
-        "Array of column configurations. Set `headerAction` to show content such as a button on the right of a column header. Set `headerContent` to replace the column title text with your own content, such as a label with a badge under it. The header cell clips its content and adds an ellipsis. Set `isHeaderOverflowVisible: true` to stop the clipping, so a tooltip inside `headerContent` can open outside the cell; the content then handles its own overflow. Interactive `headerContent`, such as a focusable tooltip trigger, needs `draggable: false` on that column, because pressing it on a draggable column starts a column drag. `title` is still used for accessible names and menus. Set `isRowHeader: true` on one column only, the one that names the row (for example the item title), so screen readers announce it with each cell in that row. Do not set it on the `rowDragColumn`. It only changes the ARIA role, not the styling.",
+        "Array of column configurations. Set `headerAction` to show content such as a button on the right of a column header. Set `headerContent` to replace the column title text with your own content, such as a label with a badge under it. The header cell clips a plain `title` and adds an ellipsis. `headerContent` is not clipped, so a tooltip inside it can open outside the cell and the content handles its own overflow. Interactive `headerContent`, such as a focusable tooltip trigger, needs `draggable: false` on that column, because pressing it on a draggable column starts a column drag. `title` is still used for accessible names and menus. Set `isRowHeader: true` on one column only, the one that names the row (for example the item title), so screen readers announce it with each cell in that row. Do not set it on the `rowDragColumn`. It only changes the ARIA role, not the styling.",
       table: {
         type: { summary: "Column<T>[]" },
       },
@@ -511,7 +511,8 @@ export const WithHeaderAction = () => {
 /**
  * A column header with custom content, e.g. a label with a badge under it.
  * Set `headerContent` on the column; it replaces the title text in the header cell.
- * `isHeaderOverflowVisible` stops the cell clipping it, so the badge tooltip opens below the header.
+ * The header cell does not clip it, so the badge tooltip opens below the header.
+ * The tooltip inherits uppercase and letter spacing from the header, so the story passes `tracking-normal normal-case` to reset them.
  */
 export const WithHeaderContent = () => {
   const data: GroupData<Task>[] = [{ items: basicTasks }];
@@ -521,7 +522,6 @@ export const WithHeaderContent = () => {
           ...column,
           width: 240,
           draggable: false,
-          isHeaderOverflowVisible: true,
           headerContent: (
             <div className="flex flex-col items-center">
               <span>Title</span>
