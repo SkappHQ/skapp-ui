@@ -4,6 +4,7 @@ export { default as AvatarIcon } from "./AvatarIcon";
 export { default as BacklogIcon } from "./BacklogIcon";
 export { default as BellIcon } from "./BellIcon";
 export { default as BoardIcon } from "./BoardIcon";
+export { default as CalendarClockIcon } from "./CalendarClockIcon";
 export { default as CalendarIcon } from "./CalendarIcon";
 export { default as CloseIcon } from "./CloseIcon";
 export { default as CrossedTimerIcon } from "./CrossedTimerIcon";
