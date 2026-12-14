@@ -103,6 +103,13 @@ const COMMON_STYLES = {
   bgDefault: "bg-tertiary-background",
   bgError: "bg-semantic-red-background",
 
+  autofillDefault:
+    "autofill:shadow-[inset_0_0_0_1000px_var(--color-tertiary-background)] autofill:[-webkit-text-fill-color:var(--color-black)]",
+  autofillError:
+    "autofill:shadow-[inset_0_0_0_1000px_var(--color-semantic-red-background)] autofill:[-webkit-text-fill-color:var(--color-semantic-red-accent)]",
+  autofillDisabled:
+    "autofill:shadow-[inset_0_0_0_1000px_var(--color-tertiary-background)] autofill:[-webkit-text-fill-color:var(--color-secondary-icon)]",
+
   textDefault: "text-black",
   textPlaceholder: "placeholder:text-secondary-text",
   textCaption: "text-gray-700",
@@ -162,7 +169,7 @@ const STATE_STYLES = {
     background: COMMON_STYLES.bgError,
     border: COMMON_STYLES.borderError,
     shadow: COMMON_STYLES.shadowBase,
-    input: `${COMMON_STYLES.bgError} text-semantic-red-accent placeholder:text-semantic-red-accent`,
+    input: `${COMMON_STYLES.bgError} text-semantic-red-accent placeholder:text-semantic-red-accent ${COMMON_STYLES.autofillError}`,
     label: "text-semantic-red-accent",
     caption: "text-semantic-red-accent",
     suffix: "text-semantic-red-accent",
@@ -172,7 +179,7 @@ const STATE_STYLES = {
     background: COMMON_STYLES.bgDefault,
     border: COMMON_STYLES.borderPressed,
     shadow: COMMON_STYLES.shadowPressed,
-    input: `${COMMON_STYLES.bgDefault} ${COMMON_STYLES.textDefault} ${COMMON_STYLES.textPlaceholder}`,
+    input: `${COMMON_STYLES.bgDefault} ${COMMON_STYLES.textDefault} ${COMMON_STYLES.textPlaceholder} ${COMMON_STYLES.autofillDefault}`,
     label: COMMON_STYLES.textDefault,
     caption: COMMON_STYLES.textCaption,
     suffix: "text-secondary-text",
@@ -182,7 +189,7 @@ const STATE_STYLES = {
     background: COMMON_STYLES.bgDefault,
     border: COMMON_STYLES.borderDefault,
     shadow: COMMON_STYLES.shadowBase,
-    input: `${COMMON_STYLES.bgDefault} ${COMMON_STYLES.textDefault} ${COMMON_STYLES.textPlaceholder}`,
+    input: `${COMMON_STYLES.bgDefault} ${COMMON_STYLES.textDefault} ${COMMON_STYLES.textPlaceholder} ${COMMON_STYLES.autofillDefault}`,
     label: COMMON_STYLES.textDefault,
     caption: COMMON_STYLES.textCaption,
     suffix: "text-secondary-text",
@@ -192,7 +199,7 @@ const STATE_STYLES = {
     background: COMMON_STYLES.bgDefault,
     border: COMMON_STYLES.borderDisabled,
     shadow: COMMON_STYLES.shadowBase,
-    input: `${COMMON_STYLES.bgDefault} text-secondary-icon ${COMMON_STYLES.textPlaceholder} cursor-not-allowed`,
+    input: `${COMMON_STYLES.bgDefault} text-secondary-icon ${COMMON_STYLES.textPlaceholder} cursor-not-allowed ${COMMON_STYLES.autofillDisabled}`,
     label: "text-secondary-icon",
     caption: COMMON_STYLES.textCaption,
     suffix: "text-secondary-icon",
@@ -202,7 +209,7 @@ const STATE_STYLES = {
     background: COMMON_STYLES.bgDefault,
     border: COMMON_STYLES.borderDefault,
     shadow: COMMON_STYLES.shadowBase,
-    input: `${COMMON_STYLES.bgDefault} ${COMMON_STYLES.textDefault} ${COMMON_STYLES.textPlaceholder}`,
+    input: `${COMMON_STYLES.bgDefault} ${COMMON_STYLES.textDefault} ${COMMON_STYLES.textPlaceholder} ${COMMON_STYLES.autofillDefault}`,
     label: COMMON_STYLES.textDefault,
     caption: COMMON_STYLES.textCaption,
     suffix: "text-secondary-text",
@@ -564,7 +571,7 @@ const InputField: FC<InputFieldProps> = ({
               onFocus={handleFocus}
               onBlur={handleBlur}
               onChange={handleChange}
-              className={`keep-background-on-autofill w-full flex-1 justify-center truncate border-0 bg-transparent leading-normal font-normal tracking-wide outline-none ${currentSize.input} ${stateStyles.input} ${showClearButton ? "hide-native-clear" : ""} ${styleOverrides?.input || ""}`}
+              className={`w-full flex-1 justify-center truncate border-0 bg-transparent leading-normal font-normal tracking-wide outline-none ${currentSize.input} ${stateStyles.input} ${showClearButton ? "hide-native-clear" : ""} ${styleOverrides?.input || ""}`}
             />
             {/* Custom clear button for search */}
             {showClearButton && (

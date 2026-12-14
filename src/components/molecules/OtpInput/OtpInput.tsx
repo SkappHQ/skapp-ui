@@ -209,7 +209,7 @@ const OtpInput: FC<OtpInputProps> = ({
           onKeyDown={(event) => handleKeyDown(index, event)}
           onPaste={(event) => handlePaste(index, event)}
           onFocus={(event) => handleFocus(index, event)}
-          className={`h1 focus:border-primary-accent focus:ring-primary-background h-14 min-w-0 flex-1 rounded-lg border bg-white text-center text-black transition-colors outline-none focus:ring-2 disabled:opacity-60 ${BOX_BORDER_STYLES[hasError ? "error" : "default"]}`}
+          className={`h1 focus:border-primary-accent focus:ring-primary-background h-14 min-w-0 flex-1 rounded-lg border bg-white text-center text-black transition-colors autofill:shadow-[inset_0_0_0_1000px_var(--color-white)] autofill:[-webkit-text-fill-color:var(--color-black)] outline-none focus:ring-2 disabled:opacity-60 ${BOX_BORDER_STYLES[hasError ? "error" : "default"]}`}
         />
       ))}
     </div>
