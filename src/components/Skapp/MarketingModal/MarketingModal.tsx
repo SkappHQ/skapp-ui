@@ -47,7 +47,6 @@ interface MarketingModalSlide {
 /** Every user-facing string. The consumer passes them, translated. */
 interface MarketingModalLabels {
   next: string;
-  done: string;
   close: string;
   /** Accessible name of the pagination dots group. */
   slides: string;
@@ -63,8 +62,8 @@ interface MarketingModalCaptionText {
 
 /**
  * Props for MarketingModal. More than one slide switches to Carousel mode, which adds
- * pagination dots and a Next button; the last slide shows `primaryButton` (or a Done
- * button that closes the modal). `slides` must not be empty: the parent decides
+ * pagination dots and a Next button; the last slide shows `primaryButton`, or no
+ * primary button when it is omitted. `slides` must not be empty: the parent decides
  * whether to open the modal at all.
  * `secondaryButton` only renders on large single-slide modals.
  * `onSlideChange` fires when the user moves to another slide. The slide index resets
@@ -219,7 +218,7 @@ const MarketingModal: React.FC<MarketingModalProps> = ({
 
   const arrowIcon = <EastArrowIcon color="currentColor" />;
 
-  const getPrimaryButtonProps = (): ButtonV2Props => {
+  const getPrimaryButtonProps = (): ButtonV2Props | undefined => {
     if (isCarousel && !isLastSlide) {
       return {
         children: labels.next,
@@ -228,8 +227,11 @@ const MarketingModal: React.FC<MarketingModalProps> = ({
       };
     }
     if (primaryButton) return { icon: arrowIcon, ...primaryButton };
-    return { children: labels.done, onClick: onClose };
+    return undefined;
   };
+
+  const primaryButtonProps = getPrimaryButtonProps();
+  const hasActions = Boolean(primaryButtonProps || visibleSecondaryButton);
 
   const caption = (
     <div
@@ -274,15 +276,17 @@ const MarketingModal: React.FC<MarketingModalProps> = ({
   // The primary button stays the first child of the same wrapper on every slide, so
   // React keeps its DOM node (and keyboard focus) when Next turns into the last
   // slide's action.
-  const actions = (
+  const actions = hasActions && (
     <div className="flex flex-wrap items-center gap-3">
-      <ButtonV2
-        variant="primary"
-        size={buttonSize}
-        iconPosition="end"
-        hasMinWidth={false}
-        {...getPrimaryButtonProps()}
-      />
+      {primaryButtonProps && (
+        <ButtonV2
+          variant="primary"
+          size={buttonSize}
+          iconPosition="end"
+          hasMinWidth={false}
+          {...primaryButtonProps}
+        />
+      )}
       {visibleSecondaryButton && (
         <ButtonV2
           variant="tertiary"
@@ -298,7 +302,7 @@ const MarketingModal: React.FC<MarketingModalProps> = ({
     <div className="flex w-full flex-wrap items-center justify-between gap-3">
       {actions}
       <div
-        className="flex items-center"
+        className="ml-auto flex items-center"
         role="group"
         aria-label={labels.slides}
       >
