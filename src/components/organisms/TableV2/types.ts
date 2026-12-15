@@ -34,7 +34,9 @@ export type GridHeader = {
  * content (usually a JSX node). `ariaLabel` is used as the row's accessible
  * label when the row is focusable. `className` adds classes to the row, for
  * example a background that marks a holiday; in the `list` variant the cells
- * keep their white background, so a row background shows only in `grid`.
+ * keep their white background, so a row background shows only in the
+ * `default` variant. `id`, `ariaLabel` and `className` are reserved keys, so
+ * don't use them as column ids.
  */
 export type GridRow = {
   id: string | number;

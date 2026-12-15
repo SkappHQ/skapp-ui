@@ -921,7 +921,7 @@ export const ListEmpty: Story = {
 // ============================================================================
 
 const highlightedRows: GridRow[] = [
-  { ...basicRows[0] },
+  basicRows[0],
   { ...basicRows[1], className: "bg-semantic-amber-background" },
   { ...basicRows[2], className: "bg-semantic-red-background" },
 ];
