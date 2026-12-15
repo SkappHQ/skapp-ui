@@ -24,6 +24,7 @@ export interface ProgressCardProps {
       ) => string);
   leftFooterContent?: React.ReactNode;
   rightFooterContent?: React.ReactNode;
+  onSegmentClick?: (segment: Segment) => void;
 }
 
 const ProgressCard: React.FC<ProgressCardProps> = ({
@@ -40,6 +41,7 @@ const ProgressCard: React.FC<ProgressCardProps> = ({
   screenReaderSummary,
   leftFooterContent,
   rightFooterContent,
+  onSegmentClick,
 }) => {
   const filteredSegments =
     progressBarSettings.mode === "multi"
@@ -134,6 +136,9 @@ const ProgressCard: React.FC<ProgressCardProps> = ({
                   label={segment.label}
                   value={segment.value}
                   className={useGridLayout ? "h-full" : ""}
+                  {...(onSegmentClick && {
+                    onClick: () => onSegmentClick(segment),
+                  })}
                 />
               ))}
             </div>

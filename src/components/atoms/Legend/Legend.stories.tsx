@@ -1,5 +1,6 @@
 import React from "react";
 import type { Meta, StoryObj } from "@storybook/react";
+import { expect, fn, userEvent, within } from "storybook/test";
 import Legend from "./Legend";
 
 const meta: Meta<typeof Legend> = {
@@ -60,6 +61,12 @@ import { Legend } from '@skapp/skapp-ui';
       description: "Additional CSS classes",
       table: { category: "Styling" },
     },
+    onClick: {
+      action: "clicked",
+      description:
+        "Click handler; renders the legend item as a native button when provided",
+      table: { category: "Events" },
+    },
   },
 };
 
@@ -72,6 +79,29 @@ export const Basic: Story = {
   args: {
     color: "bg-blue-500",
     label: "Frontend Development",
+  },
+};
+
+export const Clickable: Story = {
+  name: "Clickable",
+  args: {
+    color: "bg-blue-500",
+    label: "In Progress",
+    value: 3,
+    onClick: fn(),
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const legend = canvas.getByRole("button", { name: /In Progress/i });
+
+    await userEvent.click(legend);
+    await expect(args.onClick).toHaveBeenCalledTimes(1);
+
+    await userEvent.keyboard("{Enter}");
+    await expect(args.onClick).toHaveBeenCalledTimes(2);
+
+    await userEvent.keyboard(" ");
+    await expect(args.onClick).toHaveBeenCalledTimes(3);
   },
 };
 

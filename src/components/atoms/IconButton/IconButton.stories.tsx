@@ -40,6 +40,15 @@ const meta: Meta<typeof IconButton> = {
       ],
       description: "Visual variant of the button",
     },
+    size: {
+      control: "select",
+      options: ["md", "lg"],
+      description: "Size of the rounded button: 36px or 48px",
+    },
+    hasDropShadow: {
+      control: "boolean",
+      description: "Shows a white button with a drop shadow",
+    },
     shape: {
       control: "select",
       options: ["default", "rounded", "square"],
@@ -201,6 +210,45 @@ export const TertiaryDisabled: Story = {
     await expect(button).toHaveAttribute("disabled");
 
     // Test that click doesn't work when disabled
+    await userEvent.click(button);
+    await expect(args.onClick).not.toHaveBeenCalled();
+  },
+};
+
+export const WithDropShadow: Story = {
+  args: {
+    icon: <PlusIcon />,
+    shape: "rounded",
+    hasDropShadow: true,
+    "aria-label": "Add item (drop shadow)",
+    onClick: fn(),
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const button = canvas.getByRole("button");
+
+    await expect(button).toBeEnabled();
+    await expect(button).toHaveClass("bg-white");
+    await expect(button).toHaveClass("shadow-icon-button");
+    await userEvent.click(button);
+    await expect(args.onClick).toHaveBeenCalledTimes(1);
+  },
+};
+
+export const WithDropShadowDisabled: Story = {
+  args: {
+    icon: <PlusIcon />,
+    shape: "rounded",
+    hasDropShadow: true,
+    disabled: true,
+    "aria-label": "Add item (drop shadow, disabled)",
+    onClick: fn(),
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const button = canvas.getByRole("button");
+
+    await expect(button).toBeDisabled();
     await userEvent.click(button);
     await expect(args.onClick).not.toHaveBeenCalled();
   },

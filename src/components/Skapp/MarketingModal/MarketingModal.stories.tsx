@@ -67,7 +67,7 @@ const meta: Meta<typeof MarketingModal> = {
     primaryButton: {
       control: "object",
       description:
-        "Primary action. In Carousel mode it shows on the last slide; when omitted, a Done button that closes the modal is shown instead.",
+        "Primary action. In Carousel mode it shows on the last slide; when omitted, no primary button is shown.",
     },
     secondaryButton: {
       control: "object",
@@ -77,7 +77,7 @@ const meta: Meta<typeof MarketingModal> = {
     labels: {
       control: "object",
       description:
-        "Required user-facing strings, passed translated by the consumer: `next`, `done` (fallback button on the last slide when `primaryButton` is omitted), `close` (close button name), `slides` (pagination group name) and `goToSlide(slideNumber, slideTitle)` (pagination dot name).",
+        "Required user-facing strings, passed translated by the consumer: `next`, `close` (close button name), `slides` (pagination group name) and `goToSlide(slideNumber, slideTitle)` (pagination dot name).",
     },
     zIndex: {
       control: "object",
@@ -99,7 +99,6 @@ const meta: Meta<typeof MarketingModal> = {
     secondaryButton: { children: "Maybe later" },
     labels: {
       next: "Next",
-      done: "Done",
       close: "Close modal",
       slides: "Slides",
       goToSlide: (slideNumber, slideTitle) =>
@@ -159,10 +158,18 @@ export const SmallTopStageCarousel: Story = {
   args: { slides: carouselSlides },
 };
 
-export const SmallTopStageCarouselDone: Story = {
-  name: "Small – Top stage – Carousel – Done fallback",
-  render: Template,
-  args: { slides: carouselSlides, primaryButton: undefined },
+const TemplateWithoutButtons: Story["render"] = (args) =>
+  Template({ ...args, primaryButton: undefined, secondaryButton: undefined });
+
+export const SmallTopStageCarouselNoPrimaryButton: Story = {
+  name: "Small – Top stage – Carousel – No primary button",
+  render: TemplateWithoutButtons,
+  args: { slides: carouselSlides },
+};
+
+export const SmallTopStageNoButtons: Story = {
+  name: "Small – Top stage – Single – No buttons",
+  render: TemplateWithoutButtons,
 };
 
 export const SmallTextOnly: Story = {
@@ -252,7 +259,6 @@ export const Accessibility: Story = {
     slides: carouselSlides,
     labels: {
       next: "Nästa",
-      done: "Klar",
       close: "Stäng",
       slides: "Bilder",
       goToSlide: (slideNumber, slideTitle) =>

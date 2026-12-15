@@ -420,6 +420,19 @@ const defaultScreenReaderTexts = {
   pressEscapeToClose: "Press Escape to close",
 };
 
+const EnvironmentOptionRow: React.FC<{
+  environment: EnvironmentOption;
+  onSelect: () => void;
+}> = ({ environment, onSelect }) => (
+  <div
+    className="flex cursor-pointer items-center justify-between bg-white px-3 py-2 transition-colors hover:bg-gray-50"
+    onClick={onSelect}
+  >
+    <div className="text-sm font-medium">{environment.label}</div>
+    <div className="text-xs text-gray-500">{environment.status}</div>
+  </div>
+);
+
 const meta: Meta<typeof DropdownWithSearchablePopup> = {
   title: "Components/Molecules/DropdownWithSearchablePopup",
   component: DropdownWithSearchablePopup,
@@ -591,7 +604,7 @@ const meta: Meta<typeof DropdownWithSearchablePopup> = {
     renderOption: {
       control: false,
       description:
-        'Custom option renderer function. The dropdown wraps each result in an element with role="option" and aria-selected, so the rendered content must not set its own option role or aria-selected',
+        'Custom option renderer function. Return a single element. A plain element gets its id and tabIndex from the dropdown, so set role="option" and aria-selected on it and style keyboard focus with focus classes. A component is wrapped by the dropdown in an element that already has role="option", aria-selected, an id and a focus highlight, so the component must not set role="option" itself, and must render a single root element that is not focusable (no null, no Fragment), since Enter and Space are forwarded to it as a click.',
     },
     renderNoResults: {
       control: false,
@@ -933,7 +946,9 @@ export const CustomOptionRenderer: Story = {
       return (
         <div
           key={user.id}
-          className="flex cursor-pointer items-center gap-3 px-3 py-3 transition-colors hover:bg-gray-50"
+          role="option"
+          aria-selected={false}
+          className="flex cursor-pointer items-center gap-3 px-3 py-3 transition-colors hover:bg-gray-50 focus:bg-gray-50 focus:outline-none"
           onClick={() => onSelect(option)}
           tabIndex={-1}
         >
@@ -1023,7 +1038,9 @@ export const AvatarWithNameAndSelection: Story = {
       return (
         <div
           key={user.id}
-          className="flex cursor-pointer items-center gap-3 px-3 py-3 transition-colors hover:bg-blue-50"
+          role="option"
+          aria-selected={false}
+          className="flex cursor-pointer items-center gap-3 px-3 py-3 transition-colors hover:bg-blue-50 focus:bg-blue-50 focus:outline-none"
           onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();
@@ -1096,7 +1113,9 @@ export const AvatarCompactView: Story = {
       return (
         <div
           key={user.id}
-          className="flex cursor-pointer items-center gap-2 px-3 py-2.5 transition-colors hover:bg-gray-50"
+          role="option"
+          aria-selected={false}
+          className="flex cursor-pointer items-center gap-2 px-3 py-2.5 transition-colors hover:bg-gray-50 focus:bg-gray-50 focus:outline-none"
           onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();
@@ -1154,7 +1173,9 @@ export const CountrySelector: Story = {
       return (
         <div
           key={country.id}
-          className="flex cursor-pointer items-center gap-3 px-3 py-2 transition-colors hover:bg-gray-50"
+          role="option"
+          aria-selected={false}
+          className="flex cursor-pointer items-center gap-3 px-3 py-2 transition-colors hover:bg-gray-50 focus:bg-gray-50 focus:outline-none"
           onClick={() => onSelect(option)}
           tabIndex={-1}
         >
@@ -1193,7 +1214,9 @@ export const EnvironmentSelector: Story = {
       return (
         <div
           key={env.id}
-          className="flex cursor-pointer items-center justify-between px-3 py-2 transition-colors hover:bg-gray-50"
+          role="option"
+          aria-selected={false}
+          className="flex cursor-pointer items-center justify-between px-3 py-2 transition-colors hover:bg-gray-50 focus:bg-gray-50 focus:outline-none"
           onClick={() => onSelect(option)}
           tabIndex={-1}
         >
@@ -1225,6 +1248,38 @@ export const EnvironmentSelector: Story = {
   },
 };
 
+export const ComponentOption: Story = {
+  args: {
+    options: environmentOptions,
+    placeholder: "Select environment",
+    searchPlaceholder: "Search environments...",
+    noResultsText: "No environments found",
+    label: "Environment",
+    renderOption: (option, index, onSelect) => {
+      const environment = option as EnvironmentOption;
+      return (
+        <EnvironmentOptionRow
+          key={environment.id}
+          environment={environment}
+          onSelect={() => onSelect(option)}
+        />
+      );
+    },
+    screenReaderTexts: {
+      ...defaultScreenReaderTexts,
+      dropdownButton: "Select environment",
+    },
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "renderOption returns a component with its own background that calls onSelect. The dropdown wraps it in an option element, so arrow keys, Home, End, Enter and Space work without the component handling focus.",
+      },
+    },
+  },
+};
+
 export const LongList: Story = {
   args: {
     options: longListOptions,
@@ -1238,7 +1293,9 @@ export const LongList: Story = {
       return (
         <div
           key={user.id}
-          className="flex cursor-pointer items-center gap-3 px-3 py-2 transition-colors hover:bg-gray-50"
+          role="option"
+          aria-selected={false}
+          className="flex cursor-pointer items-center gap-3 px-3 py-2 transition-colors hover:bg-gray-50 focus:bg-gray-50 focus:outline-none"
           onClick={() => onSelect(option)}
           tabIndex={-1}
         >
@@ -1283,7 +1340,9 @@ export const MixedContent: Story = {
       return (
         <div
           key={item.id}
-          className="group flex cursor-pointer items-center justify-between px-3 py-2 transition-colors hover:bg-gray-50"
+          role="option"
+          aria-selected={false}
+          className="group flex cursor-pointer items-center justify-between px-3 py-2 transition-colors hover:bg-gray-50 focus:bg-gray-50 focus:outline-none"
           onClick={() => onSelect(option)}
           tabIndex={-1}
         >

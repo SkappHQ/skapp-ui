@@ -1,16 +1,32 @@
 import React from "react";
 
+/**
+ * Props for the Spinner component
+ */
 interface SpinnerProps {
+  /** Width and height of the spinner in pixels (default: 20) */
   size?: number;
+  /** Colour variable name for the arc, used as var(--color-{color}) (default: primary-accent) */
+  color?: string;
 }
 
-const Spinner: React.FC<SpinnerProps> = ({ size = 20 }) => {
+/**
+ * A circular loading spinner with a grey track and an animated arc
+ */
+const Spinner: React.FC<SpinnerProps> = ({
+  size = 20,
+  color = "primary-accent",
+}) => {
   const spinnerSize = `${size}px`;
 
   return (
     <span
-      className="text-primary-accent inline-block"
-      style={{ width: spinnerSize, height: spinnerSize }}
+      className="inline-block"
+      style={{
+        width: spinnerSize,
+        height: spinnerSize,
+        color: `var(--color-${color})`,
+      }}
       aria-hidden="true"
     >
       <svg className="block" viewBox="22 22 44 44">

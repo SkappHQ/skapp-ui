@@ -689,6 +689,8 @@ const Dropdown: React.FC<DropdownProps> = ({
           aria-haspopup="listbox"
           aria-expanded={isOpen}
           aria-label={ariaLabel}
+          {...(!ariaLabel &&
+            showLabel && { "aria-labelledby": `${id}-label ${id}-trigger` })}
           id={`${id}-trigger`}
           aria-controls={isOpen ? menuId : undefined}
           aria-disabled={isDisabled ? "true" : "false"}

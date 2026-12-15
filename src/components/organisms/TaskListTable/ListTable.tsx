@@ -45,6 +45,8 @@ import InfiniteScrollLoader, {
   type LoaderVariant,
 } from "./components/InfiniteScrollLoader";
 
+const DEFAULT_HEADER_HEIGHT_PX = 52;
+
 export interface ListTableMenuLabels {
   sortAscending?: string;
   sortDescending?: string;
@@ -89,6 +91,10 @@ export interface ListTableProps<T extends BaseRowData = BaseRowData> {
   focusScrollBehavior?: ScrollBehavior;
   // Custom class name for table headers
   tableHeaderClassName?: string;
+  /** Height class for the header row. Replaces the default `h-12`, e.g. `h-15` for a 60px header. */
+  tableHeaderHeightClassName?: string;
+  /** Hides the vertical scrollbar and keeps the horizontal one, e.g. when a sibling scroller drives vertical scrolling. */
+  isVerticalScrollbarHidden?: boolean;
   customGroupHeaderClassName?: string;
   // Column spanning per row: rowId → columnId → colSpan
   rowColSpans?: Record<string, Record<string, number>>;
@@ -128,6 +134,8 @@ const ListTable = <T extends BaseRowData = BaseRowData>({
   focusColumnId,
   focusScrollBehavior = "smooth",
   tableHeaderClassName = "",
+  tableHeaderHeightClassName = "h-12",
+  isVerticalScrollbarHidden = false,
   customGroupHeaderClassName = "",
   rowColSpans,
   rowRowSpans,
@@ -153,6 +161,20 @@ const ListTable = <T extends BaseRowData = BaseRowData>({
   const [internalSortConfig, setInternalSortConfig] =
     useState<SortConfig[]>(sortConfig);
   const [openKebabMenuId, setOpenKebabMenuId] = useState<string | null>(null);
+  const [measuredHeaderHeight, setMeasuredHeaderHeight] = useState(
+    DEFAULT_HEADER_HEIGHT_PX,
+  );
+  const theadRef = useRef<HTMLTableSectionElement>(null);
+
+  useEffect(() => {
+    const thead = theadRef.current;
+    if (!thead) return;
+    const observer = new ResizeObserver(() => {
+      setMeasuredHeaderHeight(thead.offsetHeight);
+    });
+    observer.observe(thead);
+    return () => observer.disconnect();
+  }, []);
 
   // Use external sortConfig if provided, otherwise use internal state
   const effectiveSortConfig = onSort ? sortConfig : internalSortConfig;
@@ -728,7 +750,7 @@ const ListTable = <T extends BaseRowData = BaseRowData>({
 
   // Calculate total table height including header and all visible rows
   const calculateTotalTableHeight = () => {
-    const headerHeight = 52;
+    const headerHeight = measuredHeaderHeight;
     const rowHeight = 60;
     const groupHeaderHeight = 60;
 
@@ -760,7 +782,11 @@ const ListTable = <T extends BaseRowData = BaseRowData>({
   return (
     <div
       ref={tableContainerRef}
-      className="h-full overflow-auto rounded-lg"
+      className={`h-full overflow-auto rounded-lg ${
+        isVerticalScrollbarHidden
+          ? "[&::-webkit-scrollbar-thumb]:bg-disabled-text [&::-webkit-scrollbar-track]:bg-secondary-accent [&::-webkit-scrollbar]:h-2 [&::-webkit-scrollbar]:w-0 [&::-webkit-scrollbar-thumb]:rounded-lg [&::-webkit-scrollbar-track]:rounded-lg"
+          : ""
+      }`}
       onScroll={handleScroll}
       aria-busy={isLoadingMore}
     >
@@ -781,7 +807,7 @@ const ListTable = <T extends BaseRowData = BaseRowData>({
           }}
           role="grid"
         >
-          <thead className="sticky top-0 z-20">
+          <thead ref={theadRef} className="sticky top-0 z-20">
             <tr>
               <SortableContext
                 items={draggableColumns.map((col) => col.id)}
@@ -811,6 +837,7 @@ const ListTable = <T extends BaseRowData = BaseRowData>({
                     disableColumnDragging={disableColumnDragging}
                     stickyLeftOffset={lockedColumnLeftOffsets[index]}
                     tableHeaderClass={tableHeaderClassName}
+                    tableHeaderHeightClass={tableHeaderHeightClassName}
                   />
                 ))}
                 {/* Column visibility toggle header */}
