@@ -2,7 +2,6 @@ import React, {
   useId,
   useState,
   useEffect,
-  useCallback,
   useLayoutEffect,
   useRef,
   TextareaHTMLAttributes,
@@ -54,6 +53,13 @@ interface TextAreaProps
     shadowColor?: string;
   };
 }
+
+const resizeToContent = (textArea: HTMLTextAreaElement) => {
+  textArea.style.height = "auto";
+  if (textArea.scrollHeight > 0) {
+    textArea.style.height = `${textArea.scrollHeight}px`;
+  }
+};
 
 const STATE_STYLES = {
   default: {
@@ -121,18 +127,11 @@ const TextArea: React.FC<TextAreaProps> = ({
   const [internalState, setInternalState] = useState<TextAreaState>(state);
   const [isHovered, setIsHovered] = useState(false);
 
-  const resizeToContent = useCallback(() => {
-    const textArea = textAreaRef.current;
-    if (!isAutoGrow || !textArea) return;
-    textArea.style.height = "auto";
-    if (textArea.scrollHeight > 0) {
-      textArea.style.height = `${textArea.scrollHeight}px`;
-    }
-  }, [isAutoGrow]);
-
   useLayoutEffect(() => {
-    resizeToContent();
-  }, [resizeToContent, rest.value]);
+    if (isAutoGrow && textAreaRef.current) {
+      resizeToContent(textAreaRef.current);
+    }
+  }, [isAutoGrow, rest.value]);
 
   // Update internal state based on props
   useEffect(() => {
@@ -163,6 +162,7 @@ const TextArea: React.FC<TextAreaProps> = ({
     if (internalState === "error" && !errorMessage) {
       setInternalState(e.target.value ? "filled" : "default");
     }
+    if (isAutoGrow) resizeToContent(e.target);
     rest.onChange?.(e);
   };
 
@@ -296,12 +296,8 @@ const TextArea: React.FC<TextAreaProps> = ({
                   disabled={disabled}
                   onFocus={handleFocus}
                   onBlur={handleBlur}
-                  onChange={handleChange}
                   {...rest}
-                  onInput={(e) => {
-                    resizeToContent();
-                    rest.onInput?.(e);
-                  }}
+                  onChange={handleChange}
                 />
               </div>
             </div>

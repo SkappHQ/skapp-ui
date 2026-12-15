@@ -77,6 +77,13 @@ const QuestionCardEditView: React.FC<QuestionCardEditViewProps> = ({
     removeButtons.current[Math.min(pending.index, options.length - 1)]?.focus();
   }, [options.length]);
 
+  const handleOptionRemove = (id: string, index: number) => {
+    if (onOptionRemove) {
+      pendingFocus.current = { index, length: options.length };
+    }
+    onOptionRemove?.(id);
+  };
+
   return (
     <div className="flex flex-col gap-3 px-4 py-3">
       <div className="flex items-start gap-4">
@@ -121,15 +128,7 @@ const QuestionCardEditView: React.FC<QuestionCardEditViewProps> = ({
                 canRemove={canRemoveOption}
                 onChange={(id, text) => onOptionChange?.(id, text)}
                 onAdd={(text) => onAddOption?.(text)}
-                onRemove={(id, removedIndex) => {
-                  if (onOptionRemove) {
-                    pendingFocus.current = {
-                      index: removedIndex,
-                      length: options.length,
-                    };
-                  }
-                  onOptionRemove?.(id);
-                }}
+                onRemove={handleOptionRemove}
                 removeButtonRef={(element) => {
                   removeButtons.current[index] = element;
                 }}
@@ -158,6 +157,7 @@ const QuestionCardEditView: React.FC<QuestionCardEditViewProps> = ({
               selectedText={reviewTypesText}
               texts={{
                 placeholder: texts.reviewTypes.placeholder,
+                selectedCount: "{count}",
                 noOptions: texts.reviewTypes.noOptions,
               }}
             />

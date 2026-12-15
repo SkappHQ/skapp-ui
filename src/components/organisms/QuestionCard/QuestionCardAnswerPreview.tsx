@@ -3,7 +3,7 @@ import { TextArea } from "../../molecules";
 import { QuestionCardTexts } from "./types";
 
 interface QuestionCardAnswerPreviewProps {
-  texts: Pick<QuestionCardTexts, "answerLabel" | "answerPlaceholder">;
+  texts: QuestionCardTexts;
 }
 
 const QuestionCardAnswerPreview: React.FC<QuestionCardAnswerPreviewProps> = ({

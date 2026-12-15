@@ -72,6 +72,7 @@ const DraggableCard: React.FC<DraggableCardProps> = ({
             {...attributes}
             {...listeners}
             aria-label={ariaLabels.dragHandle}
+            className="cursor-grab! active:cursor-grabbing!"
           />
         </div>
       )}

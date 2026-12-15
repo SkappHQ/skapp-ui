@@ -17,8 +17,8 @@ interface QuestionCardOptionRowProps {
   onAdd: (text: string) => void;
   onRemove: (id: string, index: number) => void;
   removeButtonRef: (element: HTMLButtonElement | null) => void;
-  texts: Pick<QuestionCardTexts, "optionPlaceholder" | "addOption">;
-  ariaLabels: Pick<QuestionCardAriaLabels, "option" | "removeOption">;
+  texts: QuestionCardTexts;
+  ariaLabels: QuestionCardAriaLabels;
 }
 
 const withNumber = (template: string, number: number) =>
