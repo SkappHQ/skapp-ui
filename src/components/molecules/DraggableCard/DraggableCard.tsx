@@ -64,15 +64,16 @@ const DraggableCard: React.FC<DraggableCardProps> = ({
       className={`relative flex items-start gap-4 ${isDragging ? "z-10 opacity-50" : ""} ${className}`}
     >
       {isDraggable && (
-        <button
-          type="button"
-          aria-label={ariaLabels.dragHandle}
-          {...attributes}
-          {...listeners}
-          className="flex cursor-grab pt-5 active:cursor-grabbing"
-        >
-          <DragIcon />
-        </button>
+        <div className="pt-5">
+          <IconButton
+            shape="rounded"
+            variant="no-background"
+            icon={<DragIcon />}
+            {...attributes}
+            {...listeners}
+            aria-label={ariaLabels.dragHandle}
+          />
+        </div>
       )}
 
       <div className="border-secondary-accent flex min-w-0 flex-1 flex-col overflow-hidden rounded-lg border bg-white">

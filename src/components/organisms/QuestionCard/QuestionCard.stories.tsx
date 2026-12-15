@@ -8,8 +8,18 @@ import QuestionCard, {
 } from "./QuestionCard";
 
 const typeOptions: QuestionCardProps["typeOptions"] = [
-  { id: "multiple-choice", label: "Multiple choice", value: "multiple-choice" },
-  { id: "text-answer", label: "Text answer", value: "text-answer" },
+  {
+    id: "multiple-choice",
+    label: "Multiple choice",
+    value: "multiple-choice",
+    answerFormat: "options",
+  },
+  {
+    id: "text-answer",
+    label: "Text answer",
+    value: "text-answer",
+    answerFormat: "text",
+  },
 ];
 
 const reviewTypes: QuestionCardProps["reviewTypes"] = [
@@ -65,7 +75,6 @@ const ControlledQuestionCard = (args: QuestionCardProps) => {
       {...args}
       type={type}
       onTypeChange={setType}
-      answerFormat={type === "text-answer" ? "text" : "options"}
       question={question}
       onQuestionChange={setQuestion}
       options={options}
@@ -124,13 +133,8 @@ const meta: Meta<QuestionCardProps> = {
     },
     typeOptions: {
       control: { type: "object" },
-      description: "Options of the answer type dropdown",
-    },
-    answerFormat: {
-      control: { type: "select" },
-      options: ["options", "text"],
       description:
-        "How the question is answered: the option list or a text answer",
+        "Options of the answer type dropdown; each has the `answerFormat` of its type, 'options' or 'text'",
     },
     question: {
       control: { type: "text" },
@@ -138,7 +142,8 @@ const meta: Meta<QuestionCardProps> = {
     },
     options: {
       control: { type: "object" },
-      description: "Answer options, shown when `answerFormat` is 'options'",
+      description:
+        "Answer options, shown when the selected type's `answerFormat` is 'options'",
     },
     minOptions: {
       control: { type: "number" },
@@ -196,7 +201,6 @@ const meta: Meta<QuestionCardProps> = {
   args: {
     id: "question-1",
     type: "multiple-choice",
-    answerFormat: "options",
     typeOptions,
     question: "What is one thing this person could improve?",
     options: initialOptions,
@@ -237,7 +241,7 @@ export const Default: Story = {
 };
 
 export const TextAnswer: Story = {
-  args: { type: "text-answer", answerFormat: "text" },
+  args: { type: "text-answer" },
 };
 
 export const WithoutReviewTypes: Story = {
@@ -356,7 +360,6 @@ export const ReadOnlyTextAnswer: Story = {
   args: {
     isReadOnly: true,
     type: "text-answer",
-    answerFormat: "text",
     isRequired: true,
   },
   render: (args) => <QuestionCard {...args} />,
