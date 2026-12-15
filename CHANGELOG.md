@@ -6,7 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-Planned as 1.2.0, the first public release of skapp-ui as open source. It follows 1.0.7, the last private `@rootcodelabs/skapp-ui` release; there were no 1.1.x releases.
+## [1.0.1] - 2026-12-15
+
+The public `@skapp/skapp-ui` package has its own version numbers, starting at 1.0.0. They do not continue from the private `@rootcodelabs/skapp-ui` package, so moving to 1.0.1 from a higher private version is not a downgrade.
 
 ### Added
 
@@ -38,6 +40,7 @@ Earlier versions were published privately as `@rootcodelabs/skapp-ui`. To move t
 2. Remove the `@rootcodelabs` registry entry from `.npmrc` if nothing else needs it.
 3. Make sure the peer dependencies listed in the README are installed.
 
-The component APIs are unchanged.
+Check the entries marked **breaking** under Changed before you upgrade.
 
-[Unreleased]: https://github.com/SkappHQ/skapp-ui/commits/develop
+[Unreleased]: https://github.com/SkappHQ/skapp-ui/compare/v1.0.1...develop
+[1.0.1]: https://github.com/SkappHQ/skapp-ui/releases/tag/v1.0.1
