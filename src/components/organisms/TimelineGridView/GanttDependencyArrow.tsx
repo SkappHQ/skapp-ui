@@ -13,6 +13,7 @@ interface GanttDependencyArrowBaseProps
   > {
   from: GanttPoint;
   to: GanttPoint;
+  rowHeight?: number;
   color?: string;
   selectedColor?: string;
   isDashed?: boolean;
@@ -35,7 +36,8 @@ export type GanttDependencyArrowProps = GanttDependencyArrowBaseProps &
 const ARROW_SIZE = 5;
 const ARROW_TIP_GAP = 2;
 const LOOP_REACH = 24;
-const LOOP_MAX_HEIGHT = 30;
+const LOOP_MIN_HEIGHT = 16;
+const DEFAULT_ROW_HEIGHT = 60;
 
 const getBend = (from: GanttPoint, to: GanttPoint) =>
   Math.max(30, Math.min(80, Math.abs(to.x - from.x) / 2));
@@ -45,11 +47,10 @@ const getCurvePath = (from: GanttPoint, to: GanttPoint) => {
   return `M ${from.x} ${from.y} C ${from.x + bend} ${from.y}, ${to.x - bend} ${to.y}, ${to.x} ${to.y}`;
 };
 
-const getLoopPath = (from: GanttPoint, to: GanttPoint) => {
+const getLoopPath = (from: GanttPoint, to: GanttPoint, rowHeight: number) => {
   const rowDistance = to.y - from.y;
   const loopHeight =
-    Math.sign(rowDistance) *
-    Math.min(Math.abs(rowDistance) / 2, LOOP_MAX_HEIGHT);
+    (Math.sign(rowDistance) * Math.min(Math.abs(rowDistance), rowHeight)) / 2;
   const lineStart = { x: from.x, y: from.y + loopHeight };
   const lineEnd = { x: to.x, y: to.y - loopHeight };
   const lineWidth = lineEnd.x - lineStart.x;
@@ -65,14 +66,17 @@ const getLoopPath = (from: GanttPoint, to: GanttPoint) => {
   ].join(" ");
 };
 
-const getPath = (from: GanttPoint, to: GanttPoint) => {
-  const isLooped = from.x - to.x > Math.abs(to.y - from.y) / 2;
-  return isLooped ? getLoopPath(from, to) : getCurvePath(from, to);
+const getPath = (from: GanttPoint, to: GanttPoint, rowHeight: number) => {
+  const halfRowDistance = Math.abs(to.y - from.y) / 2;
+  const isLooped =
+    halfRowDistance >= LOOP_MIN_HEIGHT && from.x - to.x > halfRowDistance;
+  return isLooped ? getLoopPath(from, to, rowHeight) : getCurvePath(from, to);
 };
 
 /**
  * @param from - Point the arrow starts at: the right edge of the blocking bar, vertically centred
- * @param to - Point the arrow leads to: the left edge of the blocked bar, vertically centred. The tip stops just before it so the bar does not cover it. When it is well to the left of `from`, the line loops around through the gap between the rows
+ * @param to - Point the arrow leads to: the left edge of the blocked bar, vertically centred. The tip stops just before it so the bar does not cover it. When it is left of `from` by more than half the vertical distance between them, the line loops out of the first bar into the gap next to its row, runs to the gap next to the second bar's row (level for neighbouring rows, a diagonal behind the bars in between for rows further apart) and loops into the second bar. Points less than 32px apart vertically, e.g. a link being dragged along its own row, always get the curve
+ * @param rowHeight - Height of the rows, in px, so the loops turn in the gap between them. Defaults to 60
  * @param color - Any CSS color for the arrow
  * @param selectedColor - Any CSS color for the arrow and close button while selected or focused
  * @param isDashed - Draws a dashed line, e.g. while a link is being dragged
@@ -87,6 +91,7 @@ const getPath = (from: GanttPoint, to: GanttPoint) => {
 const GanttDependencyArrow: React.FC<GanttDependencyArrowProps> = ({
   from,
   to,
+  rowHeight = DEFAULT_ROW_HEIGHT,
   color = "var(--color-secondary-icon)",
   selectedColor = "var(--color-primary-accent)",
   isDashed = false,
@@ -103,8 +108,8 @@ const GanttDependencyArrow: React.FC<GanttDependencyArrowProps> = ({
   const stroke = isHighlighted ? selectedColor : color;
   const strokeWidth = isHighlighted ? 2 : 1.5;
   const tip = { x: to.x - ARROW_TIP_GAP, y: to.y };
-  const path = getPath(from, tip);
-  const midpoint = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 };
+  const path = getPath(from, tip, rowHeight);
+  const midpoint = { x: (from.x + tip.x) / 2, y: (from.y + tip.y) / 2 };
 
   return (
     <>
