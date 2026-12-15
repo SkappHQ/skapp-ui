@@ -66,8 +66,7 @@ const getLoopPath = (from: GanttPoint, to: GanttPoint) => {
 };
 
 const getPath = (from: GanttPoint, to: GanttPoint) => {
-  const backwardDistance = from.x - to.x;
-  const isLooped = backwardDistance > Math.abs(to.y - from.y) / 2;
+  const isLooped = from.x - to.x > Math.abs(to.y - from.y) / 2;
   return isLooped ? getLoopPath(from, to) : getCurvePath(from, to);
 };
 
