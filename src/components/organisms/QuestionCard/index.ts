@@ -6,6 +6,8 @@ export type {
   QuestionCardMaxLengths,
   QuestionCardErrors,
   QuestionCardOption,
+  QuestionCardReviewType,
+  QuestionCardReviewTypeTexts,
   QuestionCardTexts,
   QuestionCardAriaLabels,
 } from "./QuestionCard";

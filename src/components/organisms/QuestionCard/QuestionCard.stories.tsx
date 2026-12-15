@@ -1,8 +1,6 @@
 import React, { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import { expect, fn, userEvent, within } from "storybook/test";
-import { Badge } from "../../atoms";
-import { MultiSelectSearchDropdown } from "../../molecules";
 import QuestionCardList from "./QuestionCardList";
 import QuestionCard, {
   QuestionCardOption,
@@ -14,20 +12,11 @@ const typeOptions: QuestionCardProps["typeOptions"] = [
   { id: "text-answer", label: "Text answer", value: "text-answer" },
 ];
 
-const audienceOptions = [
-  { value: "employee", label: "Employee" },
-  { value: "peer", label: "Peer" },
-  { value: "supervisor", label: "Supervisor" },
+const reviewTypes: QuestionCardProps["reviewTypes"] = [
+  { id: "self", label: "Self" },
+  { id: "supervisor", label: "Supervisor" },
+  { id: "peer", label: "Peer" },
 ];
-
-const getAudienceTexts = (count: number) => ({
-  placeholder: "Select",
-  selectedCount:
-    count === 1
-      ? "{count} review type selected"
-      : "{count} review types selected",
-  noOptions: "No options available",
-});
 
 const initialOptions: QuestionCardOption[] = [
   { id: "1", text: "Below expectations" },
@@ -41,10 +30,13 @@ const texts: QuestionCardProps["texts"] = {
   optionPlaceholder: "Enter an option",
   addOption: "Add option",
   answerLabel: "Reviewer answer",
-  answerPlaceholder: "Reviewers type their answer here",
-  commentLabel: "Reviewer comment",
-  commentPlaceholder: "Add a comment",
-  allowComment: "Allow a comment",
+  answerPlaceholder: "Reviewers type their answers here",
+  reviewTypes: {
+    label: "Review type",
+    placeholder: "Select review type",
+    noOptions: "No review types available",
+    all: "All",
+  },
   required: "Required",
 };
 
@@ -58,54 +50,14 @@ const ariaLabels: QuestionCardProps["ariaLabels"] = {
   required: "Required",
 };
 
-const getAudienceText = (audience: string[]) =>
-  audience.length === audienceOptions.length
-    ? "Everyone"
-    : audienceOptions
-        .filter((option) => audience.includes(option.value))
-        .map((option) => option.label)
-        .join(", ");
-
-const AudienceBadge = ({ audience }: { audience: string[] }) => (
-  <Badge
-    size="sm"
-    backgroundColor="bg-tertiary-background"
-    textColor="text-secondary-text"
-  >
-    {getAudienceText(audience)}
-  </Badge>
-);
-
-const AudienceDropdown = ({
-  audience,
-  onChange,
-}: {
-  audience: string[];
-  onChange: (audience: string[]) => void;
-}) => (
-  <div className="w-52">
-    <MultiSelectSearchDropdown
-      options={audienceOptions}
-      selectedValues={audience}
-      onChange={onChange}
-      texts={getAudienceTexts(audience.length)}
-      ariaLabel="Answered by"
-    />
-  </div>
-);
-
 /** The card holds no state, so each story keeps the values here the way a parent would */
-const ControlledQuestionCard = ({
-  hasAudience = true,
-  ...args
-}: QuestionCardProps & { hasAudience?: boolean }) => {
+const ControlledQuestionCard = (args: QuestionCardProps) => {
   const [type, setType] = useState(args.type);
   const [question, setQuestion] = useState(args.question);
   const [options, setOptions] = useState(args.options);
-  const [audience, setAudience] = useState(["employee", "supervisor"]);
   const [isRequired, setIsRequired] = useState(args.isRequired);
-  const [isCommentAllowed, setIsCommentAllowed] = useState(
-    args.isCommentAllowed,
+  const [selectedReviewTypes, setSelectedReviewTypes] = useState(
+    args.selectedReviewTypes,
   );
 
   return (
@@ -127,26 +79,21 @@ const ControlledQuestionCard = ({
       onOptionRemove={(id) =>
         setOptions((previous) => previous.filter((option) => option.id !== id))
       }
-      onAddOption={() =>
+      onAddOption={(text) =>
         setOptions((previous) => [
           ...previous,
           {
             id: String(
               Math.max(0, ...previous.map(({ id }) => Number(id))) + 1,
             ),
-            text: "",
+            text,
           },
         ])
       }
-      headerContent={
-        hasAudience ? (
-          <AudienceDropdown audience={audience} onChange={setAudience} />
-        ) : undefined
-      }
       isRequired={isRequired}
       onRequiredChange={setIsRequired}
-      isCommentAllowed={isCommentAllowed}
-      onCommentAllowedChange={setIsCommentAllowed}
+      selectedReviewTypes={selectedReviewTypes}
+      onReviewTypesChange={setSelectedReviewTypes}
     />
   );
 };
@@ -159,7 +106,7 @@ const meta: Meta<QuestionCardProps> = {
     docs: {
       description: {
         component:
-          "A card for one question of a form, editable or read only. It holds no state: the parent owns the values, the option list and the validation. Inside a `QuestionCardList` its handle reorders it with the pointer or the keyboard. The editable header takes extra controls through `headerContent`, and the read only header through `readOnlyHeaderContent`. The stories keep the type, question, options, required and comment values in their own state, so changing those controls in the panel has no effect after the story has loaded.",
+          "A card for one question of a form, editable or read only. It holds no state: the parent owns the values, the option list and the validation. Inside a `QuestionCardList` its handle reorders it with the pointer or the keyboard. The stories keep the type, question, options, required and review type values in their own state, so changing those controls in the panel has no effect after the story has loaded.",
       },
     },
   },
@@ -207,14 +154,13 @@ const meta: Meta<QuestionCardProps> = {
       control: { type: "boolean" },
       description: "Whether the question must be answered",
     },
-    isCommentAllowed: {
-      control: { type: "boolean" },
-      description: "Whether the question takes a comment",
+    reviewTypes: {
+      control: { type: "object" },
+      description: "Reviewer types offered in the footer dropdown",
     },
-    showCommentToggle: {
-      control: { type: "boolean" },
-      description:
-        "Whether the 'Allow a comment' toggle is shown in the footer",
+    selectedReviewTypes: {
+      control: { type: "object" },
+      description: "Ids of the selected reviewer types",
     },
     isReadOnly: {
       control: { type: "boolean" },
@@ -242,14 +188,6 @@ const meta: Meta<QuestionCardProps> = {
       description:
         "All ARIA labels; `option` and `removeOption` take a {number} placeholder",
     },
-    headerContent: {
-      control: false,
-      description: "Extra controls shown after the type dropdown when editing",
-    },
-    readOnlyHeaderContent: {
-      control: false,
-      description: "Extra content shown after the type badge when read only",
-    },
     className: {
       control: { type: "text" },
       description: "Additional class names for the root element",
@@ -263,12 +201,10 @@ const meta: Meta<QuestionCardProps> = {
     question: "What is one thing this person could improve?",
     options: initialOptions,
     isRequired: false,
-    isCommentAllowed: false,
+    reviewTypes,
+    selectedReviewTypes: ["self", "supervisor"],
     texts,
     ariaLabels,
-    readOnlyHeaderContent: (
-      <AudienceBadge audience={["employee", "supervisor"]} />
-    ),
     onDelete: fn(),
   },
   render: (args) => <ControlledQuestionCard {...args} />,
@@ -282,7 +218,7 @@ export const Default: Story = {
     docs: {
       description: {
         story:
-          "Editable multiple choice question. Removing an option moves focus to the next remove button, so keyboard users keep their place.",
+          "Editable multiple choice question. Removing an option moves focus to the next remove button, and typing in the empty 'Add option' row adds an option while the cursor stays in it. The footer dropdown picks the reviewer types.",
       },
     },
   },
@@ -290,6 +226,13 @@ export const Default: Story = {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByLabelText("Remove option 2"));
     await expect(canvas.getByLabelText("Remove option 2")).toHaveFocus();
+    const addOption = canvas.getByPlaceholderText("Add option");
+    await userEvent.type(addOption, "Ok");
+    await expect(await canvas.findByLabelText("Option 4")).toHaveValue("Ok");
+    await expect(canvas.getByPlaceholderText("Add option")).toHaveValue("");
+    await expect(
+      canvas.getByRole("combobox", { name: "Review type" }),
+    ).toHaveTextContent("Self, Supervisor");
   },
 };
 
@@ -297,19 +240,24 @@ export const TextAnswer: Story = {
   args: { type: "text-answer", answerFormat: "text" },
 };
 
-export const WithoutHeaderContent: Story = {
-  render: (args) => <ControlledQuestionCard {...args} hasAudience={false} />,
+export const WithoutReviewTypes: Story = {
+  args: {
+    reviewTypes: undefined,
+    selectedReviewTypes: undefined,
+    texts: { ...texts, reviewTypes: undefined },
+  },
   parameters: {
     docs: {
       description: {
         story:
-          "With nothing passed as `headerContent`, the header has only the question and the answer type.",
+          "With no `reviewTypes`, the footer has only the Required toggle.",
       },
     },
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.queryByRole("combobox")).toBeNull();
+    await expect(canvas.getByText("Required")).toBeVisible();
   },
 };
 
@@ -319,19 +267,23 @@ export const MinOptionsReached: Story = {
     docs: {
       description: {
         story:
-          "At `minOptions` the remove buttons are disabled and focus moves to 'Add option'; they return when an option is added.",
+          "At `minOptions` the remove buttons are disabled and focus moves to the next one; they work again when an option is added.",
       },
     },
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByLabelText("Remove option 3"));
-    await expect(canvas.getByLabelText("Remove option 1")).toBeDisabled();
-    await expect(
-      canvas.getByRole("button", { name: "Add option" }),
-    ).toHaveFocus();
-    await userEvent.click(canvas.getByText("Add option"));
-    await expect(canvas.getByLabelText("Remove option 1")).toBeEnabled();
+    await expect(canvas.getByLabelText("Remove option 1")).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+    await expect(canvas.getByLabelText("Remove option 2")).toHaveFocus();
+    await userEvent.type(canvas.getByPlaceholderText("Add option"), "A");
+    await expect(canvas.getByLabelText("Remove option 1")).toHaveAttribute(
+      "aria-disabled",
+      "false",
+    );
   },
 };
 
@@ -354,9 +306,9 @@ export const MaxOptionsReached: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.queryByText("Add option")).toBeNull();
+    await expect(canvas.queryByPlaceholderText("Add option")).toBeNull();
     await userEvent.click(canvas.getByLabelText("Remove option 1"));
-    await expect(canvas.getByText("Add option")).toBeVisible();
+    await expect(canvas.getByPlaceholderText("Add option")).toBeVisible();
   },
 };
 
@@ -388,7 +340,7 @@ export const ErrorState: Story = {
 };
 
 export const ReadOnly: Story = {
-  args: { isReadOnly: true, isRequired: true, isCommentAllowed: true },
+  args: { isReadOnly: true, isRequired: true },
   render: (args) => <QuestionCard {...args} />,
   parameters: {
     docs: {

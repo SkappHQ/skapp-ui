@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from "react";
-import { Checkbox, Label } from "../../atoms";
+import { Checkbox } from "../../atoms";
 import { InputField, InputFieldProps } from "../InputField";
 import { Popper } from "../Popper";
 import { ChevronDownIcon, SearchIcon } from "../../../icons";
@@ -255,13 +255,9 @@ const MultiSelectSearchDropdown: React.FC<MultiSelectSearchDropdownProps> = ({
         className={`flex h-12 items-center justify-between gap-2 overflow-hidden rounded-lg border px-3 py-2 ${stateStyles.trigger}`}
       >
         {selectedValues.length ? (
-          <Label
-            backgroundColor="bg-secondary-accent"
-            textColor="text-black"
-            className="body2 max-w-full truncate"
-          >
+          <span className="body2 truncate text-black">
             {selectedCountLabel}
-          </Label>
+          </span>
         ) : (
           <span className={`body1 truncate ${stateStyles.placeholder}`}>
             {texts.placeholder}

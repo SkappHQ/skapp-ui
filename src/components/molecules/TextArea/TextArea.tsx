@@ -2,6 +2,8 @@ import React, {
   useId,
   useState,
   useEffect,
+  useLayoutEffect,
+  useRef,
   TextareaHTMLAttributes,
   CSSProperties,
 } from "react";
@@ -29,6 +31,8 @@ interface TextAreaProps
   tooltipContent?: string;
   tooltipPosition?: TooltipPosition;
   className?: string;
+  isAutoGrow?: boolean;
+  fieldClassName?: string;
   ariaLabelTooltipButton?: string;
   /**
    * Custom background color for the textarea
@@ -85,6 +89,8 @@ const STATE_STYLES = {
  * @param tooltipPosition - Position of the tooltip (default: "right")
  * @param ariaLabelTooltipButton - Accessibility label for the tooltip button
  * @param className - Additional CSS classes
+ * @param fieldClassName - Additional CSS classes for the field box itself, e.g. a minimum height; the text is centred vertically when it is given
+ * @param isAutoGrow - Whether the textarea grows with its content, from `rows` rows up, instead of scrolling (default: false)
  * @param backgroundColor - Custom background color for the textarea (e.g., "white" or "#FFFFFF")
  * @param hoverStyles - Custom styles for hover state (backgroundColor and borderColor)
  * @param focusStyles - Custom styles for focus/pressed state (borderColor and shadowColor)
@@ -100,6 +106,8 @@ const TextArea: React.FC<TextAreaProps> = ({
   tooltipContent,
   tooltipPosition = "top",
   className = "",
+  isAutoGrow = false,
+  fieldClassName = "",
   disabled = false,
   ariaLabelTooltipButton,
   backgroundColor,
@@ -108,8 +116,18 @@ const TextArea: React.FC<TextAreaProps> = ({
   ...rest
 }) => {
   const id = useId();
+  const textAreaRef = useRef<HTMLTextAreaElement>(null);
   const [internalState, setInternalState] = useState<TextAreaState>(state);
   const [isHovered, setIsHovered] = useState(false);
+
+  useLayoutEffect(() => {
+    const textArea = textAreaRef.current;
+    if (!isAutoGrow || !textArea) return;
+    textArea.style.height = "auto";
+    if (textArea.scrollHeight > 0) {
+      textArea.style.height = `${textArea.scrollHeight}px`;
+    }
+  }, [isAutoGrow, rest.value]);
 
   // Update internal state based on props
   useEffect(() => {
@@ -166,7 +184,7 @@ const TextArea: React.FC<TextAreaProps> = ({
 
   // Dynamic classes based on state
   const getTextAreaContainerClasses = () => {
-    let baseClasses = `self-stretch flex-1 ${stateStyles.textArea} rounded-lg flex flex-col justify-start items-start gap-1 overflow-hidden`;
+    let baseClasses = `self-stretch flex-1 ${stateStyles.textArea} rounded-lg flex flex-col justify-start items-start gap-1 overflow-hidden ${fieldClassName}`;
 
     if (!disabled) {
       baseClasses += " transition-all duration-150";
@@ -261,14 +279,15 @@ const TextArea: React.FC<TextAreaProps> = ({
           >
             {/* TextArea input container with proper styling */}
             <div
-              className={`inline-flex items-center justify-start self-stretch overflow-hidden px-3`}
+              className={`inline-flex items-center justify-start self-stretch overflow-hidden px-3 ${fieldClassName ? "my-auto" : ""}`}
             >
               <div
                 className={`flex flex-1 items-center justify-start px-1 py-2`}
               >
                 <textarea
                   id={id}
-                  className={`flex-1 resize-none bg-transparent outline-none ${stateStyles.text} text-base leading-normal font-normal ${isError ? "placeholder:text-[var(--color-semantic-red-accent)]" : "placeholder:text-secondary-text"} ${disabled ? "cursor-not-allowed opacity-50" : ""}`}
+                  ref={textAreaRef}
+                  className={`flex-1 resize-none bg-transparent ${isAutoGrow ? "overflow-hidden" : ""} outline-none ${stateStyles.text} text-base leading-normal font-normal ${isError ? "placeholder:text-[var(--color-semantic-red-accent)]" : "placeholder:text-secondary-text"} ${disabled ? "cursor-not-allowed opacity-50" : ""}`}
                   disabled={disabled}
                   onFocus={handleFocus}
                   onBlur={handleBlur}
