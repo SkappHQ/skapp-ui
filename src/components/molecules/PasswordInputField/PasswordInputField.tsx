@@ -13,13 +13,14 @@ export interface PasswordInputFieldProps
 }
 
 /**
- * Password input, masked by default, with a show/hide toggle.
+ * Password input, masked by default, with a show/hide toggle. Edge's own reveal button is hidden, so only the toggle shows.
  *
  * @param ariaLabels - Accessible names of the toggle: `showPassword` while the password is masked, `hidePassword` while it is visible
  * @param rest - Every other InputField prop
  */
 const PasswordInputField: FC<PasswordInputFieldProps> = ({
   ariaLabels,
+  className = "",
   ...rest
 }) => {
   const [isVisible, setIsVisible] = useState(false);
@@ -48,6 +49,7 @@ const PasswordInputField: FC<PasswordInputFieldProps> = ({
     <InputField
       type={isVisible ? "text" : "password"}
       rightIcon={toggle}
+      className={`[&_input::-ms-reveal]:hidden ${className}`}
       {...rest}
     />
   );
