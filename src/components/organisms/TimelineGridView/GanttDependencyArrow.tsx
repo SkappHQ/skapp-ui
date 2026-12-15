@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import CloseIcon from "../../../icons/CloseIcon";
+import { getDependencyArrowPath } from "./utils";
 
 export interface GanttPoint {
   x: number;
@@ -35,43 +36,7 @@ export type GanttDependencyArrowProps = GanttDependencyArrowBaseProps &
 
 const ARROW_SIZE = 5;
 const ARROW_TIP_GAP = 2;
-const LOOP_REACH = 24;
-const LOOP_MIN_HEIGHT = 16;
 const DEFAULT_ROW_HEIGHT = 60;
-
-const getBend = (from: GanttPoint, to: GanttPoint) =>
-  Math.max(30, Math.min(80, Math.abs(to.x - from.x) / 2));
-
-const getCurvePath = (from: GanttPoint, to: GanttPoint) => {
-  const bend = getBend(from, to);
-  return `M ${from.x} ${from.y} C ${from.x + bend} ${from.y}, ${to.x - bend} ${to.y}, ${to.x} ${to.y}`;
-};
-
-const getLoopPath = (from: GanttPoint, to: GanttPoint, rowHeight: number) => {
-  const rowDistance = to.y - from.y;
-  const loopHeight =
-    (Math.sign(rowDistance) * Math.min(Math.abs(rowDistance), rowHeight)) / 2;
-  const lineStart = { x: from.x, y: from.y + loopHeight };
-  const lineEnd = { x: to.x, y: to.y - loopHeight };
-  const lineWidth = lineEnd.x - lineStart.x;
-  const lineHeight = lineEnd.y - lineStart.y;
-  const lineLength = Math.hypot(lineWidth, lineHeight);
-  const reachX = (lineWidth / lineLength) * LOOP_REACH;
-  const reachY = (lineHeight / lineLength) * LOOP_REACH;
-  return [
-    `M ${from.x} ${from.y}`,
-    `C ${from.x + LOOP_REACH} ${from.y}, ${lineStart.x - reachX} ${lineStart.y - reachY}, ${lineStart.x} ${lineStart.y}`,
-    `L ${lineEnd.x} ${lineEnd.y}`,
-    `C ${lineEnd.x + reachX} ${lineEnd.y + reachY}, ${to.x - LOOP_REACH} ${to.y}, ${to.x} ${to.y}`,
-  ].join(" ");
-};
-
-const getPath = (from: GanttPoint, to: GanttPoint, rowHeight: number) => {
-  const halfRowDistance = Math.abs(to.y - from.y) / 2;
-  const isLooped =
-    halfRowDistance >= LOOP_MIN_HEIGHT && from.x - to.x > halfRowDistance;
-  return isLooped ? getLoopPath(from, to, rowHeight) : getCurvePath(from, to);
-};
 
 /**
  * @param from - Point the arrow starts at: the right edge of the blocking bar, vertically centred
@@ -108,7 +73,7 @@ const GanttDependencyArrow: React.FC<GanttDependencyArrowProps> = ({
   const stroke = isHighlighted ? selectedColor : color;
   const strokeWidth = isHighlighted ? 2 : 1.5;
   const tip = { x: to.x - ARROW_TIP_GAP, y: to.y };
-  const path = getPath(from, tip, rowHeight);
+  const path = getDependencyArrowPath(from, tip, rowHeight);
   const midpoint = { x: (from.x + tip.x) / 2, y: (from.y + tip.y) / 2 };
 
   return (
