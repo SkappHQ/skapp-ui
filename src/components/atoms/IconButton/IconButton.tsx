@@ -20,7 +20,8 @@ interface IconButtonProps
     | "outlined"
     | "tertiary"
     | "transparent"
-    | "no-background";
+    | "no-background"
+    | "drag-handle";
   badge?: {
     count: number;
     show?: boolean;
@@ -34,7 +35,6 @@ interface IconButtonProps
  * @param badge - Optional badge configuration with count and visibility
  * @param size - Size of the rounded shape: md (36px, default) or lg (48px)
  * @param hasDropShadow - Shows a white button with a drop shadow instead of the variant background
- * @param className - Additional class names, added after the button's own styles
  * @param rest - All other native HTML button attributes
  * @returns TSX.Element - Rendered icon button component
  */
@@ -46,7 +46,6 @@ const IconButton: React.FC<IconButtonProps> = ({
   hasDropShadow = false,
   variant = "default",
   badge,
-  className = "",
   ...rest
 }) => {
   // Use outlined variant when badge has count, otherwise use the specified variant
@@ -96,6 +95,12 @@ const IconButton: React.FC<IconButtonProps> = ({
         return {
           enabled:
             "bg-transparent cursor-pointer hover:bg-gray-100 text-gray-500 hover:text-gray-800",
+          disabled: "bg-transparent text-gray-300 cursor-not-allowed",
+        };
+      case "drag-handle":
+        return {
+          enabled:
+            "bg-transparent cursor-grab active:cursor-grabbing hover:bg-gray-100 text-gray-500 hover:text-gray-800",
           disabled: "bg-transparent text-gray-300 cursor-not-allowed",
         };
       default:
@@ -149,8 +154,8 @@ const IconButton: React.FC<IconButtonProps> = ({
       <button
         type="button"
         role="button"
+        className={`${finalStyles} ${rest?.className || ""}`}
         {...rest}
-        className={`${finalStyles} ${className}`}
       >
         {iconElement}
       </button>

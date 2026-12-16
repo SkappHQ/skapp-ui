@@ -1,7 +1,21 @@
 import React, { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import { expect, fn, userEvent, within } from "storybook/test";
-import QuestionCardList from "./QuestionCardList";
+import {
+  closestCenter,
+  DndContext,
+  DragEndEvent,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+} from "@dnd-kit/core";
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
 import QuestionCard, {
   QuestionCardOption,
   QuestionCardProps,
@@ -115,7 +129,7 @@ const meta: Meta<QuestionCardProps> = {
     docs: {
       description: {
         component:
-          "A card for one question of a form, editable or read only. It holds no state: the parent owns the values, the option list and the validation. Inside a `QuestionCardList` its handle reorders it with the pointer or the keyboard. The stories keep the type, question, options, required and review type values in their own state, so changing those controls in the panel has no effect after the story has loaded.",
+          "A card for one question of a form, editable or read only. It holds no state: the parent owns the values, the option list and the validation. Inside a dnd-kit `DndContext` and `SortableContext` its handle reorders it with the pointer or the keyboard. The stories keep the type, question, options, required and review type values in their own state, so changing those controls in the panel has no effect after the story has loaded.",
       },
     },
   },
@@ -124,7 +138,7 @@ const meta: Meta<QuestionCardProps> = {
     id: {
       control: { type: "text" },
       description:
-        "Unique id of the question, used to order the card inside a `QuestionCardList`",
+        "Unique id of the question, used to order the card inside its `SortableContext`",
     },
     type: {
       control: { type: "select" },
@@ -371,7 +385,7 @@ export const NotDraggable: Story = {
     docs: {
       description: {
         story:
-          "Used on its own, outside a `QuestionCardList`, the card hides its drag handle.",
+          "Used on its own, outside a `SortableContext`, the card hides its drag handle.",
       },
     },
   },
@@ -388,38 +402,45 @@ const initialQuestions = [
 
 const SortableQuestions = (args: QuestionCardProps) => {
   const [questions, setQuestions] = useState(initialQuestions);
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    }),
+  );
+
+  const handleDragEnd = ({ active, over }: DragEndEvent) => {
+    if (!over || active.id === over.id) return;
+    const from = questions.findIndex(({ id }) => id === active.id);
+    const to = questions.findIndex(({ id }) => id === over.id);
+    setQuestions(arrayMove(questions, from, to));
+  };
+
   return (
-    <QuestionCardList
-      questionIds={questions.map(({ id }) => id)}
-      onReorder={(ids) =>
-        setQuestions(
-          ids.flatMap((id) =>
-            questions.filter((question) => question.id === id),
-          ),
-        )
-      }
-      texts={{
-        keyboardInstructions:
-          "Press space to pick up the question, use the arrow keys to move it and press space again to drop it",
-        pickedUp: "Picked up question {position} of {total}",
-        moved: "Moved to position {position} of {total}",
-        dropped: "Dropped at position {position} of {total}",
-        cancelled:
-          "Move cancelled, question back at position {position} of {total}",
-      }}
+    <DndContext
+      sensors={sensors}
+      collisionDetection={closestCenter}
+      onDragEnd={handleDragEnd}
     >
-      {questions.map(({ id, question }) => (
-        <ControlledQuestionCard
-          key={id}
-          {...args}
-          id={id}
-          question={question}
-          onDelete={() =>
-            setQuestions(questions.filter((item) => item.id !== id))
-          }
-        />
-      ))}
-    </QuestionCardList>
+      <SortableContext
+        items={questions.map(({ id }) => id)}
+        strategy={verticalListSortingStrategy}
+      >
+        <div className="flex flex-col gap-4">
+          {questions.map(({ id, question }) => (
+            <ControlledQuestionCard
+              key={id}
+              {...args}
+              id={id}
+              question={question}
+              onDelete={() =>
+                setQuestions(questions.filter((item) => item.id !== id))
+              }
+            />
+          ))}
+        </div>
+      </SortableContext>
+    </DndContext>
   );
 };
 
@@ -429,7 +450,7 @@ export const Sortable: Story = {
     docs: {
       description: {
         story:
-          "Dragging a handle with the pointer, or Space and the arrow keys, reorders the cards inside a `QuestionCardList`. The delete button removes its card.",
+          "Dragging a handle with the pointer, or Space and the arrow keys, reorders the cards. The application provides the dnd-kit `DndContext` and `SortableContext`. The delete button removes its card.",
       },
     },
   },

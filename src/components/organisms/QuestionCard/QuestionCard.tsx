@@ -27,9 +27,9 @@ export type {
 /**
  * A card for one question of a form, either editable or read only. The card holds no state: the
  * parent owns the values, the option list and the validation. Dragging the handle reorders the card
- * inside a `QuestionCardList`, which reports the new order.
+ * inside a dnd-kit `DndContext` and `SortableContext`, which report the new order.
  *
- * @param id - Unique id of the question, used to order the card inside a `QuestionCardList`
+ * @param id - Unique id of the question, used to order the card inside its `SortableContext`
  * @param type - Selected value of the answer type dropdown
  * @param typeOptions - Options of the answer type dropdown; each carries the `answerFormat` of that type, "options" for the option list or "text" for a text answer preview, so the card follows the selected type
  * Handlers for editing (`onTypeChange` to `onRequiredChange`) are used by the editable view only and can be left out when `isReadOnly`.

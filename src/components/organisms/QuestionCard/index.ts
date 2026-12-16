@@ -11,8 +11,3 @@ export type {
   QuestionCardTexts,
   QuestionCardAriaLabels,
 } from "./QuestionCard";
-export { default as QuestionCardList } from "./QuestionCardList";
-export type {
-  QuestionCardListProps,
-  QuestionCardListTexts,
-} from "./QuestionCardList";
