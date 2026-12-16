@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react";
 
 import TableV2 from "./TableV2";
 import type { TableV2Props, GridHeader, GridRow } from "./types";
+import { TableV2RowHighlight } from "./types";
 import { Checkbox } from "../../atoms";
 import {
   SearchIcon,
@@ -922,8 +923,8 @@ export const ListEmpty: Story = {
 
 const highlightedRows: GridRow[] = [
   basicRows[0],
-  { ...basicRows[1], className: "bg-semantic-amber-background" },
-  { ...basicRows[2], className: "bg-semantic-red-background" },
+  { ...basicRows[1], highlight: TableV2RowHighlight.AMBER },
+  { ...basicRows[2], highlight: TableV2RowHighlight.RED },
 ];
 
 export const RowHighlight: Story = {
@@ -931,5 +932,16 @@ export const RowHighlight: Story = {
     tableName: "Team Members",
     headers: basicHeaders,
     rows: highlightedRows,
+    onRowClick: (_row, id) => alert(`Row ${id} clicked`),
+  },
+};
+
+export const ListRowHighlight: Story = {
+  args: {
+    tableName: "Team Members",
+    variant: "list",
+    headers: basicHeaders,
+    rows: highlightedRows,
+    onRowClick: (_row, id) => alert(`Row ${id} clicked`),
   },
 };

@@ -5,6 +5,7 @@ import {
   GridHeader,
   GridRow,
   TableEmptyStateConfig,
+  TableV2RowHighlight,
   TableV2Variant,
 } from "./types";
 import TableEmptyState from "./TableEmptyState";
@@ -16,22 +17,51 @@ const alignTextClass = (align?: GridColumnAlign): string => {
 };
 
 const listCellClass =
-  "bg-white border-secondary-accent border-y first:border-l last:border-r first:rounded-l-sm last:rounded-r-sm";
+  "border-secondary-accent border-y first:border-l last:border-r first:rounded-l-sm last:rounded-r-sm";
+
+const highlightBackgroundClass: Record<TableV2RowHighlight, string> = {
+  [TableV2RowHighlight.AMBER]: "bg-semantic-amber-background",
+  [TableV2RowHighlight.RED]: "bg-semantic-red-background",
+};
 
 /**
  * @param isList - Whether the grid is in the `list` variant
  * @param isClickable - Whether the row responds to clicks
+ * @param highlight - Background colour that marks the row
  */
-const rowClassName = (isList: boolean, isClickable: boolean): string => {
+const rowClassName = (
+  isList: boolean,
+  isClickable: boolean,
+  highlight?: TableV2RowHighlight,
+): string => {
   if (isList) {
     if (isClickable) return "group cursor-pointer";
     return "group";
+  }
+
+  if (highlight) {
+    const highlightRowClass = `border-secondary-accent border-y ${highlightBackgroundClass[highlight]}`;
+    if (isClickable) return `${highlightRowClass} cursor-pointer`;
+    return highlightRowClass;
   }
 
   if (isClickable) {
     return "border-secondary-accent hover:bg-secondary-background cursor-pointer border-y";
   }
   return "border-secondary-accent border-y";
+};
+
+/**
+ * @param isClickable - Whether the row responds to clicks
+ * @param highlight - Background colour that marks the row
+ */
+const listCellBackgroundClass = (
+  isClickable: boolean,
+  highlight?: TableV2RowHighlight,
+): string => {
+  if (highlight) return highlightBackgroundClass[highlight];
+  if (isClickable) return "bg-white group-hover:bg-secondary-background";
+  return "bg-white";
 };
 
 interface Props {
@@ -106,7 +136,7 @@ const TableBody: FC<Props> = ({
             tabIndex={0}
             onClick={onRowClick ? () => onRowClick(row, row.id) : undefined}
             onKeyDown={(event) => handleKeyDown(event, row)}
-            className={`${rowClassName(isList, Boolean(onRowClick))} ${row.className ?? ""}`}
+            className={rowClassName(isList, Boolean(onRowClick), row.highlight)}
           >
             {headers.map((header, colIndex) => (
               <td
@@ -117,9 +147,10 @@ const TableBody: FC<Props> = ({
                   header.align,
                 )} ${
                   isList
-                    ? `${listCellClass} transition-colors ${
-                        onRowClick ? "group-hover:bg-secondary-background" : ""
-                      }`
+                    ? `${listCellClass} transition-colors ${listCellBackgroundClass(
+                        Boolean(onRowClick),
+                        row.highlight,
+                      )}`
                     : ""
                 } ${header.className ?? ""}`}
               >
