@@ -41,6 +41,7 @@ export * from "./CommentSection";
 export * from "./ReplySection";
 export * from "./UserChip";
 export * from "./ApprovalCard";
+export * from "./DraggableCard";
 export * from "./DraggableDeleteTable";
 export * from "./HistoryLogCard";
 export * from "./AdvancedAccordion";

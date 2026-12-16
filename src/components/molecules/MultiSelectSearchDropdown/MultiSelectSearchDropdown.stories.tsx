@@ -184,7 +184,7 @@ export const WithoutSearch: Story = {
   },
 };
 
-/** The trigger collapses the selection into a single pill. */
+/** The trigger collapses the selection into one line of text. */
 export const WithSelection: Story = {
   args: {
     options: makeItems(12),

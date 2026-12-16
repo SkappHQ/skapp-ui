@@ -9,3 +9,4 @@ export * from "./TimelineGridView";
 export * from "./GlobalSearchModal";
 export * from "./PageHeader";
 export * from "./TableToolBar";
+export * from "./QuestionCard";
