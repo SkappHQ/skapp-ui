@@ -21,7 +21,7 @@ interface IconButtonProps
     | "tertiary"
     | "transparent"
     | "no-background"
-    | "drag-handle";
+    | "grab";
   badge?: {
     count: number;
     show?: boolean;
@@ -97,7 +97,7 @@ const IconButton: React.FC<IconButtonProps> = ({
             "bg-transparent cursor-pointer hover:bg-gray-100 text-gray-500 hover:text-gray-800",
           disabled: "bg-transparent text-gray-300 cursor-not-allowed",
         };
-      case "drag-handle":
+      case "grab":
         return {
           enabled:
             "bg-transparent cursor-grab active:cursor-grabbing hover:bg-gray-100 text-gray-500 hover:text-gray-800",

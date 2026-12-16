@@ -67,7 +67,7 @@ const DraggableCard: FC<DraggableCardProps> = ({
         <div className="pt-5">
           <IconButton
             shape="rounded"
-            variant="drag-handle"
+            variant="grab"
             icon={<DragIcon />}
             {...attributes}
             {...listeners}

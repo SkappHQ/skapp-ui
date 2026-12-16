@@ -38,7 +38,7 @@ const meta: Meta<typeof IconButton> = {
         "tertiary",
         "transparent",
         "no-background",
-        "drag-handle",
+        "grab",
       ],
       description: "Visual variant of the button",
     },
@@ -306,10 +306,10 @@ export const TransparentDisabled: Story = {
   },
 };
 
-export const DragHandle: Story = {
+export const Grab: Story = {
   args: {
     icon: <DragIcon />,
-    variant: "drag-handle",
+    variant: "grab",
     shape: "rounded",
     "aria-label": "Drag to reorder",
   },
