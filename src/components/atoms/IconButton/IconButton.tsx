@@ -34,7 +34,6 @@ interface IconButtonProps
  * @param badge - Optional badge configuration with count and visibility
  * @param size - Size of the rounded shape: md (36px, default) or lg (48px)
  * @param hasDropShadow - Shows a white button with a drop shadow instead of the variant background
- * @param className - Additional class names, added after the button's own styles
  * @param rest - All other native HTML button attributes
  * @returns TSX.Element - Rendered icon button component
  */
@@ -46,7 +45,6 @@ const IconButton: React.FC<IconButtonProps> = ({
   hasDropShadow = false,
   variant = "default",
   badge,
-  className = "",
   ...rest
 }) => {
   // Use outlined variant when badge has count, otherwise use the specified variant
@@ -150,7 +148,7 @@ const IconButton: React.FC<IconButtonProps> = ({
         type="button"
         role="button"
         {...rest}
-        className={`${finalStyles} ${className}`}
+        className={`${finalStyles} ${rest?.className || ""}`}
       >
         {iconElement}
       </button>
