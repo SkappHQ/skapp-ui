@@ -103,6 +103,13 @@ const COMMON_STYLES = {
   bgDefault: "bg-tertiary-background",
   bgError: "bg-semantic-red-background",
 
+  autofillDefault:
+    "autofill:shadow-[inset_0_0_0_1000px_var(--color-tertiary-background)] autofill:[-webkit-text-fill-color:var(--color-black)]",
+  autofillError:
+    "autofill:shadow-[inset_0_0_0_1000px_var(--color-semantic-red-background)] autofill:[-webkit-text-fill-color:var(--color-semantic-red-accent)]",
+  autofillDisabled:
+    "autofill:shadow-[inset_0_0_0_1000px_var(--color-tertiary-background)] autofill:[-webkit-text-fill-color:var(--color-secondary-icon)]",
+
   textDefault: "text-black",
   textPlaceholder: "placeholder:text-secondary-text",
   textCaption: "text-gray-700",
@@ -163,6 +170,7 @@ const STATE_STYLES = {
     border: COMMON_STYLES.borderError,
     shadow: COMMON_STYLES.shadowBase,
     input: `${COMMON_STYLES.bgError} text-semantic-red-accent placeholder:text-semantic-red-accent`,
+    autofill: COMMON_STYLES.autofillError,
     label: "text-semantic-red-accent",
     caption: "text-semantic-red-accent",
     suffix: "text-semantic-red-accent",
@@ -173,6 +181,7 @@ const STATE_STYLES = {
     border: COMMON_STYLES.borderPressed,
     shadow: COMMON_STYLES.shadowPressed,
     input: `${COMMON_STYLES.bgDefault} ${COMMON_STYLES.textDefault} ${COMMON_STYLES.textPlaceholder}`,
+    autofill: COMMON_STYLES.autofillDefault,
     label: COMMON_STYLES.textDefault,
     caption: COMMON_STYLES.textCaption,
     suffix: "text-secondary-text",
@@ -183,6 +192,7 @@ const STATE_STYLES = {
     border: COMMON_STYLES.borderDefault,
     shadow: COMMON_STYLES.shadowBase,
     input: `${COMMON_STYLES.bgDefault} ${COMMON_STYLES.textDefault} ${COMMON_STYLES.textPlaceholder}`,
+    autofill: COMMON_STYLES.autofillDefault,
     label: COMMON_STYLES.textDefault,
     caption: COMMON_STYLES.textCaption,
     suffix: "text-secondary-text",
@@ -193,6 +203,7 @@ const STATE_STYLES = {
     border: COMMON_STYLES.borderDisabled,
     shadow: COMMON_STYLES.shadowBase,
     input: `${COMMON_STYLES.bgDefault} text-secondary-icon ${COMMON_STYLES.textPlaceholder} cursor-not-allowed`,
+    autofill: COMMON_STYLES.autofillDisabled,
     label: "text-secondary-icon",
     caption: COMMON_STYLES.textCaption,
     suffix: "text-secondary-icon",
@@ -203,6 +214,7 @@ const STATE_STYLES = {
     border: COMMON_STYLES.borderDefault,
     shadow: COMMON_STYLES.shadowBase,
     input: `${COMMON_STYLES.bgDefault} ${COMMON_STYLES.textDefault} ${COMMON_STYLES.textPlaceholder}`,
+    autofill: COMMON_STYLES.autofillDefault,
     label: COMMON_STYLES.textDefault,
     caption: COMMON_STYLES.textCaption,
     suffix: "text-secondary-text",
@@ -360,6 +372,10 @@ const InputField: FC<InputFieldProps> = ({
   // Style calculations with overrides
   const currentSize = SIZE_STYLES[variant];
   const stateStyles = STATE_STYLES[isDisabled ? "disabled" : actualState];
+  const shouldApplyAutofillStyles =
+    !customStyles?.background &&
+    !styleOverrides?.inputContainer &&
+    !styleOverrides?.input;
   const describedBy = buildAriaDescribedBy();
 
   // Build container styles with overrides
@@ -564,7 +580,7 @@ const InputField: FC<InputFieldProps> = ({
               onFocus={handleFocus}
               onBlur={handleBlur}
               onChange={handleChange}
-              className={`w-full flex-1 justify-center truncate border-0 bg-transparent leading-normal font-normal tracking-wide outline-none ${currentSize.input} ${stateStyles.input} ${showClearButton ? "hide-native-clear" : ""} ${styleOverrides?.input || ""}`}
+              className={`w-full flex-1 justify-center truncate border-0 bg-transparent leading-normal font-normal tracking-wide outline-none [&::-ms-reveal]:hidden ${currentSize.input} ${stateStyles.input} ${shouldApplyAutofillStyles ? stateStyles.autofill : ""} ${showClearButton ? "hide-native-clear" : ""} ${styleOverrides?.input || ""}`}
             />
             {/* Custom clear button for search */}
             {showClearButton && (

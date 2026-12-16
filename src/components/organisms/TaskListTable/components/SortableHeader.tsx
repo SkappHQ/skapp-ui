@@ -140,6 +140,8 @@ const SortableHeader = <T extends BaseRowData>({
         } as React.CSSProperties & { "--drop-indicator-height": string })
       : {};
 
+  const headerOverflowClass = column.headerContent ? "min-w-0" : "truncate";
+
   const handleMouseDown = useCallback(
     (e: React.MouseEvent) => {
       if (!column.resizable) return;
@@ -199,7 +201,7 @@ const SortableHeader = <T extends BaseRowData>({
           {...(column.draggable && !disableColumnDragging && !isResizing
             ? listeners
             : {})}
-          className="text-secondary-text flex-1 truncate py-[12px]"
+          className={`text-secondary-text flex-1 py-[12px] ${headerOverflowClass}`}
           tabIndex={0}
         >
           {column.headerContent ? (
