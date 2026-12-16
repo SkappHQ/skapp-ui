@@ -1,6 +1,6 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import React from "react";
+import React, { FC, HTMLAttributes, ReactNode } from "react";
 import { IconButton } from "../../atoms";
 import { DeleteButtonIcon, DragIcon } from "../../../icons";
 
@@ -24,16 +24,16 @@ export interface DraggableCardAriaLabels {
  * @returns TSX.Element - Rendered draggable card
  */
 export interface DraggableCardProps
-  extends Omit<React.HTMLAttributes<HTMLDivElement>, "id"> {
+  extends Omit<HTMLAttributes<HTMLDivElement>, "id"> {
   id: string;
-  children: React.ReactNode;
+  children: ReactNode;
   isDraggable?: boolean;
   onDelete?: () => void;
   ariaLabels: DraggableCardAriaLabels;
   className?: string;
 }
 
-const DraggableCard: React.FC<DraggableCardProps> = ({
+const DraggableCard: FC<DraggableCardProps> = ({
   id,
   children,
   isDraggable = true,
