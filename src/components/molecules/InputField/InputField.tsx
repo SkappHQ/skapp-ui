@@ -580,7 +580,7 @@ const InputField: FC<InputFieldProps> = ({
               onFocus={handleFocus}
               onBlur={handleBlur}
               onChange={handleChange}
-              className={`w-full flex-1 justify-center truncate border-0 bg-transparent leading-normal font-normal tracking-wide outline-none ${currentSize.input} ${stateStyles.input} ${shouldApplyAutofillStyles ? stateStyles.autofill : ""} ${showClearButton ? "hide-native-clear" : ""} ${styleOverrides?.input || ""}`}
+              className={`w-full flex-1 justify-center truncate border-0 bg-transparent leading-normal font-normal tracking-wide outline-none [&::-ms-reveal]:hidden ${currentSize.input} ${stateStyles.input} ${shouldApplyAutofillStyles ? stateStyles.autofill : ""} ${showClearButton ? "hide-native-clear" : ""} ${styleOverrides?.input || ""}`}
             />
             {/* Custom clear button for search */}
             {showClearButton && (

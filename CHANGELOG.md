@@ -6,7 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-Planned as 1.2.0, the first public release of skapp-ui as open source. It follows 1.0.7, the last private `@rootcodelabs/skapp-ui` release; there were no 1.1.x releases.
+## [1.0.1] - 2026-12-15
+
+The public `@skapp/skapp-ui` package has its own version numbers, starting at 1.0.0. They do not continue from the private `@rootcodelabs/skapp-ui` package, so moving to 1.0.1 from a higher private version is not a downgrade.
 
 ### Added
 
@@ -23,6 +25,8 @@ Planned as 1.2.0, the first public release of skapp-ui as open source. It follow
 - `InputField` (and so the number field of `ContactNumberInput`): the filled state no longer shows the primary-accent border. A field with a value looks the same as an empty one; only focused (pressed) and error fields have a coloured border.
 - `InputField`: the component's own focus, blur and change handling now runs when you pass your own `onFocus`, `onBlur` or `onChange`, so focused fields show the pressed style and go back to normal on blur.
 - `GanttTodayLine`: the date pill is fully rounded with 12px semibold text and more horizontal padding, and no longer has a 22px minimum width. The diamond is smaller (8px) and sits just below the top of the line when there is no pill.
+- `InputField`: Edge's own password reveal button is hidden, so `PasswordInputField` only shows its show/hide toggle.
+- `GanttDependencyArrow`: the arrowhead stops 2px before `to`, so the bar no longer covers its tip. When `to` is left of `from` by more than half the vertical distance between them, the line loops out of the first bar into the gap next to its row and loops into the second bar from the gap next to that row, instead of running behind both bars. Between rows further apart it crosses the rows in between diagonally, behind their bars. Pass the new `rowHeight` prop if your rows are not 60px high.
 - `TimelineGrid`: the today line and diamond are blue at every zoom, even when `--color-primary-accent` is overridden, and the diamond now also shows at quarter and year zoom. Week zoom no longer draws a today column or a divider between days; dividers separate the weeks at week zoom and the months at month zoom, through the lower header row. The today arrow button shows its label above it on hover or focus.
 - `ContactNumberInput`: the required asterisk on the label now uses the same red as `InputField` and `TextArea`.
 - `InputField` (and every component built on it: `PasswordInputField`, `SearchInputField` and the number field of `ContactNumberInput`) and `OtpInput`: a field the browser autofills keeps the background and text colour of its current state, including error and disabled, instead of the browser's autofill highlight. Checked in Chrome. An `InputField` given its own background or input styles (`customStyles.background`, `styleOverrides.inputContainer` or `styleOverrides.input`) keeps the browser's autofill look; add your own `autofill:` classes through `styleOverrides.input` to change it.
@@ -36,6 +40,7 @@ Earlier versions were published privately as `@rootcodelabs/skapp-ui`. To move t
 2. Remove the `@rootcodelabs` registry entry from `.npmrc` if nothing else needs it.
 3. Make sure the peer dependencies listed in the README are installed.
 
-The component APIs are unchanged.
+Check the entries marked **breaking** under Changed before you upgrade.
 
-[Unreleased]: https://github.com/SkappHQ/skapp-ui/commits/develop
+[Unreleased]: https://github.com/SkappHQ/skapp-ui/compare/v1.0.1...develop
+[1.0.1]: https://github.com/SkappHQ/skapp-ui/releases/tag/v1.0.1
