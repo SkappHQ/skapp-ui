@@ -7,7 +7,6 @@ import {
   TrashIcon,
   DownloadIcon,
   ArrowRightIcon,
-  DragIcon,
 } from "../../../icons";
 
 const meta: Meta<typeof IconButton> = {
@@ -38,7 +37,6 @@ const meta: Meta<typeof IconButton> = {
         "tertiary",
         "transparent",
         "no-background",
-        "grab",
       ],
       description: "Visual variant of the button",
     },
@@ -303,22 +301,6 @@ export const TransparentDisabled: Story = {
     // Test that click doesn't work when disabled
     await userEvent.click(button);
     await expect(args.onClick).not.toHaveBeenCalled();
-  },
-};
-
-export const Grab: Story = {
-  args: {
-    icon: <DragIcon />,
-    variant: "grab",
-    shape: "rounded",
-    "aria-label": "Drag to reorder",
-  },
-  play: async ({ canvasElement }) => {
-    const button = within(canvasElement).getByRole("button");
-
-    await expect(button).toHaveClass("bg-transparent");
-    await expect(button).toHaveClass("cursor-grab");
-    await expect(button).toHaveClass("active:cursor-grabbing");
   },
 };
 

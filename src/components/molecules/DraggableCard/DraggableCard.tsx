@@ -67,11 +67,12 @@ const DraggableCard: FC<DraggableCardProps> = ({
         <div className="pt-5">
           <IconButton
             shape="rounded"
-            variant="grab"
+            variant="no-background"
             icon={<DragIcon />}
             {...attributes}
             {...listeners}
             aria-label={ariaLabels.dragHandle}
+            className="cursor-grab! active:cursor-grabbing!"
           />
         </div>
       )}
