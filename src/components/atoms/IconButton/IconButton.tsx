@@ -147,8 +147,8 @@ const IconButton: React.FC<IconButtonProps> = ({
       <button
         type="button"
         role="button"
-        className={`${finalStyles} ${rest?.className || ""}`}
         {...rest}
+        className={`${finalStyles} ${rest?.className || ""}`}
       >
         {iconElement}
       </button>
