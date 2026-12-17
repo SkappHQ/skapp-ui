@@ -106,6 +106,13 @@ WithOffDays.args = {
   leaves: {
     days: sampleLeaves,
     getCountLabel: (count) => `${count} people on leave`,
+    getDetails: () => (
+      <span className="flex flex-col gap-1">
+        <span className="font-semibold">Approved leave</span>
+        <span>Alex · Annual leave</span>
+        <span>Sam · Sick leave</span>
+      </span>
+    ),
   },
 };
 

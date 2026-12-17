@@ -426,6 +426,15 @@ export default {
         defaultValue: { summary: "false" },
       },
     },
+    isRounded: {
+      control: { type: "boolean" },
+      description:
+        "Rounds the corners of the scroll container. Turn it off when a parent already rounds and clips them, so no gap shows at a square edge next to the table.",
+      table: {
+        type: { summary: "boolean" },
+        defaultValue: { summary: "true" },
+      },
+    },
   },
 } as Meta<typeof ListTable>;
 
