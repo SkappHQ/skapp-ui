@@ -1,16 +1,12 @@
-import React, { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import React, { useId, useState } from "react";
 import { createPortal } from "react-dom";
 import LeaveIcon from "../../../icons/LeaveIcon";
+import { Popper } from "../../molecules/Popper";
 
 interface TimelineLeaveCountProps {
   count: number;
   label: string;
   details?: React.ReactNode;
-}
-
-interface TooltipPosition {
-  top: number;
-  left: number;
 }
 
 const TOOLTIP_GAP = 6;
@@ -25,7 +21,7 @@ const BADGE_CLASSES =
  * that shows them in a tooltip below it on hover or focus, and keeps it open
  * when clicked until it is clicked again, Escape is pressed or the pointer
  * goes down outside. The tooltip is rendered in `document.body`, so the
- * grid's scroll container doesn't clip it.
+ * grid's scroll container and sticky header don't clip or cover it.
  *
  * @param count - Number shown in the badge
  * @param label - Accessible name and hover text, e.g. "2 people on leave"
@@ -37,113 +33,81 @@ const TimelineLeaveCount: React.FC<TimelineLeaveCountProps> = ({
   label,
   details,
 }) => {
-  const buttonRef = useRef<HTMLButtonElement>(null);
-  const tooltipRef = useRef<HTMLDivElement>(null);
   const tooltipId = useId();
+  const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
   const [isHovered, setIsHovered] = useState(false);
   const [isPinned, setIsPinned] = useState(false);
-  const [position, setPosition] = useState<TooltipPosition | null>(null);
-  const isOpen = (isHovered || isPinned) && !!details;
-
-  const updatePosition = () => {
-    const button = buttonRef.current;
-    const tooltip = tooltipRef.current;
-    if (!button || !tooltip) return;
-    const buttonRect = button.getBoundingClientRect();
-    const maxLeft = window.innerWidth - tooltip.offsetWidth - VIEWPORT_MARGIN;
-    setPosition({
-      top: buttonRect.bottom + TOOLTIP_GAP,
-      left: Math.max(
-        VIEWPORT_MARGIN,
-        Math.min(buttonRect.right - tooltip.offsetWidth, maxLeft),
-      ),
-    });
-  };
-
-  useLayoutEffect(() => {
-    if (!isOpen) {
-      setPosition(null);
-      return;
-    }
-    updatePosition();
-  }, [isOpen, details]);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const handlePointerDown = (event: PointerEvent) => {
-      const target = event.target as Node;
-      if (
-        buttonRef.current?.contains(target) ||
-        tooltipRef.current?.contains(target)
-      ) {
-        return;
-      }
-      setIsPinned(false);
-    };
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      setIsPinned(false);
-      setIsHovered(false);
-    };
-    window.addEventListener("scroll", updatePosition, true);
-    window.addEventListener("resize", updatePosition);
-    document.addEventListener("pointerdown", handlePointerDown);
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      window.removeEventListener("scroll", updatePosition, true);
-      window.removeEventListener("resize", updatePosition);
-      document.removeEventListener("pointerdown", handlePointerDown);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [isOpen]);
+  const isOpen = isHovered || isPinned;
 
   if (!details) {
     return (
-      <span role="img" aria-label={label} title={label} className={BADGE_CLASSES}>
+      <span
+        role="img"
+        aria-label={label}
+        title={label}
+        className={BADGE_CLASSES}
+      >
         <LeaveIcon width={12} height={12} aria-hidden="true" />
         {count}
       </span>
     );
   }
 
+  const handleShowTooltip = () => setIsHovered(true);
+
+  const handleHideTooltip = () => setIsHovered(false);
+
+  const handleClose = () => {
+    setIsPinned(false);
+    setIsHovered(false);
+  };
+
   const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
     event.stopPropagation();
     setIsPinned((pinned) => !pinned);
   };
 
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
+    if (event.key === "Escape") handleClose();
+  };
+
   return (
     <>
       <button
-        ref={buttonRef}
+        ref={setAnchorEl}
         type="button"
         aria-label={label}
         aria-expanded={isOpen}
         aria-describedby={isOpen ? tooltipId : undefined}
         className={`${BADGE_CLASSES} focus-visible:ring-primary-accent cursor-pointer focus:outline-none focus-visible:ring-2`}
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
-        onFocus={() => setIsHovered(true)}
-        onBlur={() => setIsHovered(false)}
+        onMouseEnter={handleShowTooltip}
+        onMouseLeave={handleHideTooltip}
+        onFocus={handleShowTooltip}
+        onBlur={handleHideTooltip}
         onClick={handleClick}
+        onKeyDown={handleKeyDown}
       >
         <LeaveIcon width={12} height={12} aria-hidden="true" />
         {count}
       </button>
-      {isOpen &&
-        createPortal(
-          <div
-            ref={tooltipRef}
-            id={tooltipId}
-            role="tooltip"
-            className="bg-secondary-text pointer-events-auto fixed z-[1000] max-w-sm rounded-md px-2 py-1 text-[11px] text-white shadow-md"
-            style={position ?? { top: 0, left: 0, visibility: "hidden" }}
-            onMouseEnter={() => setIsHovered(true)}
-            onMouseLeave={() => setIsHovered(false)}
-          >
-            {details}
-          </div>,
-          document.body,
-        )}
+      {createPortal(
+        <Popper
+          anchorEl={anchorEl}
+          open={isOpen}
+          id={tooltipId}
+          position="bottom-end"
+          positionStrategy="fixed"
+          ariaRole="tooltip"
+          offset={TOOLTIP_GAP}
+          viewportPadding={VIEWPORT_MARGIN}
+          disableAutoFocus
+          handleClose={handleClose}
+          containerClassName="bg-secondary-text max-w-sm rounded-md px-2 py-1 text-[11px] text-white shadow-md"
+        >
+          {details}
+        </Popper>,
+        document.body,
+      )}
     </>
   );
 };
