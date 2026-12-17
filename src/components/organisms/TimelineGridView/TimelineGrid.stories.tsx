@@ -131,7 +131,7 @@ WithOffDays.args = {
             ),
           )
           .map((leave) => (
-            <span key={leave.name}>
+            <span key={leave.personKey}>
               {leave.name} · {leave.type}
             </span>
           ))}

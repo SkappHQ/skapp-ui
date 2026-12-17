@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { GanttPoint } from "./GanttDependencyArrow";
 import type { TimelineGridRange, TimelineGridZoom } from "./TimelineGrid";
 
@@ -267,6 +268,13 @@ export const TIMELINE_TOOLTIP_CLASSES =
 
 export const TIMELINE_LEAVE_BADGE_CLASSES =
   "bg-semantic-amber-background border-semantic-amber-accent text-semantic-amber-text body3 flex shrink-0 items-center gap-1 rounded-full border px-3 py-0.5";
+
+/** Whether tooltip details have nothing to show, e.g. `null`, `false` or `""`. */
+export const isEmptyDetails = (details: ReactNode): boolean =>
+  details === null ||
+  details === undefined ||
+  details === false ||
+  details === "";
 
 const TICK_LABEL_WIDTH = 24;
 const TICK_LABEL_DIVIDER_GAP = 2;

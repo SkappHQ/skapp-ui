@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import LeaveIcon from "../../../icons/LeaveIcon";
 import { Popper } from "../../molecules/Popper";
 import {
+  isEmptyDetails,
   TIMELINE_LEAVE_BADGE_CLASSES,
   TIMELINE_TOOLTIP_CLASSES,
 } from "./utils";
@@ -16,12 +17,6 @@ interface TimelineLeaveCountButtonProps {
 const TOOLTIP_GAP = 6;
 const VIEWPORT_MARGIN = 8;
 const HOVER_CLOSE_DELAY_MS = 120;
-
-const isEmptyDetails = (details: React.ReactNode) =>
-  details === null ||
-  details === undefined ||
-  details === false ||
-  details === "";
 
 /**
  * The leave count badge as a button that shows the period's details in a
@@ -64,8 +59,8 @@ const TimelineLeaveCountButton: React.FC<TimelineLeaveCountButtonProps> = ({
     setIsPinned(false);
     setIsHovered(false);
     setIsFocused(false);
-    setIsDismissed(true);
-  }, []);
+    setIsDismissed(document.activeElement === anchorEl);
+  }, [anchorEl]);
 
   useEffect(() => {
     const timer = hoverCloseTimer;
