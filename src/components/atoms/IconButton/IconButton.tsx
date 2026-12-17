@@ -144,7 +144,7 @@ const IconButton: React.FC<IconButtonProps> = ({
       {/* Badge */}
       {badge && badge.show !== false && badge.count > 0 && (
         <div
-          className={`bg-primary-text pointer-events-none absolute z-10 flex flex-col items-center justify-center rounded-full ${BADGE_SIZE_CLASSES[badge.count > MAX_BADGE_COUNT ? "overflow" : "count"]}`}
+          className={`bg-primary-text pointer-events-none absolute z-10 flex flex-col items-center justify-center rounded-2xl ${BADGE_SIZE_CLASSES[badge.count > MAX_BADGE_COUNT ? "overflow" : "count"]}`}
         >
           <div className="justify-start text-[9.74px] leading-4 font-[var(--app-font)] font-normal text-white">
             {badge.count > MAX_BADGE_COUNT
