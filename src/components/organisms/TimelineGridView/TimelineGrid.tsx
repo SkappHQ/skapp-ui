@@ -9,7 +9,7 @@ import ChevronLeftIcon from "../../../icons/ChevronLeftIcon";
 import ChevronRightIcon from "../../../icons/ChevronRightIcon";
 import IconButton from "../../atoms/IconButton/IconButton";
 import GanttPlaceholder from "./GanttPlaceholder";
-import GanttTodayLine from "./GanttTodayLine";
+import GanttTodayLine, { GANTT_TODAY_LABEL_HEIGHT } from "./GanttTodayLine";
 import TimelineLeaveCount from "./TimelineLeaveCount";
 import {
   addDays,
@@ -27,6 +27,7 @@ import {
   getDayRuns,
   getGanttBarSpan,
   getQuarter,
+  getTickLabelPlacement,
   getValidTime,
   getViewPeriod,
   getZoomRange,
@@ -34,6 +35,8 @@ import {
   startOfDay,
   startOfMonth,
   startOfWeek,
+  TIMELINE_TOOLTIP_CLASSES,
+  TimelineGridTickAlign,
   TimelineGridViewDays,
 } from "./utils";
 
@@ -61,10 +64,11 @@ export interface TimelineGridLeave {
   date: Date;
 }
 
-/** Leave days and the accessible text of each period's leave count badge, e.g. `(count) => \`${count} people on leave\``. */
+/** Leave days, the accessible text of each period's leave count badge, e.g. `(count) => \`${count} people on leave\``, and the details its tooltip shows for the days of a period inside the grid's range, e.g. who is on leave in them. `start` and `end` are copies at local midnight of the first and last day, so compare them by calendar day. `getDetails` is called during render, on every render while the tooltip is open, so it must be pure: to load data, return a component that fetches it. The content is a tooltip, so it must not be interactive. */
 export interface TimelineGridLeaves {
   days: TimelineGridLeave[];
   getCountLabel: (count: number) => string;
+  getDetails?: (period: TimelineGridRange) => React.ReactNode;
 }
 
 /** First and last day the grid renders, both inclusive. */
@@ -81,6 +85,7 @@ interface TimelineGridDivider {
 interface TimelineGridPeriod {
   key: string;
   date: Date;
+  segment: TimelineGridRange;
   left: number;
   width: number;
 }
@@ -178,6 +183,12 @@ const DAY_NUMBER_BOX_CLASSES = {
   workday: "",
 };
 
+const DAY_NUMBER_ALIGN_CLASSES: Record<TimelineGridTickAlign, string> = {
+  center: "justify-center",
+  start: "justify-start",
+  end: "justify-end",
+};
+
 /**
  * A horizontally scrolling timeline with a two-row header, divider lines,
  * optional rows and a blue today line with a diamond on top, plus today's day
@@ -210,11 +221,11 @@ const DAY_NUMBER_BOX_CLASSES = {
  * @param placeholderHint - Hint text shown below the placeholder
  * @param placeholderDays - Number of days the placeholder covers
  * @param rowLayerRef - Ref to the element wrapping the rows, e.g. for scroll sync
- * @param renderRowContent - Renders content inside each row, with date helpers
+ * @param renderRowContent - Renders content inside each row, with date helpers. Divider lines are drawn under rows, so an opaque row background covers them
  * @param renderOverlay - Renders content across all rows (e.g. GanttDependencyArrow), positioned relative to the top of the grid body
  * @param todayButtonLabel - Accessible names of the arrow button when today is to the left (`back`) or right (`forward`). Enables the button
  * @param offDays - Days greyed out across the rows, e.g. weekends and holidays. Their day numbers are boxed, and a day's `label` is shown when hovering its number, so only for days that have a number in the lower row (every day at week zoom). Several entries for the same day are drawn once, keeping the first label given
- * @param leaves - Days people are on leave (`days`) and the accessible text of the leave count badge (`getCountLabel`). Leave days get an amber line under them and, at week zoom, amber day numbers. Each upper-row period shows how many people are on leave in it at its right end, kept in view while the period is scrolled
+ * @param leaves - Days people are on leave (`days`) and the accessible text of the leave count badge (`getCountLabel`). Leave days get an amber line under them and, at week zoom, amber day numbers. Each upper-row period shows how many people are on leave in it at its right end, kept in view while the period is scrolled. With `getDetails`, that badge is a button that shows the details in a tooltip
  * @param getQuarterLabel - Label of a quarter (1 to 4): with `year` for the upper row at quarter zoom (e.g. "Q4 2026"), without it for the lower row at year zoom (e.g. "Q1")
  * @param onRangeChange - Called with the first and last rendered day on mount and whenever they change, e.g. to fetch leave or holidays for the whole range. The range can be wider than `monthsBefore` / `monthsAfter`
  * @param contentRange - First and last day of the content, e.g. the earliest and latest bar, including one being dragged. The range keeps 3 weeks before and after it and today's week, growing with the content and shrinking back when it does, but never past the dates in view, so the view doesn't jump
@@ -340,6 +351,7 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
       return {
         key: periodStart.toISOString(),
         date: periodStart,
+        segment: { start: segmentStart, end: segmentEnd },
         left: offset(segmentStart),
         width:
           (differenceInCalendarDays(segmentEnd, segmentStart) + 1) * dayWidth,
@@ -487,8 +499,12 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
         .map((leave) => leave.personKey),
     ).size;
 
+  const getLeaveDetails = leaves?.getDetails;
+
   const getDividers = (): TimelineGridDivider[] =>
     subPeriods.length > 0 ? subPeriods : periods;
+  const lowerRowDividerLefts =
+    zoom === "month" ? periods.map((period) => period.left) : [];
 
   const getBarSpan = (start: Date, end: Date) =>
     getGanttBarSpan(
@@ -655,25 +671,69 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
               const leaveCount = leaves
                 ? countPeopleOnLeave(leaves.days, period)
                 : 0;
+              const periodLabel = getPeriodLabel(period.date);
               return (
                 <div
                   key={period.key}
-                  className="border-secondary-accent body3 text-secondary-text absolute top-0 flex h-full items-center gap-1.5 overflow-clip border-l px-2 whitespace-nowrap"
+                  className="border-secondary-accent body3 text-secondary-text absolute top-0 flex h-full items-center overflow-clip border-l px-2 whitespace-nowrap"
                   style={{ left: period.left, width: period.width }}
                 >
-                  {period.width >= minMonthLabelWidth &&
-                    getPeriodLabel(period.date)}
+                  {period.width >= minMonthLabelWidth && (
+                    <span className="min-w-0 truncate" title={periodLabel}>
+                      {periodLabel}
+                    </span>
+                  )}
                   {leaves && leaveCount > 0 && (
-                    <span className="sticky right-2 ml-auto">
+                    <span className="sticky right-2 ml-auto flex shrink-0 bg-white pl-1.5">
                       <TimelineLeaveCount
                         count={leaveCount}
                         label={leaves.getCountLabel(leaveCount)}
+                        getDetails={
+                          getLeaveDetails &&
+                          (() =>
+                            getLeaveDetails({
+                              start: new Date(period.segment.start),
+                              end: new Date(period.segment.end),
+                            }))
+                        }
                       />
                     </span>
                   )}
                 </div>
               );
             })}
+          </div>
+
+          {/* Off days */}
+          <div
+            className="pointer-events-none absolute inset-x-0 bottom-0"
+            style={{ top: headerHeight }}
+            aria-hidden="true"
+          >
+            {offDayIndexes.map((index) => (
+              <div
+                key={index}
+                className="bg-tertiary-background absolute top-0 bottom-0"
+                style={getGanttBarSpan(index * dayWidth, 0, dayWidth)}
+              />
+            ))}
+          </div>
+
+          {/* Divider lines */}
+          <div
+            className="pointer-events-none absolute inset-x-0 bottom-0"
+            style={{
+              top: subPeriods.length > 0 ? headerHeight : headerRowHeight,
+            }}
+            aria-hidden="true"
+          >
+            {getDividers().map((divider) => (
+              <div
+                key={divider.key}
+                className="border-secondary-accent absolute top-0 bottom-0 border-l"
+                style={{ left: divider.left }}
+              />
+            ))}
           </div>
 
           {/* Lower row */}
@@ -703,12 +763,20 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
             ))}
             {ticks.map((tick) => {
               const isOffDay = offDayLabels.has(tick.time);
+              const isTodayUnderLabel =
+                todayMarkerLabel !== undefined &&
+                Math.round(tick.left / dayWidth) === todayDay;
+              const placement = getTickLabelPlacement(
+                tick.left,
+                dayWidth,
+                isTodayUnderLabel ? [] : lowerRowDividerLefts,
+              );
               return (
                 <span
                   key={tick.key}
                   title={offDayLabels.get(tick.time)}
-                  className={`body3 absolute top-0 flex h-full items-center justify-center ${DAY_NUMBER_TEXT_CLASSES[leaveDayTimes.has(tick.time) ? "leave" : "regular"]}`}
-                  style={{ left: tick.left, width: dayWidth }}
+                  className={`body3 absolute top-0 flex h-full items-center ${DAY_NUMBER_ALIGN_CLASSES[placement.align]} ${DAY_NUMBER_TEXT_CLASSES[leaveDayTimes.has(tick.time) ? "leave" : "regular"]}`}
+                  style={{ left: placement.left, width: placement.width }}
                 >
                   <span
                     className={`flex h-5 min-w-5 items-center justify-center rounded-md px-1 ${DAY_NUMBER_BOX_CLASSES[isOffDay ? "offDay" : "workday"]}`}
@@ -718,21 +786,6 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
                 </span>
               );
             })}
-          </div>
-
-          {/* Off days */}
-          <div
-            className="pointer-events-none absolute inset-x-0 bottom-0"
-            style={{ top: headerHeight }}
-            aria-hidden="true"
-          >
-            {offDayIndexes.map((index) => (
-              <div
-                key={index}
-                className="bg-tertiary-background absolute top-0 bottom-0"
-                style={getGanttBarSpan(index * dayWidth, 0, dayWidth)}
-              />
-            ))}
           </div>
 
           {/* Rows */}
@@ -803,26 +856,14 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
             </div>
           </div>
 
-          {/* Divider lines */}
-          <div
-            className="pointer-events-none absolute inset-x-0 bottom-0"
-            style={{
-              top: subPeriods.length > 0 ? headerHeight : headerRowHeight,
-            }}
-            aria-hidden="true"
-          >
-            {getDividers().map((divider) => (
-              <div
-                key={divider.key}
-                className="border-secondary-accent absolute top-0 bottom-0 border-l"
-                style={{ left: divider.left }}
-              />
-            ))}
-          </div>
-
           <GanttTodayLine
             left={todayLeft}
-            top={headerRowHeight}
+            top={
+              todayMarkerLabel === undefined
+                ? headerRowHeight
+                : headerRowHeight +
+                  (headerRowHeight - GANTT_TODAY_LABEL_HEIGHT) / 2
+            }
             label={todayMarkerLabel}
             color={TODAY_COLOR}
           />
@@ -839,7 +880,7 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
           />
           <span
             aria-hidden="true"
-            className="bg-secondary-text pointer-events-none absolute bottom-full left-1/2 mb-1.5 -translate-x-1/2 rounded-md px-2 py-1 text-[11px] whitespace-nowrap text-white opacity-0 shadow-md group-focus-within:opacity-100 group-hover:opacity-100"
+            className={`${TIMELINE_TOOLTIP_CLASSES} pointer-events-none absolute bottom-full left-1/2 mb-1.5 -translate-x-1/2 whitespace-nowrap opacity-0 group-focus-within:opacity-100 group-hover:opacity-100`}
           >
             {todayButtonAriaLabel}
           </span>

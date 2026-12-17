@@ -426,6 +426,15 @@ export default {
         defaultValue: { summary: "false" },
       },
     },
+    isRounded: {
+      control: { type: "boolean" },
+      description:
+        "Rounds the corners of the scroll container. Turn it off when a parent already rounds and clips them, so no gap shows at a square edge next to the table.",
+      table: {
+        type: { summary: "boolean" },
+        defaultValue: { summary: "true" },
+      },
+    },
   },
 } as Meta<typeof ListTable>;
 
@@ -458,6 +467,35 @@ export const Default = () => {
           columnHeaders={defaultColumns}
           rowDragColumn="key"
           menuLabels={customMenuLabels}
+        />
+      </div>
+    </div>
+  );
+};
+
+// #################################################################################################
+
+/**
+ * Square corners, for a table inside a parent that already rounds and clips
+ * its corners, e.g. the list next to a timeline. Without `isRounded={false}`
+ * the table's own rounded corners leave a gap against the parent's edge.
+ */
+export const SquareCornersInRoundedParent = () => {
+  const data: GroupData<Task>[] = [
+    {
+      items: basicTasks,
+    },
+  ];
+
+  return (
+    <div className="p-6">
+      <div className="border-secondary-accent h-fit w-fit overflow-hidden rounded-lg border">
+        <ListTable<Task>
+          data={data}
+          columnHeaders={defaultColumns}
+          rowDragColumn="key"
+          menuLabels={customMenuLabels}
+          isRounded={false}
         />
       </div>
     </div>
