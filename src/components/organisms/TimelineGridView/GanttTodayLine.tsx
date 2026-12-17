@@ -28,7 +28,7 @@ const MARKER_MARGIN_CLASSES = {
  * @param left - X position of the line, in px
  * @param height - Height of the line, in px. Omit to stretch from `top` to the bottom of the container
  * @param top - Y position of the top of the line, in px
- * @param label - Content of the date pill shown on top. Omit to hide the pill
+ * @param label - Content of the date pill shown on top, one line of text. Omit to hide the pill
  * @param isMarkerVisible - Shows the diamond pointer on top of the line
  * @param isLineVisible - Shows the vertical line. Hide it to show only the pill and pointer
  * @param color - CSS color of the line, pill and marker
@@ -73,7 +73,7 @@ const GanttTodayLine: React.FC<GanttTodayLineProps> = ({
           {hasLabel && (
             <span
               className="relative z-[1] flex items-center rounded-full px-2 text-center text-xs leading-4 font-semibold text-white"
-              style={{ ...colorStyle, height: GANTT_TODAY_LABEL_HEIGHT }}
+              style={{ ...colorStyle, minHeight: GANTT_TODAY_LABEL_HEIGHT }}
             >
               {label}
             </span>

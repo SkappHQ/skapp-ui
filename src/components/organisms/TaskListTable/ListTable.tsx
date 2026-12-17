@@ -52,6 +52,11 @@ const CONTAINER_CORNER_CLASSES = {
   square: "",
 };
 
+const SCROLLBAR_TRACK_CORNER_CLASSES = {
+  rounded: "[&::-webkit-scrollbar-track]:rounded-lg",
+  square: "",
+};
+
 export interface ListTableMenuLabels {
   sortAscending?: string;
   sortDescending?: string;
@@ -792,7 +797,7 @@ const ListTable = <T extends BaseRowData = BaseRowData>({
       ref={tableContainerRef}
       className={`h-full overflow-auto ${CONTAINER_CORNER_CLASSES[isRounded ? "rounded" : "square"]} ${
         isVerticalScrollbarHidden
-          ? "[&::-webkit-scrollbar-thumb]:bg-disabled-text [&::-webkit-scrollbar-track]:bg-secondary-accent [&::-webkit-scrollbar]:h-2 [&::-webkit-scrollbar]:w-0 [&::-webkit-scrollbar-thumb]:rounded-lg [&::-webkit-scrollbar-track]:rounded-lg"
+          ? `[&::-webkit-scrollbar-thumb]:bg-disabled-text [&::-webkit-scrollbar-track]:bg-secondary-accent [&::-webkit-scrollbar]:h-2 [&::-webkit-scrollbar]:w-0 [&::-webkit-scrollbar-thumb]:rounded-lg ${SCROLLBAR_TRACK_CORNER_CLASSES[isRounded ? "rounded" : "square"]}`
           : ""
       }`}
       onScroll={handleScroll}

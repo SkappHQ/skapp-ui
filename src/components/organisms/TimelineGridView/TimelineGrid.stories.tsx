@@ -8,7 +8,7 @@ import TimelineGrid, {
 } from "./TimelineGrid";
 import GanttBar, { GanttBarLinkSide, GanttBarVariant } from "./GanttBar";
 import GanttDependencyArrow, { GanttPoint } from "./GanttDependencyArrow";
-import { addDays } from "./utils";
+import { addDays, startOfDay } from "./utils";
 
 export default {
   title: "Components/Organisms/TimelineGridView",
@@ -87,11 +87,24 @@ const sampleOffDays: TimelineGridOffDay[] = Array.from(
   .filter((date) => date.getDay() === 0 || date.getDay() === 6)
   .map((date) => ({ date }));
 
-const sampleLeaves: TimelineGridLeave[] = [
-  { personKey: "1", date: addDays(today, 1) },
-  { personKey: "1", date: addDays(today, 2) },
-  { personKey: "2", date: addDays(today, 2) },
+const sampleLeaveDetails = [
+  {
+    personKey: "1",
+    name: "Alex",
+    type: "Annual leave",
+    dates: [addDays(today, 1), addDays(today, 2)],
+  },
+  {
+    personKey: "2",
+    name: "Sam",
+    type: "Sick leave",
+    dates: [addDays(today, 2)],
+  },
 ];
+
+const sampleLeaves: TimelineGridLeave[] = sampleLeaveDetails.flatMap((leave) =>
+  leave.dates.map((date) => ({ personKey: leave.personKey, date })),
+);
 
 /**
  * Weekends are greyed out across the rows, with their day numbers boxed. Leave
@@ -106,11 +119,22 @@ WithOffDays.args = {
   leaves: {
     days: sampleLeaves,
     getCountLabel: (count) => `${count} people on leave`,
-    getDetails: () => (
+    getDetails: (period) => (
       <span className="flex flex-col gap-1">
         <span className="font-semibold">Approved leave</span>
-        <span>Alex · Annual leave</span>
-        <span>Sam · Sick leave</span>
+        {sampleLeaveDetails
+          .filter((leave) =>
+            leave.dates.some(
+              (date) =>
+                startOfDay(date) >= startOfDay(period.start) &&
+                startOfDay(date) <= startOfDay(period.end),
+            ),
+          )
+          .map((leave) => (
+            <span key={leave.name}>
+              {leave.name} · {leave.type}
+            </span>
+          ))}
       </span>
     ),
   },
