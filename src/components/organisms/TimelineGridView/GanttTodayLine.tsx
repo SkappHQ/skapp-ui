@@ -12,6 +12,8 @@ export interface GanttTodayLineProps
   className?: string;
 }
 
+export const GANTT_TODAY_LABEL_HEIGHT = 20;
+
 const MARKER_MARGIN_CLASSES = {
   withLabel: "-mt-1",
   withoutLabel: "mt-0.5",
@@ -70,8 +72,8 @@ const GanttTodayLine: React.FC<GanttTodayLineProps> = ({
         <div className="absolute top-0 left-0 flex -translate-x-1/2 flex-col items-center">
           {hasLabel && (
             <span
-              className="relative z-[1] rounded-full px-2 py-0.5 text-center text-xs leading-4 font-semibold text-white"
-              style={colorStyle}
+              className="relative z-[1] flex items-center rounded-full px-2 text-center text-xs leading-4 font-semibold text-white"
+              style={{ ...colorStyle, height: GANTT_TODAY_LABEL_HEIGHT }}
             >
               {label}
             </span>

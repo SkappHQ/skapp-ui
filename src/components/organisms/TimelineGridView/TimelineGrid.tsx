@@ -9,7 +9,7 @@ import ChevronLeftIcon from "../../../icons/ChevronLeftIcon";
 import ChevronRightIcon from "../../../icons/ChevronRightIcon";
 import IconButton from "../../atoms/IconButton/IconButton";
 import GanttPlaceholder from "./GanttPlaceholder";
-import GanttTodayLine from "./GanttTodayLine";
+import GanttTodayLine, { GANTT_TODAY_LABEL_HEIGHT } from "./GanttTodayLine";
 import TimelineLeaveCount from "./TimelineLeaveCount";
 import {
   addDays,
@@ -35,6 +35,7 @@ import {
   startOfDay,
   startOfMonth,
   startOfWeek,
+  TIMELINE_TOOLTIP_CLASSES,
   TimelineGridTickAlign,
   TimelineGridViewDays,
 } from "./utils";
@@ -63,7 +64,7 @@ export interface TimelineGridLeave {
   date: Date;
 }
 
-/** Leave days, the accessible text of each period's leave count badge, e.g. `(count) => \`${count} people on leave\``, and the details its tooltip shows for a period, e.g. who is on leave in it. */
+/** Leave days, the accessible text of each period's leave count badge, e.g. `(count) => \`${count} people on leave\``, and the details its tooltip shows for the days of a period inside the grid's range, e.g. who is on leave in them. `getDetails` is called only while the tooltip is open. */
 export interface TimelineGridLeaves {
   days: TimelineGridLeave[];
   getCountLabel: (count: number) => string;
@@ -84,7 +85,7 @@ interface TimelineGridDivider {
 interface TimelineGridPeriod {
   key: string;
   date: Date;
-  end: Date;
+  segment: TimelineGridRange;
   left: number;
   width: number;
 }
@@ -187,8 +188,6 @@ const DAY_NUMBER_ALIGN_CLASSES: Record<TimelineGridTickAlign, string> = {
   start: "justify-start",
   end: "justify-end",
 };
-
-const TODAY_LABEL_HEIGHT = 20;
 
 /**
  * A horizontally scrolling timeline with a two-row header, divider lines,
@@ -352,7 +351,7 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
       return {
         key: periodStart.toISOString(),
         date: periodStart,
-        end: periodEnd,
+        segment: { start: segmentStart, end: segmentEnd },
         left: offset(segmentStart),
         width:
           (differenceInCalendarDays(segmentEnd, segmentStart) + 1) * dayWidth,
@@ -686,10 +685,10 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
                       <TimelineLeaveCount
                         count={leaveCount}
                         label={leaves.getCountLabel(leaveCount)}
-                        details={leaves.getDetails?.({
-                          start: period.date,
-                          end: period.end,
-                        })}
+                        getDetails={
+                          leaves.getDetails &&
+                          (() => leaves.getDetails?.(period.segment))
+                        }
                       />
                     </span>
                   )}
@@ -852,7 +851,8 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
             top={
               todayMarkerLabel === undefined
                 ? headerRowHeight
-                : headerRowHeight + (headerRowHeight - TODAY_LABEL_HEIGHT) / 2
+                : headerRowHeight +
+                  (headerRowHeight - GANTT_TODAY_LABEL_HEIGHT) / 2
             }
             label={todayMarkerLabel}
             color={TODAY_COLOR}
@@ -870,7 +870,7 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
           />
           <span
             aria-hidden="true"
-            className="bg-secondary-text pointer-events-none absolute bottom-full left-1/2 mb-1.5 -translate-x-1/2 rounded-md px-2 py-1 text-[11px] whitespace-nowrap text-white opacity-0 shadow-md group-focus-within:opacity-100 group-hover:opacity-100"
+            className={`${TIMELINE_TOOLTIP_CLASSES} pointer-events-none absolute bottom-full left-1/2 mb-1.5 -translate-x-1/2 whitespace-nowrap opacity-0 group-focus-within:opacity-100 group-hover:opacity-100`}
           >
             {todayButtonAriaLabel}
           </span>

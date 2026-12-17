@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
-- `TimelineGrid`: `leaves.getDetails` returns the content for a period's leave count badge. When it is passed, the badge is a button that shows the content in a tooltip on hover or focus, and keeps it open when clicked until Escape, a click outside or another click.
+- `TimelineGrid`: `leaves.getDetails` returns the content for a period's leave count badge, for the same days the badge counts (the part of the period inside the grid's range). It is called only while the tooltip is open. When it is passed, the badge is a button that shows the content in a tooltip on hover or focus, and keeps it open when clicked until Escape, a click outside or another click.
 - `ListTable`: `isRounded` (default `true`) turns off the scroll container's rounded corners, for tables inside a parent that already rounds and clips them.
 
 ### Changed
