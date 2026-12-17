@@ -47,6 +47,11 @@ import InfiniteScrollLoader, {
 
 const DEFAULT_HEADER_HEIGHT_PX = 52;
 
+const CONTAINER_CORNER_CLASSES = {
+  rounded: "rounded-lg",
+  square: "",
+};
+
 export interface ListTableMenuLabels {
   sortAscending?: string;
   sortDescending?: string;
@@ -785,7 +790,7 @@ const ListTable = <T extends BaseRowData = BaseRowData>({
   return (
     <div
       ref={tableContainerRef}
-      className={`h-full overflow-auto ${isRounded ? "rounded-lg" : ""} ${
+      className={`h-full overflow-auto ${CONTAINER_CORNER_CLASSES[isRounded ? "rounded" : "square"]} ${
         isVerticalScrollbarHidden
           ? "[&::-webkit-scrollbar-thumb]:bg-disabled-text [&::-webkit-scrollbar-track]:bg-secondary-accent [&::-webkit-scrollbar]:h-2 [&::-webkit-scrollbar]:w-0 [&::-webkit-scrollbar-thumb]:rounded-lg [&::-webkit-scrollbar-track]:rounded-lg"
           : ""

@@ -262,10 +262,13 @@ export interface TimelineGridTickLabelPlacement {
   align: TimelineGridTickAlign;
 }
 
+export const TIMELINE_TOOLTIP_CLASSES =
+  "bg-secondary-text rounded-md px-2 py-1 text-[11px] text-white shadow-md";
+
 const TICK_LABEL_WIDTH = 24;
 const TICK_LABEL_DIVIDER_GAP = 2;
 
-/** Where a lower-row day number sits: centred on its day, or moved to the side of a divider line it would otherwise cross, e.g. a month line next to a week start at month zoom. */
+/** Where a lower-row day number sits: centred on its day, or moved to the side of a divider line it would otherwise cross, e.g. a month line next to a week start at month zoom. `(96, 24, [])` -> `{ left: 96, width: 24, align: "center" }`, `(96, 24, [118])` -> `{ left: 92, width: 24, align: "end" }`. */
 export const getTickLabelPlacement = (
   tickLeft: number,
   dayWidth: number,
