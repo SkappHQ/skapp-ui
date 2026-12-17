@@ -27,6 +27,7 @@ import {
   getDayRuns,
   getGanttBarSpan,
   getQuarter,
+  getTickLabelPlacement,
   getValidTime,
   getViewPeriod,
   getZoomRange,
@@ -34,6 +35,7 @@ import {
   startOfDay,
   startOfMonth,
   startOfWeek,
+  TimelineGridTickAlign,
   TimelineGridViewDays,
 } from "./utils";
 
@@ -61,10 +63,11 @@ export interface TimelineGridLeave {
   date: Date;
 }
 
-/** Leave days and the accessible text of each period's leave count badge, e.g. `(count) => \`${count} people on leave\``. */
+/** Leave days, the accessible text of each period's leave count badge, e.g. `(count) => \`${count} people on leave\``, and the details its tooltip shows for a period, e.g. who is on leave in it. */
 export interface TimelineGridLeaves {
   days: TimelineGridLeave[];
   getCountLabel: (count: number) => string;
+  getDetails?: (period: TimelineGridRange) => React.ReactNode;
 }
 
 /** First and last day the grid renders, both inclusive. */
@@ -81,6 +84,7 @@ interface TimelineGridDivider {
 interface TimelineGridPeriod {
   key: string;
   date: Date;
+  end: Date;
   left: number;
   width: number;
 }
@@ -177,6 +181,14 @@ const DAY_NUMBER_BOX_CLASSES = {
   offDay: "border-border-surface-secondary border bg-white",
   workday: "",
 };
+
+const DAY_NUMBER_ALIGN_CLASSES: Record<TimelineGridTickAlign, string> = {
+  center: "justify-center",
+  start: "justify-start",
+  end: "justify-end",
+};
+
+const TODAY_LABEL_HEIGHT = 20;
 
 /**
  * A horizontally scrolling timeline with a two-row header, divider lines,
@@ -340,6 +352,7 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
       return {
         key: periodStart.toISOString(),
         date: periodStart,
+        end: periodEnd,
         left: offset(segmentStart),
         width:
           (differenceInCalendarDays(segmentEnd, segmentStart) + 1) * dayWidth,
@@ -489,6 +502,8 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
 
   const getDividers = (): TimelineGridDivider[] =>
     subPeriods.length > 0 ? subPeriods : periods;
+  const lowerRowDividerLefts =
+    subPeriods.length > 0 ? [] : periods.map((period) => period.left);
 
   const getBarSpan = (start: Date, end: Date) =>
     getGanttBarSpan(
@@ -658,22 +673,61 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
               return (
                 <div
                   key={period.key}
-                  className="border-secondary-accent body3 text-secondary-text absolute top-0 flex h-full items-center gap-1.5 overflow-clip border-l px-2 whitespace-nowrap"
+                  className="border-secondary-accent body3 text-secondary-text absolute top-0 flex h-full items-center overflow-clip border-l px-2 whitespace-nowrap"
                   style={{ left: period.left, width: period.width }}
                 >
-                  {period.width >= minMonthLabelWidth &&
-                    getPeriodLabel(period.date)}
+                  {period.width >= minMonthLabelWidth && (
+                    <span className="min-w-0 truncate">
+                      {getPeriodLabel(period.date)}
+                    </span>
+                  )}
                   {leaves && leaveCount > 0 && (
-                    <span className="sticky right-2 ml-auto">
+                    <span className="sticky right-2 ml-auto flex shrink-0 bg-white pl-1.5">
                       <TimelineLeaveCount
                         count={leaveCount}
                         label={leaves.getCountLabel(leaveCount)}
+                        details={leaves.getDetails?.({
+                          start: period.date,
+                          end: period.end,
+                        })}
                       />
                     </span>
                   )}
                 </div>
               );
             })}
+          </div>
+
+          {/* Off days */}
+          <div
+            className="pointer-events-none absolute inset-x-0 bottom-0"
+            style={{ top: headerHeight }}
+            aria-hidden="true"
+          >
+            {offDayIndexes.map((index) => (
+              <div
+                key={index}
+                className="bg-tertiary-background absolute top-0 bottom-0"
+                style={getGanttBarSpan(index * dayWidth, 0, dayWidth)}
+              />
+            ))}
+          </div>
+
+          {/* Divider lines */}
+          <div
+            className="pointer-events-none absolute inset-x-0 bottom-0"
+            style={{
+              top: subPeriods.length > 0 ? headerHeight : headerRowHeight,
+            }}
+            aria-hidden="true"
+          >
+            {getDividers().map((divider) => (
+              <div
+                key={divider.key}
+                className="border-secondary-accent absolute top-0 bottom-0 border-l"
+                style={{ left: divider.left }}
+              />
+            ))}
           </div>
 
           {/* Lower row */}
@@ -703,12 +757,17 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
             ))}
             {ticks.map((tick) => {
               const isOffDay = offDayLabels.has(tick.time);
+              const placement = getTickLabelPlacement(
+                tick.left,
+                dayWidth,
+                lowerRowDividerLefts,
+              );
               return (
                 <span
                   key={tick.key}
                   title={offDayLabels.get(tick.time)}
-                  className={`body3 absolute top-0 flex h-full items-center justify-center ${DAY_NUMBER_TEXT_CLASSES[leaveDayTimes.has(tick.time) ? "leave" : "regular"]}`}
-                  style={{ left: tick.left, width: dayWidth }}
+                  className={`body3 absolute top-0 flex h-full items-center ${DAY_NUMBER_ALIGN_CLASSES[placement.align]} ${DAY_NUMBER_TEXT_CLASSES[leaveDayTimes.has(tick.time) ? "leave" : "regular"]}`}
+                  style={{ left: placement.left, width: placement.width }}
                 >
                   <span
                     className={`flex h-5 min-w-5 items-center justify-center rounded-md px-1 ${DAY_NUMBER_BOX_CLASSES[isOffDay ? "offDay" : "workday"]}`}
@@ -718,21 +777,6 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
                 </span>
               );
             })}
-          </div>
-
-          {/* Off days */}
-          <div
-            className="pointer-events-none absolute inset-x-0 bottom-0"
-            style={{ top: headerHeight }}
-            aria-hidden="true"
-          >
-            {offDayIndexes.map((index) => (
-              <div
-                key={index}
-                className="bg-tertiary-background absolute top-0 bottom-0"
-                style={getGanttBarSpan(index * dayWidth, 0, dayWidth)}
-              />
-            ))}
           </div>
 
           {/* Rows */}
@@ -803,26 +847,13 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
             </div>
           </div>
 
-          {/* Divider lines */}
-          <div
-            className="pointer-events-none absolute inset-x-0 bottom-0"
-            style={{
-              top: subPeriods.length > 0 ? headerHeight : headerRowHeight,
-            }}
-            aria-hidden="true"
-          >
-            {getDividers().map((divider) => (
-              <div
-                key={divider.key}
-                className="border-secondary-accent absolute top-0 bottom-0 border-l"
-                style={{ left: divider.left }}
-              />
-            ))}
-          </div>
-
           <GanttTodayLine
             left={todayLeft}
-            top={headerRowHeight}
+            top={
+              todayMarkerLabel === undefined
+                ? headerRowHeight
+                : headerRowHeight + (headerRowHeight - TODAY_LABEL_HEIGHT) / 2
+            }
             label={todayMarkerLabel}
             color={TODAY_COLOR}
           />

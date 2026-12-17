@@ -95,6 +95,8 @@ export interface ListTableProps<T extends BaseRowData = BaseRowData> {
   tableHeaderHeightClassName?: string;
   /** Hides the vertical scrollbar and keeps the horizontal one, e.g. when a sibling scroller drives vertical scrolling. */
   isVerticalScrollbarHidden?: boolean;
+  /** Rounds the corners of the scroll container. Turn it off when a parent already rounds and clips them, so no gap shows at a square edge next to the table. */
+  isRounded?: boolean;
   customGroupHeaderClassName?: string;
   // Column spanning per row: rowId → columnId → colSpan
   rowColSpans?: Record<string, Record<string, number>>;
@@ -136,6 +138,7 @@ const ListTable = <T extends BaseRowData = BaseRowData>({
   tableHeaderClassName = "",
   tableHeaderHeightClassName = "h-12",
   isVerticalScrollbarHidden = false,
+  isRounded = true,
   customGroupHeaderClassName = "",
   rowColSpans,
   rowRowSpans,
@@ -782,7 +785,7 @@ const ListTable = <T extends BaseRowData = BaseRowData>({
   return (
     <div
       ref={tableContainerRef}
-      className={`h-full overflow-auto rounded-lg ${
+      className={`h-full overflow-auto ${isRounded ? "rounded-lg" : ""} ${
         isVerticalScrollbarHidden
           ? "[&::-webkit-scrollbar-thumb]:bg-disabled-text [&::-webkit-scrollbar-track]:bg-secondary-accent [&::-webkit-scrollbar]:h-2 [&::-webkit-scrollbar]:w-0 [&::-webkit-scrollbar-thumb]:rounded-lg [&::-webkit-scrollbar-track]:rounded-lg"
           : ""
