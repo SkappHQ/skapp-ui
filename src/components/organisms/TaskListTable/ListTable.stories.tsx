@@ -476,6 +476,35 @@ export const Default = () => {
 // #################################################################################################
 
 /**
+ * Square corners, for a table inside a parent that already rounds and clips
+ * its corners, e.g. the list next to a timeline. Without `isRounded={false}`
+ * the table's own rounded corners leave a gap against the parent's edge.
+ */
+export const SquareCornersInRoundedParent = () => {
+  const data: GroupData<Task>[] = [
+    {
+      items: basicTasks,
+    },
+  ];
+
+  return (
+    <div className="p-6">
+      <div className="border-secondary-accent h-fit w-fit overflow-hidden rounded-lg border">
+        <ListTable<Task>
+          data={data}
+          columnHeaders={defaultColumns}
+          rowDragColumn="key"
+          menuLabels={customMenuLabels}
+          isRounded={false}
+        />
+      </div>
+    </div>
+  );
+};
+
+// #################################################################################################
+
+/**
  * A column header with an action, e.g. a "Create work" button on the Title column.
  * Set `headerAction` on the column; it renders on the right of the header cell.
  */

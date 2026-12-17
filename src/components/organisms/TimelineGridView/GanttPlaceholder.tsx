@@ -1,5 +1,6 @@
 import React from "react";
 import PlusIcon from "../../../icons/PlusIcon";
+import { TIMELINE_TOOLTIP_CLASSES } from "./utils";
 
 export interface GanttPlaceholderProps
   extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "className"> {
@@ -41,7 +42,7 @@ const GanttPlaceholder: React.FC<GanttPlaceholderProps> = ({
     {hint && (
       <span
         aria-hidden="true"
-        className="bg-secondary-text pointer-events-none absolute top-full right-0 mt-1.5 rounded-md px-2 py-1 text-[11px] whitespace-nowrap text-white opacity-0 shadow-md transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 group-disabled:hidden"
+        className={`${TIMELINE_TOOLTIP_CLASSES} pointer-events-none absolute top-full right-0 mt-1.5 whitespace-nowrap opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 group-disabled:hidden`}
       >
         {hint}
       </span>

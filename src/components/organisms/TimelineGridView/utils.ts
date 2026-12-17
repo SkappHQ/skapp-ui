@@ -263,7 +263,10 @@ export interface TimelineGridTickLabelPlacement {
 }
 
 export const TIMELINE_TOOLTIP_CLASSES =
-  "bg-secondary-text rounded-md px-2 py-1 text-[11px] text-white shadow-md";
+  "bg-secondary-text rounded-md px-2 py-1 font-[family-name:var(--font-family-sans)] text-[11px] text-white shadow-md";
+
+export const TIMELINE_LEAVE_BADGE_CLASSES =
+  "bg-semantic-amber-background border-semantic-amber-accent text-semantic-amber-text body3 flex shrink-0 items-center gap-1 rounded-full border px-3 py-0.5";
 
 const TICK_LABEL_WIDTH = 24;
 const TICK_LABEL_DIVIDER_GAP = 2;

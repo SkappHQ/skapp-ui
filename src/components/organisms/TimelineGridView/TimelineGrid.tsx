@@ -64,7 +64,7 @@ export interface TimelineGridLeave {
   date: Date;
 }
 
-/** Leave days, the accessible text of each period's leave count badge, e.g. `(count) => \`${count} people on leave\``, and the details its tooltip shows for the days of a period inside the grid's range, e.g. who is on leave in them. `getDetails` is called only while the tooltip is open. */
+/** Leave days, the accessible text of each period's leave count badge, e.g. `(count) => \`${count} people on leave\``, and the details its tooltip shows for the days of a period inside the grid's range, e.g. who is on leave in them. `start` and `end` are copies at local midnight of the first and last day, so compare them by calendar day. `getDetails` is called during render, on every render while the tooltip is open, so it must be pure: to load data, return a component that fetches it. The content is a tooltip, so it must not be interactive. */
 export interface TimelineGridLeaves {
   days: TimelineGridLeave[];
   getCountLabel: (count: number) => string;
@@ -221,11 +221,11 @@ const DAY_NUMBER_ALIGN_CLASSES: Record<TimelineGridTickAlign, string> = {
  * @param placeholderHint - Hint text shown below the placeholder
  * @param placeholderDays - Number of days the placeholder covers
  * @param rowLayerRef - Ref to the element wrapping the rows, e.g. for scroll sync
- * @param renderRowContent - Renders content inside each row, with date helpers
+ * @param renderRowContent - Renders content inside each row, with date helpers. Divider lines are drawn under rows, so an opaque row background covers them
  * @param renderOverlay - Renders content across all rows (e.g. GanttDependencyArrow), positioned relative to the top of the grid body
  * @param todayButtonLabel - Accessible names of the arrow button when today is to the left (`back`) or right (`forward`). Enables the button
  * @param offDays - Days greyed out across the rows, e.g. weekends and holidays. Their day numbers are boxed, and a day's `label` is shown when hovering its number, so only for days that have a number in the lower row (every day at week zoom). Several entries for the same day are drawn once, keeping the first label given
- * @param leaves - Days people are on leave (`days`) and the accessible text of the leave count badge (`getCountLabel`). Leave days get an amber line under them and, at week zoom, amber day numbers. Each upper-row period shows how many people are on leave in it at its right end, kept in view while the period is scrolled
+ * @param leaves - Days people are on leave (`days`) and the accessible text of the leave count badge (`getCountLabel`). Leave days get an amber line under them and, at week zoom, amber day numbers. Each upper-row period shows how many people are on leave in it at its right end, kept in view while the period is scrolled. With `getDetails`, that badge is a button that shows the details in a tooltip
  * @param getQuarterLabel - Label of a quarter (1 to 4): with `year` for the upper row at quarter zoom (e.g. "Q4 2026"), without it for the lower row at year zoom (e.g. "Q1")
  * @param onRangeChange - Called with the first and last rendered day on mount and whenever they change, e.g. to fetch leave or holidays for the whole range. The range can be wider than `monthsBefore` / `monthsAfter`
  * @param contentRange - First and last day of the content, e.g. the earliest and latest bar, including one being dragged. The range keeps 3 weeks before and after it and today's week, growing with the content and shrinking back when it does, but never past the dates in view, so the view doesn't jump
@@ -504,7 +504,7 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
   const getDividers = (): TimelineGridDivider[] =>
     subPeriods.length > 0 ? subPeriods : periods;
   const lowerRowDividerLefts =
-    subPeriods.length > 0 ? [] : periods.map((period) => period.left);
+    zoom === "month" ? periods.map((period) => period.left) : [];
 
   const getBarSpan = (start: Date, end: Date) =>
     getGanttBarSpan(
@@ -671,6 +671,7 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
               const leaveCount = leaves
                 ? countPeopleOnLeave(leaves.days, period)
                 : 0;
+              const periodLabel = getPeriodLabel(period.date);
               return (
                 <div
                   key={period.key}
@@ -678,8 +679,8 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
                   style={{ left: period.left, width: period.width }}
                 >
                   {period.width >= minMonthLabelWidth && (
-                    <span className="min-w-0 truncate">
-                      {getPeriodLabel(period.date)}
+                    <span className="min-w-0 truncate" title={periodLabel}>
+                      {periodLabel}
                     </span>
                   )}
                   {leaves && leaveCount > 0 && (
@@ -689,7 +690,11 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
                         label={leaves.getCountLabel(leaveCount)}
                         getDetails={
                           getLeaveDetails &&
-                          (() => getLeaveDetails(period.segment))
+                          (() =>
+                            getLeaveDetails({
+                              start: new Date(period.segment.start),
+                              end: new Date(period.segment.end),
+                            }))
                         }
                       />
                     </span>
@@ -758,10 +763,13 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
             ))}
             {ticks.map((tick) => {
               const isOffDay = offDayLabels.has(tick.time);
+              const isTodayUnderLabel =
+                todayMarkerLabel !== undefined &&
+                Math.round(tick.left / dayWidth) === todayDay;
               const placement = getTickLabelPlacement(
                 tick.left,
                 dayWidth,
-                lowerRowDividerLefts,
+                isTodayUnderLabel ? [] : lowerRowDividerLefts,
               );
               return (
                 <span

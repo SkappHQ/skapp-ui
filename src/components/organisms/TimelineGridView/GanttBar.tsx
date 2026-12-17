@@ -7,6 +7,7 @@ import {
   getDayRuns,
   getGanttBarSpan,
   getScrollParent,
+  TIMELINE_TOOLTIP_CLASSES,
 } from "./utils";
 
 type GanttBarHandle = "body" | "start" | "end";
@@ -502,7 +503,7 @@ const GanttBar: React.FC<GanttBarProps> = ({
       )}
       <span
         aria-hidden="true"
-        className={`bg-secondary-text pointer-events-none absolute rounded-md px-2 py-1 text-[11px] whitespace-nowrap text-white shadow-md transition-opacity ${tooltipPlacement === "top" ? "bottom-full mb-1.5" : "top-full mt-1.5"} ${drag ? "opacity-100" : "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"}`}
+        className={`${TIMELINE_TOOLTIP_CLASSES} pointer-events-none absolute whitespace-nowrap transition-opacity ${tooltipPlacement === "top" ? "bottom-full mb-1.5" : "top-full mt-1.5"} ${drag ? "opacity-100" : "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"}`}
         style={tooltipPosition}
       >
         {leaveDayTooltip ?? tooltipText}
