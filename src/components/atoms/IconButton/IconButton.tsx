@@ -27,6 +27,13 @@ interface IconButtonProps
   };
 }
 
+const MAX_BADGE_COUNT = 99;
+
+const BADGE_SIZE_CLASSES = {
+  count: "-top-1 -right-1 size-4",
+  overflow: "-top-1.5 -right-1.5 size-[22px]",
+};
+
 /**
  * An icon button component with hover state and optional badge
  *
@@ -136,9 +143,13 @@ const IconButton: React.FC<IconButtonProps> = ({
     <div className="relative inline-flex items-center justify-center">
       {/* Badge */}
       {badge && badge.show !== false && badge.count > 0 && (
-        <div className="bg-primary-text pointer-events-none absolute -top-1 -right-1 z-10 flex size-4 flex-col items-center justify-center rounded-2xl">
+        <div
+          className={`bg-primary-text pointer-events-none absolute z-10 flex flex-col items-center justify-center rounded-full ${BADGE_SIZE_CLASSES[badge.count > MAX_BADGE_COUNT ? "overflow" : "count"]}`}
+        >
           <div className="justify-start text-[9.74px] leading-4 font-[var(--app-font)] font-normal text-white">
-            {badge.count > 99 ? "99+" : badge.count}
+            {badge.count > MAX_BADGE_COUNT
+              ? `${MAX_BADGE_COUNT}+`
+              : badge.count}
           </div>
         </div>
       )}

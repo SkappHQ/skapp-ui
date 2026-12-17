@@ -253,3 +253,41 @@ export const keepSameViewDays = (
   current.end === next.end
     ? current
     : next;
+
+export type TimelineGridTickAlign = "center" | "start" | "end";
+
+export interface TimelineGridTickLabelPlacement {
+  left: number;
+  width: number;
+  align: TimelineGridTickAlign;
+}
+
+const TICK_LABEL_WIDTH = 24;
+const TICK_LABEL_DIVIDER_GAP = 2;
+
+/** Where a lower-row day number sits: centred on its day, or moved to the side of a divider line it would otherwise cross, e.g. a month line next to a week start at month zoom. */
+export const getTickLabelPlacement = (
+  tickLeft: number,
+  dayWidth: number,
+  dividerLefts: number[],
+): TimelineGridTickLabelPlacement => {
+  const center = tickLeft + dayWidth / 2;
+  const reach = TICK_LABEL_WIDTH / 2 + TICK_LABEL_DIVIDER_GAP;
+  const divider = dividerLefts.find(
+    (left) => left > center - reach && left < center + reach,
+  );
+  if (divider === undefined) {
+    return { left: tickLeft, width: dayWidth, align: "center" };
+  }
+  return divider > center
+    ? {
+        left: divider - TICK_LABEL_DIVIDER_GAP - TICK_LABEL_WIDTH,
+        width: TICK_LABEL_WIDTH,
+        align: "end",
+      }
+    : {
+        left: divider + TICK_LABEL_DIVIDER_GAP,
+        width: TICK_LABEL_WIDTH,
+        align: "start",
+      };
+};
