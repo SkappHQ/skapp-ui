@@ -499,6 +499,8 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
         .map((leave) => leave.personKey),
     ).size;
 
+  const getLeaveDetails = leaves?.getDetails;
+
   const getDividers = (): TimelineGridDivider[] =>
     subPeriods.length > 0 ? subPeriods : periods;
   const lowerRowDividerLefts =
@@ -686,8 +688,8 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
                         count={leaveCount}
                         label={leaves.getCountLabel(leaveCount)}
                         getDetails={
-                          leaves.getDetails &&
-                          (() => leaves.getDetails?.(period.segment))
+                          getLeaveDetails &&
+                          (() => getLeaveDetails(period.segment))
                         }
                       />
                     </span>
