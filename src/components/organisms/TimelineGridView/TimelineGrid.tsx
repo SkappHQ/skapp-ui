@@ -684,19 +684,22 @@ const TimelineGrid: React.FC<TimelineGridProps> = ({
                     </span>
                   )}
                   {leaves && leaveCount > 0 && (
-                    <span className="sticky right-2 ml-auto flex shrink-0 bg-white pl-1.5">
-                      <TimelineLeaveCount
-                        count={leaveCount}
-                        label={leaves.getCountLabel(leaveCount)}
-                        getDetails={
-                          getLeaveDetails &&
-                          (() =>
-                            getLeaveDetails({
-                              start: new Date(period.segment.start),
-                              end: new Date(period.segment.end),
-                            }))
-                        }
-                      />
+                    // Fills the space after the label, so the sticky badge stops at the label
+                    <span className="flex shrink-0 grow justify-end pl-1.5">
+                      <span className="sticky right-2 flex">
+                        <TimelineLeaveCount
+                          count={leaveCount}
+                          label={leaves.getCountLabel(leaveCount)}
+                          getDetails={
+                            getLeaveDetails &&
+                            (() =>
+                              getLeaveDetails({
+                                start: new Date(period.segment.start),
+                                end: new Date(period.segment.end),
+                              }))
+                          }
+                        />
+                      </span>
                     </span>
                   )}
                 </div>
