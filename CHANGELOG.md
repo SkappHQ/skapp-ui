@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- `TimelineGrid`: `leaves.getDetails` returns the content for a period's leave count badge. When it is passed, the badge is a button that shows the content in a tooltip on hover or focus, and keeps it open when clicked until Escape, a click outside or another click.
+- `ListTable`: `isRounded` (default `true`) turns off the scroll container's rounded corners, for tables inside a parent that already rounds and clips them.
+
+### Changed
+
+- `IconButton`: a badge count over 99 shows `99+` inside a larger circle instead of overflowing the small one.
+- `TimelineGrid`: the period label in the upper header row truncates and the leave count badge has a white background, so they no longer overlap in narrow periods. Divider lines are drawn under bars, their tooltips and placeholders. At month zoom a day number next to a month line moves to its side instead of being crossed by it. Today's date pill sits on the same line as the other day numbers.
+
 ## [1.0.1] - 2026-12-15
 
 The public `@skapp/skapp-ui` package has its own version numbers, starting at 1.0.0. They do not continue from the private `@rootcodelabs/skapp-ui` package, so moving to 1.0.1 from a higher private version is not a downgrade.
