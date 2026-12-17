@@ -17,7 +17,7 @@ type BadgeSize = "xs" | "sm" | "lg";
 const sizeClasses: Record<BadgeSize, string> = {
   lg: "rounded-[64px] px-5 py-2 gap-2 body2",
   sm: "rounded-[30px] px-3 py-1 gap-1 body3",
-  xs: "rounded-[30px] h-4.75 px-2.5 gap-1 body3 whitespace-nowrap",
+  xs: "rounded-full h-4.75 px-2.5 gap-1 body3 whitespace-nowrap",
 };
 
 export interface BadgeProps extends React.HTMLAttributes<HTMLDivElement> {
