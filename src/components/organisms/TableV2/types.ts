@@ -16,6 +16,16 @@ export type GridColumnAlign = "left" | "center" | "right";
 export type TableV2Variant = "default" | "list";
 
 /**
+ * Background colour that marks a row, for example a holiday or a leave day.
+ * Works in both variants: `default` colours the row and `list` colours the
+ * row's cells. A highlighted row keeps its colour on hover.
+ */
+export enum TableV2RowHighlight {
+  AMBER = "AMBER",
+  RED = "RED",
+}
+
+/**
  * A single column definition for the grid. `id` is matched against the same key
  * on each row to pull that cell's content. `label` is header content (usually a
  * string, but any node, e.g. a select-all checkbox); `width` is a CSS width
@@ -32,11 +42,15 @@ export type GridHeader = {
 /**
  * A row of data. Beyond the required `id`, every other key holds that cell's
  * content (usually a JSX node). `ariaLabel` is used as the row's accessible
- * label when the row is focusable.
+ * label when the row is focusable. `highlight` colours the row; the colour is
+ * visual only, so also state its meaning in `ariaLabel` or a cell. `id`,
+ * `ariaLabel` and `highlight` are reserved keys, so don't use them as column
+ * ids.
  */
 export type GridRow = {
   id: string | number;
   ariaLabel?: string;
+  highlight?: TableV2RowHighlight;
   [key: string]: ReactNode;
 };
 

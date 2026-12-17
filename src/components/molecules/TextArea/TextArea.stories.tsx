@@ -1,7 +1,7 @@
-import React from "react";
+import React, { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import TextArea from "./TextArea";
-import { fn } from "storybook/test";
+import { expect, fn, userEvent, within } from "storybook/test";
 
 const meta: Meta<typeof TextArea> = {
   title: "Components/Molecules/TextArea",
@@ -85,6 +85,41 @@ export const Default: Story = {
   args: {
     placeholder: "Add message",
     className: "w-96",
+  },
+};
+
+const AutoGrowTextArea = () => {
+  const [value, setValue] = useState("");
+  return (
+    <TextArea
+      isAutoGrow
+      rows={1}
+      placeholder="Add message"
+      className="w-96"
+      value={value}
+      onChange={(event) => setValue(event.target.value)}
+      aria-label="Message"
+    />
+  );
+};
+
+export const AutoGrow: Story = {
+  render: () => <AutoGrowTextArea />,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "With `isAutoGrow` the textarea starts at `rows` and grows line by line as the text wraps.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const textArea = within(canvasElement).getByRole("textbox", {
+      name: "Message",
+    });
+    const initialHeight = textArea.clientHeight;
+    await userEvent.type(textArea, "word ".repeat(60));
+    await expect(textArea.clientHeight).toBeGreaterThan(initialHeight);
   },
 };
 
@@ -292,18 +327,18 @@ export const FullyCustomized: Story = {
 // Compare default to custom
 export const CompareCustomStyles: Story = {
   render: () => (
-    <div className="space-y-8 w-96">
+    <div className="w-96 space-y-8">
       <div className="space-y-4">
-        <h3 className="font-medium text-sm">Default Styles</h3>
+        <h3 className="text-sm font-medium">Default Styles</h3>
         <TextArea
           label="Default TextArea"
           placeholder="Default styling"
           className="w-full"
         />
       </div>
-      
+
       <div className="space-y-4">
-        <h3 className="font-medium text-sm">White Background</h3>
+        <h3 className="text-sm font-medium">White Background</h3>
         <TextArea
           label="Custom Background"
           placeholder="White background"
@@ -311,9 +346,9 @@ export const CompareCustomStyles: Story = {
           className="w-full"
         />
       </div>
-      
+
       <div className="space-y-4">
-        <h3 className="font-medium text-sm">Custom Hover and Focus</h3>
+        <h3 className="text-sm font-medium">Custom Hover and Focus</h3>
         <TextArea
           label="Interactive States"
           placeholder="Hover and focus for effects"
@@ -329,13 +364,15 @@ export const CompareCustomStyles: Story = {
           className="w-full"
         />
       </div>
-      
-      <div className="space-y-2 mt-8">
+
+      <div className="mt-8 space-y-2">
         <p className="text-xs text-gray-500">
-          Note: The default background color is a light gray. The custom styles allow changing to white or any other color.
+          Note: The default background color is a light gray. The custom styles
+          allow changing to white or any other color.
         </p>
         <p className="text-xs text-gray-500">
-          Hover over the textareas to see hover effects, and click to see focus effects.
+          Hover over the textareas to see hover effects, and click to see focus
+          effects.
         </p>
       </div>
     </div>

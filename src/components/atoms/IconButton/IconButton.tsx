@@ -27,6 +27,8 @@ interface IconButtonProps
   };
 }
 
+const MAX_BADGE_COUNT = 99;
+
 /**
  * An icon button component with hover state and optional badge
  *
@@ -136,9 +138,11 @@ const IconButton: React.FC<IconButtonProps> = ({
     <div className="relative inline-flex items-center justify-center">
       {/* Badge */}
       {badge && badge.show !== false && badge.count > 0 && (
-        <div className="bg-primary-text pointer-events-none absolute -top-1 -right-1 z-10 flex size-4 flex-col items-center justify-center rounded-2xl">
-          <div className="justify-start text-[9.74px] leading-4 font-[var(--app-font)] font-normal text-white">
-            {badge.count > 99 ? "99+" : badge.count}
+        <div className="bg-primary-text pointer-events-none absolute -top-1 -right-1 z-10 flex h-4.75 min-w-4.75 items-center justify-center rounded-2xl px-1 pb-px">
+          <div className="text-[10px] leading-none font-normal text-white">
+            {badge.count > MAX_BADGE_COUNT
+              ? `${MAX_BADGE_COUNT}+`
+              : badge.count}
           </div>
         </div>
       )}
@@ -147,8 +151,8 @@ const IconButton: React.FC<IconButtonProps> = ({
       <button
         type="button"
         role="button"
-        className={`${finalStyles} ${rest?.className || ""}`}
         {...rest}
+        className={`${finalStyles} ${rest?.className || ""}`}
       >
         {iconElement}
       </button>

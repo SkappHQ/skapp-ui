@@ -304,6 +304,25 @@ export const TransparentDisabled: Story = {
   },
 };
 
+export const NoBackground: Story = {
+  args: {
+    icon: <PlusIcon />,
+    variant: "no-background",
+    shape: "rounded",
+    "aria-label": "Add item (no background)",
+    onClick: fn(),
+  },
+  play: async ({ canvasElement, args }) => {
+    const button = within(canvasElement).getByRole("button");
+
+    await userEvent.click(button);
+    await expect(args.onClick).toHaveBeenCalled();
+
+    await expect(button).toHaveClass("bg-transparent");
+    await expect(button).toHaveClass("hover:bg-gray-100");
+  },
+};
+
 export const Rounded: Story = {
   args: {
     icon: <PlusIcon />,

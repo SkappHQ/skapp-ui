@@ -11,7 +11,7 @@ export default {
     docs: {
       description: {
         component:
-          "A reusable Badge component with size variants (large/small).",
+          "A reusable Badge component with size variants (large/small/extra small).",
       },
     },
   },
@@ -23,13 +23,13 @@ export default {
     },
     size: {
       control: "select",
-      options: ["lg", "sm"],
+      options: ["lg", "sm", "xs"],
       description: "Size variant",
       defaultValue: "lg",
     },
     backgroundColor: {
       control: "text",
-      description: "Background color class",
+      description: "Background class (colour or gradient)",
     },
     textColor: {
       control: "text",
@@ -68,10 +68,18 @@ SmallDefault.args = {
   ),
 };
 
+export const ExtraSmallGradient = Template.bind({});
+ExtraSmallGradient.args = {
+  size: "xs",
+  backgroundColor: "bg-linear-to-b from-primary-text to-primary",
+  textColor: "text-white",
+  children: "New",
+};
+
 const AllVariantsTemplate: StoryFn = () => (
   <div className="flex flex-col gap-8">
     <div className="flex items-center gap-8">
-      <span className="w-16 font-semibold">Large</span>
+      <span className="w-24 font-semibold">Large</span>
       <Badge
         size="lg"
         backgroundColor="bg-label-bg-purple"
@@ -81,13 +89,23 @@ const AllVariantsTemplate: StoryFn = () => (
       </Badge>
     </div>
     <div className="flex items-center gap-8">
-      <span className="w-16 font-semibold">Small</span>
+      <span className="w-24 font-semibold">Small</span>
       <Badge
         size="sm"
         backgroundColor="bg-label-bg-purple"
         textColor="text-label-text-purple"
       >
         <PlusIcon /> Badge
+      </Badge>
+    </div>
+    <div className="flex items-center gap-8">
+      <span className="w-24 font-semibold">Extra small</span>
+      <Badge
+        size="xs"
+        backgroundColor="bg-linear-to-b from-primary-text to-primary"
+        textColor="text-white"
+      >
+        New
       </Badge>
     </div>
   </div>

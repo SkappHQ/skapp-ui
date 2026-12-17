@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from "react";
-import { Checkbox, Label } from "../../atoms";
+import { Checkbox } from "../../atoms";
 import { InputField, InputFieldProps } from "../InputField";
 import { Popper } from "../Popper";
 import { ChevronDownIcon, SearchIcon } from "../../../icons";
@@ -37,6 +37,7 @@ export interface MultiSelectSearchDropdownTexts {
  * @param ariaLabel - ARIA label for the trigger, used when there is no visible `label`
  * @param ariaRequired - Marks the trigger as required for screen readers
  * @param isError - Shows the trigger in the error style and marks it invalid for screen readers; the parent renders the error message
+ * @param selectedText - Text shown in the trigger for the selection, e.g. the selected labels joined with commas; the parent builds it. Left out, the trigger shows `texts.selectedCount` with its `{count}` filled in; when given, it replaces that
  * @param className - Additional class names for the root element, e.g. to set the width
  * @returns TSX.Element - Rendered multi-select search dropdown
  */
@@ -56,6 +57,7 @@ export interface MultiSelectSearchDropdownProps {
   ariaLabel?: string;
   ariaRequired?: boolean;
   isError?: boolean;
+  selectedText?: string;
   className?: string;
 }
 
@@ -105,6 +107,7 @@ const MultiSelectSearchDropdown: React.FC<MultiSelectSearchDropdownProps> = ({
   ariaLabel,
   ariaRequired = false,
   isError = false,
+  selectedText,
   className = "",
 }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -216,10 +219,9 @@ const MultiSelectSearchDropdown: React.FC<MultiSelectSearchDropdownProps> = ({
     }
   };
 
-  const selectedCountLabel = texts.selectedCount.replace(
-    "{count}",
-    String(selectedValues.length),
-  );
+  const selectedLabel =
+    selectedText ??
+    texts.selectedCount.replace("{count}", String(selectedValues.length));
 
   let styleState: MultiSelectSearchDropdownState = "default";
   if (disabled) {
@@ -255,13 +257,7 @@ const MultiSelectSearchDropdown: React.FC<MultiSelectSearchDropdownProps> = ({
         className={`flex h-12 items-center justify-between gap-2 overflow-hidden rounded-lg border px-3 py-2 ${stateStyles.trigger}`}
       >
         {selectedValues.length ? (
-          <Label
-            backgroundColor="bg-secondary-accent"
-            textColor="text-black"
-            className="body2 max-w-full truncate"
-          >
-            {selectedCountLabel}
-          </Label>
+          <span className="body2 truncate text-black">{selectedLabel}</span>
         ) : (
           <span className={`body1 truncate ${stateStyles.placeholder}`}>
             {texts.placeholder}
