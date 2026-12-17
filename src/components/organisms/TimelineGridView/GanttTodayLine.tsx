@@ -12,6 +12,8 @@ export interface GanttTodayLineProps
   className?: string;
 }
 
+export const GANTT_TODAY_LABEL_HEIGHT = 20;
+
 const MARKER_MARGIN_CLASSES = {
   withLabel: "-mt-1",
   withoutLabel: "mt-0.5",
@@ -26,7 +28,7 @@ const MARKER_MARGIN_CLASSES = {
  * @param left - X position of the line, in px
  * @param height - Height of the line, in px. Omit to stretch from `top` to the bottom of the container
  * @param top - Y position of the top of the line, in px
- * @param label - Content of the date pill shown on top. Omit to hide the pill
+ * @param label - Content of the date pill shown on top, one line of text. Omit to hide the pill
  * @param isMarkerVisible - Shows the diamond pointer on top of the line
  * @param isLineVisible - Shows the vertical line. Hide it to show only the pill and pointer
  * @param color - CSS color of the line, pill and marker
@@ -70,8 +72,8 @@ const GanttTodayLine: React.FC<GanttTodayLineProps> = ({
         <div className="absolute top-0 left-0 flex -translate-x-1/2 flex-col items-center">
           {hasLabel && (
             <span
-              className="relative z-[1] rounded-full px-2 py-0.5 text-center text-xs leading-4 font-semibold text-white"
-              style={colorStyle}
+              className="relative z-[1] flex items-center rounded-full px-2 text-center text-xs leading-4 font-semibold text-white"
+              style={{ ...colorStyle, minHeight: GANTT_TODAY_LABEL_HEIGHT }}
             >
               {label}
             </span>

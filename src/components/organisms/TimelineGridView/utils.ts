@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { GanttPoint } from "./GanttDependencyArrow";
 import type { TimelineGridRange, TimelineGridZoom } from "./TimelineGrid";
 
@@ -253,3 +254,54 @@ export const keepSameViewDays = (
   current.end === next.end
     ? current
     : next;
+
+export type TimelineGridTickAlign = "center" | "start" | "end";
+
+export interface TimelineGridTickLabelPlacement {
+  left: number;
+  width: number;
+  align: TimelineGridTickAlign;
+}
+
+export const TIMELINE_TOOLTIP_CLASSES =
+  "bg-secondary-text rounded-md px-2 py-1 font-[family-name:var(--font-family-sans)] text-[11px] text-white shadow-md";
+
+export const TIMELINE_LEAVE_BADGE_CLASSES =
+  "bg-semantic-amber-background border-semantic-amber-accent text-semantic-amber-text body3 flex shrink-0 items-center gap-1 rounded-full border px-3 py-0.5";
+
+/** Whether tooltip details have nothing to show, e.g. `null`, `false` or `""`. */
+export const isEmptyDetails = (details: ReactNode): boolean =>
+  details === null ||
+  details === undefined ||
+  details === false ||
+  details === "";
+
+const TICK_LABEL_WIDTH = 24;
+const TICK_LABEL_DIVIDER_GAP = 2;
+
+/** Where a lower-row day number sits: centred on its day, or moved to the side of a divider line it would otherwise cross, e.g. a month line next to a week start at month zoom. `(96, 24, [])` -> `{ left: 96, width: 24, align: "center" }`, `(96, 24, [118])` -> `{ left: 92, width: 24, align: "end" }`. */
+export const getTickLabelPlacement = (
+  tickLeft: number,
+  dayWidth: number,
+  dividerLefts: number[],
+): TimelineGridTickLabelPlacement => {
+  const center = tickLeft + dayWidth / 2;
+  const reach = TICK_LABEL_WIDTH / 2 + TICK_LABEL_DIVIDER_GAP;
+  const divider = dividerLefts.find(
+    (left) => left > center - reach && left < center + reach,
+  );
+  if (divider === undefined) {
+    return { left: tickLeft, width: dayWidth, align: "center" };
+  }
+  return divider > center
+    ? {
+        left: divider - TICK_LABEL_DIVIDER_GAP - TICK_LABEL_WIDTH,
+        width: TICK_LABEL_WIDTH,
+        align: "end",
+      }
+    : {
+        left: divider + TICK_LABEL_DIVIDER_GAP,
+        width: TICK_LABEL_WIDTH,
+        align: "start",
+      };
+};
