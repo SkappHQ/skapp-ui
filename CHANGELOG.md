@@ -13,7 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
-- `IconButton`: a badge count over 99 shows `99+` inside a larger circle instead of overflowing the small one.
+- `IconButton`: the badge keeps its height and widens into a pill for longer counts, so `99+` fits instead of overflowing the circle.
 - `TimelineGrid`: the period label in the upper header row truncates and the leave count badge has a white background, so they no longer overlap in narrow periods. Divider lines are drawn under bars, their tooltips and placeholders. At month zoom a day number next to a month line moves to its side instead of being crossed by it. Today's date pill sits on the same line as the other day numbers.
 
 ## [1.0.1] - 2026-12-15
