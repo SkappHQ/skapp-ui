@@ -11,7 +11,7 @@ export default {
     docs: {
       description: {
         component:
-          "A reusable Badge component with size variants (large/small).",
+          "A reusable Badge component with size variants (large/small/extra small).",
       },
     },
   },
@@ -23,7 +23,7 @@ export default {
     },
     size: {
       control: "select",
-      options: ["lg", "sm"],
+      options: ["lg", "sm", "xs"],
       description: "Size variant",
       defaultValue: "lg",
     },
@@ -68,6 +68,14 @@ SmallDefault.args = {
   ),
 };
 
+export const ExtraSmallGradient = Template.bind({});
+ExtraSmallGradient.args = {
+  size: "xs",
+  backgroundColor: "bg-gradient-to-b from-primary-text to-primary",
+  textColor: "text-white",
+  children: "New",
+};
+
 const AllVariantsTemplate: StoryFn = () => (
   <div className="flex flex-col gap-8">
     <div className="flex items-center gap-8">
@@ -88,6 +96,16 @@ const AllVariantsTemplate: StoryFn = () => (
         textColor="text-label-text-purple"
       >
         <PlusIcon /> Badge
+      </Badge>
+    </div>
+    <div className="flex items-center gap-8">
+      <span className="w-16 font-semibold">Extra small</span>
+      <Badge
+        size="xs"
+        backgroundColor="bg-gradient-to-b from-primary-text to-primary"
+        textColor="text-white"
+      >
+        New
       </Badge>
     </div>
   </div>

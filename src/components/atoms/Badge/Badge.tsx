@@ -4,7 +4,7 @@ import React from "react";
  * A reusable Badge component with size variants
  *
  * @param children - The content to display inside the badge
- * @param size - Size variant: "lg" (large) or "sm" (small)
+ * @param size - Size variant: "lg" (large), "sm" (small) or "xs" (extra small)
  * @param backgroundColor - Background color class
  * @param textColor - Text color class
  * @param className - Additional CSS classes for custom styling
@@ -12,7 +12,13 @@ import React from "react";
  * @returns TSX.Element - Rendered badge component
  */
 
-type BadgeSize = "sm" | "lg";
+type BadgeSize = "xs" | "sm" | "lg";
+
+const sizeClasses: Record<BadgeSize, string> = {
+  lg: "rounded-[64px] px-5 py-2 gap-2 body2",
+  sm: "rounded-[30px] px-3 py-1 gap-1 body3",
+  xs: "rounded-[30px] h-[1.1875rem] px-2.5 gap-1 body3",
+};
 
 export interface BadgeProps extends React.HTMLAttributes<HTMLDivElement> {
   children: React.ReactNode;
@@ -34,14 +40,14 @@ const Badge: React.FC<BadgeProps> = ({
 }) => {
   const baseClasses = "inline-flex items-center justify-center";
 
-  const sizeClasses =
-    size === "lg"
-      ? "rounded-[64px] px-5 py-2 gap-2 body2"
-      : "rounded-[30px] px-3 py-1 gap-1 body3";
-
   const colorClasses = `${backgroundColor} ${textColor}`;
 
-  const combinedClasses = [baseClasses, sizeClasses, colorClasses, className]
+  const combinedClasses = [
+    baseClasses,
+    sizeClasses[size],
+    colorClasses,
+    className,
+  ]
     .filter(Boolean)
     .join(" ");
 
