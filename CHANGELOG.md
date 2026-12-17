@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-17
+
 ### Added
 
 - `TimelineGrid`: `leaves.getDetails` returns the content for a period's leave count badge, for the same days the badge counts (the part of the period inside the grid's range). When it is passed, the badge is a button that shows the content in a tooltip on hover or keyboard focus. The tooltip stays open while the pointer is over it, and after a click until another click, Escape, a click outside, focus moving on or the badge scrolling out of view. Long content scrolls, and the tooltip flips above the badge when there is no room below. `getDetails` is called during render while the tooltip is open, so it must be pure; when it returns nothing, the tooltip shows the count label.
@@ -56,5 +58,6 @@ Earlier versions were published privately as `@rootcodelabs/skapp-ui`. To move t
 
 Check the entries marked **breaking** under Changed before you upgrade.
 
-[Unreleased]: https://github.com/SkappHQ/skapp-ui/compare/v1.0.1...develop
+[Unreleased]: https://github.com/SkappHQ/skapp-ui/compare/v1.0.2...develop
+[1.0.2]: https://github.com/SkappHQ/skapp-ui/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/SkappHQ/skapp-ui/releases/tag/v1.0.1
