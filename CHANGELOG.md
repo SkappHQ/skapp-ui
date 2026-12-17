@@ -10,12 +10,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `TimelineGrid`: `leaves.getDetails` returns the content for a period's leave count badge, for the same days the badge counts (the part of the period inside the grid's range). When it is passed, the badge is a button that shows the content in a tooltip on hover or keyboard focus. The tooltip stays open while the pointer is over it, and after a click until another click, Escape, a click outside, focus moving on or the badge scrolling out of view. Long content scrolls, and the tooltip flips above the badge when there is no room below. `getDetails` is called during render while the tooltip is open, so it must be pure; when it returns nothing, the tooltip shows the count label.
 - `ListTable`: `isRounded` (default `true`): pass `false` to remove the scroll container's rounded corners, for tables inside a parent that already rounds and clips them.
+- `Badge`: `xs` size, a 19px tall pill for short text labels such as "New".
 - `PerformanceIcon`, a speedometer icon for the Performance module.
 
 ### Changed
 
 - `IconButton`: the badge keeps its height and widens into a pill when the count doesn't fit the circle, so `99+` fits instead of overflowing it. One and two digit counts stay round.
 - `TimelineGrid`: the period label in the upper header row truncates and the leave count badge has a white background, so they no longer overlap in narrow periods. Divider lines are drawn under rows, so bars, their tooltips and placeholders cover them, and so does an opaque row background from `renderRowContent`. At month zoom a day number next to a month line moves to its side instead of being crossed by it, except today's when the today pill covers it. A truncated period label shows its full text on hover. Timeline tooltips share one style and font. Today's date pill sits on the same line as the other day numbers.
+- `NavigationalPanel`: item badges use the `xs` size with a gradient from `primary-text` to `primary`, matching the Skapp sidebar "New" badge.
 
 ## [1.0.1] - 2026-12-15
 
