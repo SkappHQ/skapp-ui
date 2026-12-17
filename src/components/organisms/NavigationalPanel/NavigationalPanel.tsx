@@ -148,7 +148,7 @@ const NavigationalPanel: React.FC<NavigationalPanelProps> = ({
                 {item.badge && (
                   <Badge
                     size="xs"
-                    backgroundColor="bg-gradient-to-b from-primary-text to-primary"
+                    backgroundColor="bg-linear-to-b from-primary-text to-primary"
                     textColor="text-white"
                   >
                     {item.badge}

@@ -29,7 +29,7 @@ export default {
     },
     backgroundColor: {
       control: "text",
-      description: "Background color class",
+      description: "Background class (colour or gradient)",
     },
     textColor: {
       control: "text",
@@ -71,7 +71,7 @@ SmallDefault.args = {
 export const ExtraSmallGradient = Template.bind({});
 ExtraSmallGradient.args = {
   size: "xs",
-  backgroundColor: "bg-gradient-to-b from-primary-text to-primary",
+  backgroundColor: "bg-linear-to-b from-primary-text to-primary",
   textColor: "text-white",
   children: "New",
 };
@@ -79,7 +79,7 @@ ExtraSmallGradient.args = {
 const AllVariantsTemplate: StoryFn = () => (
   <div className="flex flex-col gap-8">
     <div className="flex items-center gap-8">
-      <span className="w-16 font-semibold">Large</span>
+      <span className="w-24 font-semibold">Large</span>
       <Badge
         size="lg"
         backgroundColor="bg-label-bg-purple"
@@ -89,7 +89,7 @@ const AllVariantsTemplate: StoryFn = () => (
       </Badge>
     </div>
     <div className="flex items-center gap-8">
-      <span className="w-16 font-semibold">Small</span>
+      <span className="w-24 font-semibold">Small</span>
       <Badge
         size="sm"
         backgroundColor="bg-label-bg-purple"
@@ -99,10 +99,10 @@ const AllVariantsTemplate: StoryFn = () => (
       </Badge>
     </div>
     <div className="flex items-center gap-8">
-      <span className="w-16 font-semibold">Extra small</span>
+      <span className="w-24 font-semibold">Extra small</span>
       <Badge
         size="xs"
-        backgroundColor="bg-gradient-to-b from-primary-text to-primary"
+        backgroundColor="bg-linear-to-b from-primary-text to-primary"
         textColor="text-white"
       >
         New

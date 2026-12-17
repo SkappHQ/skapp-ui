@@ -5,7 +5,7 @@ import React from "react";
  *
  * @param children - The content to display inside the badge
  * @param size - Size variant: "lg" (large), "sm" (small) or "xs" (extra small)
- * @param backgroundColor - Background color class
+ * @param backgroundColor - Background class (colour or gradient)
  * @param textColor - Text color class
  * @param className - Additional CSS classes for custom styling
  * @param rest - All other native HTML div attributes
@@ -17,7 +17,7 @@ type BadgeSize = "xs" | "sm" | "lg";
 const sizeClasses: Record<BadgeSize, string> = {
   lg: "rounded-[64px] px-5 py-2 gap-2 body2",
   sm: "rounded-[30px] px-3 py-1 gap-1 body3",
-  xs: "rounded-[30px] h-[1.1875rem] px-2.5 gap-1 body3",
+  xs: "rounded-[30px] h-4.75 px-2.5 gap-1 body3 whitespace-nowrap",
 };
 
 export interface BadgeProps extends React.HTMLAttributes<HTMLDivElement> {
