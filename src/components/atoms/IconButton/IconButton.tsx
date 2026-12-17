@@ -139,7 +139,7 @@ const IconButton: React.FC<IconButtonProps> = ({
       {/* Badge */}
       {badge && badge.show !== false && badge.count > 0 && (
         <div className="bg-primary-text pointer-events-none absolute -top-1 -right-1 z-10 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 pt-px">
-          <div className="font-[family-name:var(--app-font)] text-[10px] leading-none font-normal text-white">
+          <div className="text-[10px] leading-none font-normal text-white">
             {badge.count > MAX_BADGE_COUNT
               ? `${MAX_BADGE_COUNT}+`
               : badge.count}
