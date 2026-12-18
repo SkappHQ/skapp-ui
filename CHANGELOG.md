@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- `ButtonV2`: `boolean` variant, an on/off toggle button. `isSelected` switches it between Off (white with a grey border) and On (blue) and sets `aria-pressed`. When a `role` is passed, for example `radio` with `aria-checked` for a rating scale inside a `radiogroup`, `aria-pressed` is left out. Hover and keyboard focus thicken the border to 2px; focus is not shown after a mouse click. Disabled keeps the Off or On look: Off turns grey and On fades to 50% opacity.
+
 ## [1.0.2] - 2026-12-17
 
 ### Added
