@@ -6,7 +6,13 @@ interface IconProps extends React.SVGProps<SVGSVGElement> {
   className?: string;
 }
 
-type ButtonVariant = "primary" | "secondary" | "tertiary" | "error" | "line";
+type ButtonVariant =
+  | "primary"
+  | "secondary"
+  | "tertiary"
+  | "error"
+  | "line"
+  | "boolean";
 
 type ButtonSize = "sm" | "md" | "lg";
 
@@ -29,6 +35,7 @@ interface ButtonProps
   isLoading?: boolean;
   /** Set false for buttons sized by their label, e.g. inside a compact footer. */
   hasMinWidth?: boolean;
+  isSelected?: boolean;
 }
 
 /**
@@ -38,6 +45,10 @@ interface ButtonProps
  *  Large  — border-radius: 8px | font: Inter 16px Medium | padding: 16px 32px
  *  Medium — border-radius: 8px | font: Inter 14px Medium | padding: 12px 20px
  *  Small  — border-radius: 8px | font: Inter 12px Medium | padding:  8px 20px
+ *
+ * The `boolean` variant is an on/off toggle button: `isSelected` switches it
+ * between Off (white) and On (blue) and sets `aria-pressed`, unless a `role`
+ * is passed (for example `radio` with `aria-checked` inside a radiogroup).
  */
 const Button: React.FC<ButtonProps> = ({
   variant = "primary",
@@ -48,18 +59,31 @@ const Button: React.FC<ButtonProps> = ({
   className = "",
   isLoading = false,
   hasMinWidth = true,
+  isSelected = false,
   ...rest
 }) => {
-  const baseStyles = `flex items-center justify-center rounded-[8px] transition-[background-color] duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-inset whitespace-nowrap outline-1 ${
-    isFullWidth ? "w-full" : ""
-  }`;
+  const baseStyles = `flex items-center justify-center rounded-[8px] transition-[background-color] duration-200 ease-in-out whitespace-nowrap outline-1 ${
+    variant === "boolean"
+      ? ""
+      : "focus:outline-none focus:ring-2 focus:ring-inset"
+  } ${isFullWidth ? "w-full" : ""}`;
 
   const disabledStyles =
     "bg-gray-100 text-disabled-text outline-none cursor-not-allowed";
 
   let variantStyles = "";
 
-  if (rest?.disabled || isLoading) {
+  if (variant === "boolean") {
+    if (rest?.disabled || isLoading) {
+      variantStyles = isSelected
+        ? "bg-primary-background text-primary-text outline-1 outline-primary-accent outline-offset-[-1px] opacity-50 cursor-not-allowed"
+        : "bg-tertiary-background text-disabled-text outline-1 outline-secondary-accent outline-offset-[-1px] cursor-not-allowed";
+    } else {
+      variantStyles = isSelected
+        ? "bg-primary-background text-primary-text outline-1 outline-primary-accent outline-offset-[-1px] hover:outline-2 hover:outline-offset-[-2px] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary-text cursor-pointer transition-none"
+        : "bg-white text-black outline-1 outline-secondary-accent outline-offset-[-1px] hover:bg-tertiary-background hover:outline-2 hover:outline-offset-[-2px] focus-visible:bg-tertiary-background focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-secondary-icon cursor-pointer transition-none";
+    }
+  } else if (rest?.disabled || isLoading) {
     variantStyles = disabledStyles;
   } else {
     switch (variant) {
@@ -135,6 +159,9 @@ const Button: React.FC<ButtonProps> = ({
     <button
       className={`${baseStyles} ${variantStyles} ${sizeStyles} ${className}`}
       disabled={rest?.disabled || isLoading}
+      aria-pressed={
+        variant === "boolean" && !rest.role ? isSelected : undefined
+      }
       {...rest}
     >
       {!isLoading && iconPosition === "start" && iconElement}
