@@ -39,7 +39,7 @@ interface ButtonProps
  *  Large  — border-radius: 8px | font: Inter 16px Medium | padding: 16px 32px
  *  Medium — border-radius: 8px | font: Inter 14px Medium | padding: 12px 20px
  *  Small  — border-radius: 8px | font: Inter 12px Medium | padding:  8px 20px
- *  Field  — border-radius: 8px | height: 41px, the same as a small Dropdown | padding: 0 16px
+ *  Field  — border-radius: 8px | font: Inter 14px Regular | height: 41px, the same as a small Dropdown | padding: 0 16px
  */
 const Button: React.FC<ButtonProps> = ({
   variant = "primary",
@@ -135,7 +135,8 @@ const Button: React.FC<ButtonProps> = ({
     </span>
   );
 
-  const spinnerSize = size === "lg" ? 20 : size === "sm" ? 12 : 16;
+  const spinnerSize =
+    size === "lg" ? 20 : size === "sm" || size === "field" ? 12 : 16;
 
   return (
     <button
