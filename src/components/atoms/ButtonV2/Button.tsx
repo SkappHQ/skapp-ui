@@ -6,7 +6,13 @@ interface IconProps extends React.SVGProps<SVGSVGElement> {
   className?: string;
 }
 
-type ButtonVariant = "primary" | "secondary" | "tertiary" | "error" | "line";
+type ButtonVariant =
+  | "primary"
+  | "secondary"
+  | "tertiary"
+  | "error"
+  | "line"
+  | "boolean";
 
 type ButtonSize = "sm" | "md" | "lg" | "field";
 
@@ -26,6 +32,31 @@ const SPINNER_SIZE_BY_SIZE: Record<ButtonSize, number> = {
   field: 12,
 };
 
+const RING_FOCUS_STYLES = "focus:outline-none focus:ring-2 focus:ring-inset";
+
+const FOCUS_STYLES_BY_VARIANT: Record<ButtonVariant, string> = {
+  primary: RING_FOCUS_STYLES,
+  secondary: RING_FOCUS_STYLES,
+  tertiary: RING_FOCUS_STYLES,
+  error: RING_FOCUS_STYLES,
+  line: RING_FOCUS_STYLES,
+  boolean: "",
+};
+
+const BOOLEAN_STYLES: Record<
+  "enabled" | "disabled",
+  Record<"off" | "on", string>
+> = {
+  enabled: {
+    off: "bg-white text-black outline-1 outline-secondary-accent outline-offset-[-1px] hover:bg-tertiary-background hover:outline-2 hover:outline-offset-[-2px] focus-visible:bg-tertiary-background focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-secondary-icon cursor-pointer transition-none",
+    on: "bg-primary-background text-primary-text outline-1 outline-primary-accent outline-offset-[-1px] hover:outline-2 hover:outline-offset-[-2px] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary-text cursor-pointer transition-none",
+  },
+  disabled: {
+    off: "bg-tertiary-background text-disabled-text outline-1 outline-secondary-accent outline-offset-[-1px] cursor-not-allowed",
+    on: "bg-primary-background text-primary-text outline-1 outline-primary-accent outline-offset-[-1px] opacity-50 cursor-not-allowed",
+  },
+};
+
 interface ButtonProps
   extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "className"> {
   variant?: ButtonVariant;
@@ -37,6 +68,7 @@ interface ButtonProps
   isLoading?: boolean;
   /** Set false for buttons sized by their label, e.g. inside a compact footer. */
   hasMinWidth?: boolean;
+  isSelected?: boolean;
 }
 
 /**
@@ -47,6 +79,9 @@ interface ButtonProps
  *  Medium — border-radius: 8px | font: Inter 14px Medium | padding: 12px 20px
  *  Small  — border-radius: 8px | font: Inter 12px Medium | padding:  8px 20px
  *  Field  — border-radius: 8px | font: Inter 14px Regular | height: 41px, the same as a small Dropdown | padding: 0 16px
+ *
+ * The `boolean` variant is an on/off toggle button: `isSelected` switches it
+ * between Off (white) and On (blue) and sets `aria-pressed`.
  */
 const Button: React.FC<ButtonProps> = ({
   variant = "primary",
@@ -57,9 +92,10 @@ const Button: React.FC<ButtonProps> = ({
   className = "",
   isLoading = false,
   hasMinWidth = true,
+  isSelected = false,
   ...rest
 }) => {
-  const baseStyles = `flex items-center justify-center rounded-[8px] transition-[background-color] duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-inset whitespace-nowrap outline-1 ${
+  const baseStyles = `flex items-center justify-center rounded-[8px] transition-[background-color] duration-200 ease-in-out whitespace-nowrap outline-1 ${FOCUS_STYLES_BY_VARIANT[variant]} ${
     isFullWidth ? "w-full" : ""
   }`;
 
@@ -68,7 +104,12 @@ const Button: React.FC<ButtonProps> = ({
 
   let variantStyles = "";
 
-  if (rest?.disabled || isLoading) {
+  if (variant === "boolean") {
+    variantStyles =
+      BOOLEAN_STYLES[rest?.disabled || isLoading ? "disabled" : "enabled"][
+        isSelected ? "on" : "off"
+      ];
+  } else if (rest?.disabled || isLoading) {
     variantStyles = disabledStyles;
   } else {
     switch (variant) {
@@ -146,6 +187,7 @@ const Button: React.FC<ButtonProps> = ({
     <button
       className={`${baseStyles} ${variantStyles} ${sizeStyles} ${className}`}
       disabled={rest?.disabled || isLoading}
+      {...(variant === "boolean" && { "aria-pressed": isSelected })}
       {...rest}
     >
       {!isLoading && iconPosition === "start" && iconElement}
