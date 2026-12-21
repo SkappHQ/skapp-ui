@@ -40,9 +40,9 @@ const meta: Meta<typeof Button> = {
     },
     size: {
       control: { type: "select" },
-      options: ["sm", "md", "lg"],
+      options: ["sm", "md", "lg", "field"],
       description:
-        "Size of the button — lg (16px/32px), md (12px/20px), sm (8px/20px) padding",
+        "Size of the button — lg (16px/32px), md (12px/20px), sm (8px/20px) padding, field (41px height, same as a small Dropdown)",
     },
     disabled: {
       control: { type: "boolean" },
@@ -138,6 +138,10 @@ export const PrimarySmall: Story = {
 };
 
 // ─── Secondary ──────────────────────────────────────────────────────────────
+
+export const TertiaryField: Story = {
+  args: { variant: "tertiary", size: "field", children: "Button" },
+};
 
 export const SecondaryLarge: Story = {
   args: { variant: "secondary", size: "lg", children: "Button" },

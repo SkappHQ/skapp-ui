@@ -8,7 +8,7 @@ interface IconProps extends React.SVGProps<SVGSVGElement> {
 
 type ButtonVariant = "primary" | "secondary" | "tertiary" | "error" | "line";
 
-type ButtonSize = "sm" | "md" | "lg";
+type ButtonSize = "sm" | "md" | "lg" | "field";
 
 type IconPosition = "start" | "end";
 
@@ -16,6 +16,7 @@ const MIN_WIDTH_BY_SIZE: Record<ButtonSize, string> = {
   lg: "min-w-[142px]",
   md: "min-w-[110px]",
   sm: "min-w-[100px]",
+  field: "min-w-[100px]",
 };
 
 interface ButtonProps
@@ -38,6 +39,7 @@ interface ButtonProps
  *  Large  — border-radius: 8px | font: Inter 16px Medium | padding: 16px 32px
  *  Medium — border-radius: 8px | font: Inter 14px Medium | padding: 12px 20px
  *  Small  — border-radius: 8px | font: Inter 12px Medium | padding:  8px 20px
+ *  Field  — border-radius: 8px | height: 41px, the same as a small Dropdown | padding: 0 16px
  */
 const Button: React.FC<ButtonProps> = ({
   variant = "primary",
@@ -101,6 +103,10 @@ const Button: React.FC<ButtonProps> = ({
     case "lg":
       sizeStyles = "px-8 py-4 text-base subtitle1";
       iconSize = "w-5 h-5";
+      break;
+    case "field":
+      sizeStyles = "h-10.25 px-4 body2";
+      iconSize = "w-3 h-3";
       break;
     case "sm":
       sizeStyles = "px-5 py-2 text-xs subtitle4";

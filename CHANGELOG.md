@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- `ButtonV2`: new `field` size, 41px high like a small `Dropdown`, for buttons that sit next to form fields.
+
 ## [1.0.2] - 2026-12-17
 
 ### Added
