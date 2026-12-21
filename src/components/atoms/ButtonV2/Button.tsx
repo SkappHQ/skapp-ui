@@ -19,6 +19,13 @@ const MIN_WIDTH_BY_SIZE: Record<ButtonSize, string> = {
   field: "min-w-[100px]",
 };
 
+const SPINNER_SIZE_BY_SIZE: Record<ButtonSize, number> = {
+  lg: 20,
+  md: 16,
+  sm: 12,
+  field: 12,
+};
+
 interface ButtonProps
   extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "className"> {
   variant?: ButtonVariant;
@@ -135,9 +142,6 @@ const Button: React.FC<ButtonProps> = ({
     </span>
   );
 
-  const spinnerSize =
-    size === "lg" ? 20 : size === "sm" || size === "field" ? 12 : 16;
-
   return (
     <button
       className={`${baseStyles} ${variantStyles} ${sizeStyles} ${className}`}
@@ -148,7 +152,7 @@ const Button: React.FC<ButtonProps> = ({
       {isLoading ? (
         <span className="flex items-center gap-2">
           {rest?.children}
-          <Spinner size={spinnerSize} />
+          <Spinner size={SPINNER_SIZE_BY_SIZE[size]} />
         </span>
       ) : (
         rest?.children
