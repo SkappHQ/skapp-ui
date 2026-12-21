@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- `InputField`: the value of a disabled field can no longer be selected.
+
 ## [1.0.2] - 2026-12-17
 
 ### Added
