@@ -27,7 +27,7 @@ const meta: Meta<typeof Button> = {
     docs: {
       description: {
         component:
-          "New Button component with updated specifications. All sizes use 8px border-radius. Large: Inter 16px Medium, 16px 32px padding. Medium: Inter 14px Medium, 12px 20px padding. Small: Inter 12px Medium, 8px 20px padding.",
+          "New Button component with updated specifications. All sizes use 8px border-radius. Large: Inter 16px Medium, 16px 32px padding. Medium: Inter 14px Medium, 12px 20px padding. Small: Inter 12px Medium, 8px 20px padding. Field: Inter 14px Regular, 41px height like a small Dropdown, 16px horizontal padding.",
       },
     },
   },
@@ -40,9 +40,9 @@ const meta: Meta<typeof Button> = {
     },
     size: {
       control: { type: "select" },
-      options: ["sm", "md", "lg"],
+      options: ["sm", "md", "lg", "field"],
       description:
-        "Size of the button — lg (16px/32px), md (12px/20px), sm (8px/20px) padding",
+        "Size of the button — lg (16px/32px), md (12px/20px), sm (8px/20px) padding, field (41px height, same as a small Dropdown)",
     },
     disabled: {
       control: { type: "boolean" },
@@ -167,6 +167,10 @@ export const TertiaryMedium: Story = {
 
 export const TertiarySmall: Story = {
   args: { variant: "tertiary", size: "sm", children: "Button" },
+};
+
+export const TertiaryField: Story = {
+  args: { variant: "tertiary", size: "field", children: "Button" },
 };
 
 // ─── Error ──────────────────────────────────────────────────────────────────
@@ -340,6 +344,12 @@ export const LoadingAllSizes: Story = {
           Saving
         </Button>
       </div>
+      <div className="flex items-center gap-4">
+        <span className="w-16 text-sm text-gray-500">Field</span>
+        <Button variant="primary" size="field" isLoading>
+          Saving
+        </Button>
+      </div>
     </div>
   ),
 };
@@ -386,6 +396,12 @@ export const AllSizes: Story = {
       <div className="flex items-center gap-4">
         <span className="w-16 text-sm text-gray-500">Small</span>
         <Button variant="primary" size="sm">
+          Button
+        </Button>
+      </div>
+      <div className="flex items-center gap-4">
+        <span className="w-16 text-sm text-gray-500">Field</span>
+        <Button variant="primary" size="field">
           Button
         </Button>
       </div>
