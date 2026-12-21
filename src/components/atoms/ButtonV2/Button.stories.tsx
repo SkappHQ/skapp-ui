@@ -261,7 +261,7 @@ export const BooleanRatingScale: Story = {
       <div
         role="group"
         aria-label="Rating"
-        className="flex w-[640px] gap-2 p-4"
+        className="flex w-[40rem] gap-2 p-4"
       >
         {[1, 2, 3, 4].map((value) => (
           <Button

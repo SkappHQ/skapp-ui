@@ -176,7 +176,7 @@ const Button: React.FC<ButtonProps> = ({
     <button
       className={`${baseStyles} ${variantStyles} ${sizeStyles} ${className}`}
       disabled={rest?.disabled || isLoading}
-      aria-pressed={variant === "boolean" ? isSelected : undefined}
+      {...(variant === "boolean" && { "aria-pressed": isSelected })}
       {...rest}
     >
       {!isLoading && iconPosition === "start" && iconElement}
