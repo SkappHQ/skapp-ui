@@ -35,7 +35,7 @@ const meta: Meta<typeof Button> = {
   argTypes: {
     variant: {
       control: { type: "select" },
-      options: ["primary", "secondary", "tertiary", "error", "line"],
+      options: ["primary", "secondary", "tertiary", "error", "line", "boolean"],
       description: "The visual style variant of the button",
     },
     size: {
@@ -66,6 +66,10 @@ const meta: Meta<typeof Button> = {
     isLoading: {
       control: { type: "boolean" },
       description: "Shows a spinner and disables the button while loading",
+    },
+    isSelected: {
+      control: { type: "boolean" },
+      description: "On/off state of the boolean variant",
     },
     children: {
       control: { type: "text" },
@@ -177,6 +181,112 @@ export const ErrorMedium: Story = {
 
 export const ErrorSmall: Story = {
   args: { variant: "error", size: "sm", children: "Button" },
+};
+
+// ─── Boolean ────────────────────────────────────────────────────────────────
+
+export const BooleanOff: Story = {
+  args: { variant: "boolean", size: "md", children: "Button" },
+};
+
+export const BooleanOn: Story = {
+  args: {
+    variant: "boolean",
+    size: "md",
+    children: "Button",
+    isSelected: true,
+  },
+};
+
+export const BooleanToggle: Story = {
+  args: { variant: "boolean", size: "md", children: "Button" },
+  render: ({ icon: _icon, isSelected: _isSelected, ...args }) => {
+    const [isSelected, setIsSelected] = React.useState(false);
+    return (
+      <Button
+        {...args}
+        isSelected={isSelected}
+        icon={<ArrowRightIcon />}
+        onClick={() => setIsSelected((prev) => !prev)}
+      />
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const button = canvas.getByRole("button");
+    await expect(button).toHaveAttribute("aria-pressed", "false");
+    await userEvent.click(button);
+    await expect(button).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(button);
+    await expect(button).toHaveAttribute("aria-pressed", "false");
+    await userEvent.unhover(button);
+    button.blur();
+  },
+};
+
+export const BooleanDisabled: Story = {
+  render: () => (
+    <div className="flex items-center gap-4 p-4">
+      <Button variant="boolean" size="md" disabled>
+        Off
+      </Button>
+      <Button variant="boolean" size="md" isSelected disabled>
+        On
+      </Button>
+    </div>
+  ),
+};
+
+export const BooleanAllSizes: Story = {
+  render: () => (
+    <div className="flex flex-col gap-4 p-4">
+      {(["lg", "md", "sm"] as const).map((size) => (
+        <div key={size} className="flex items-center gap-4">
+          <Button variant="boolean" size={size}>
+            Off
+          </Button>
+          <Button variant="boolean" size={size} isSelected>
+            On
+          </Button>
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+export const BooleanRatingScale: Story = {
+  render: () => {
+    const [rating, setRating] = React.useState<number | null>(null);
+    return (
+      <div
+        role="group"
+        aria-label="Rating"
+        className="flex w-[40rem] gap-2 p-4"
+      >
+        {[1, 2, 3, 4].map((value) => (
+          <Button
+            key={value}
+            variant="boolean"
+            size="md"
+            isSelected={rating === value}
+            isFullWidth
+            hasMinWidth={false}
+            onClick={() => setRating(value)}
+          >
+            {value}
+          </Button>
+        ))}
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const options = within(canvas.getByRole("group")).getAllByRole("button");
+    await expect(options).toHaveLength(4);
+    for (const option of options) {
+      await expect(option).toHaveAttribute("aria-pressed", "false");
+    }
+  },
 };
 
 // ─── Disabled ───────────────────────────────────────────────────────────────
@@ -302,6 +412,9 @@ export const AllVariants: Story = {
       </Button>
       <Button variant="line" size="md">
         Line
+      </Button>
+      <Button variant="boolean" size="md" isSelected>
+        Boolean
       </Button>
       <Button variant="primary" size="md" disabled>
         Disabled
