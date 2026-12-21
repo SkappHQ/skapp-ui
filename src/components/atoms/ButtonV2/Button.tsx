@@ -72,8 +72,7 @@ interface ButtonProps
  *  Small  — border-radius: 8px | font: Inter 12px Medium | padding:  8px 20px
  *
  * The `boolean` variant is an on/off toggle button: `isSelected` switches it
- * between Off (white) and On (blue) and sets `aria-pressed`, unless a `role`
- * is passed (for example `radio` with `aria-checked` inside a radiogroup).
+ * between Off (white) and On (blue) and sets `aria-pressed`.
  */
 const Button: React.FC<ButtonProps> = ({
   variant = "primary",
@@ -177,9 +176,7 @@ const Button: React.FC<ButtonProps> = ({
     <button
       className={`${baseStyles} ${variantStyles} ${sizeStyles} ${className}`}
       disabled={rest?.disabled || isLoading}
-      aria-pressed={
-        variant === "boolean" && !rest.role ? isSelected : undefined
-      }
+      aria-pressed={variant === "boolean" ? isSelected : undefined}
       {...rest}
     >
       {!isLoading && iconPosition === "start" && iconElement}

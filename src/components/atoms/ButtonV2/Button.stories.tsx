@@ -259,7 +259,7 @@ export const BooleanRatingScale: Story = {
     const [rating, setRating] = React.useState<number | null>(null);
     return (
       <div
-        role="radiogroup"
+        role="group"
         aria-label="Rating"
         className="flex w-[640px] gap-2 p-4"
       >
@@ -268,8 +268,6 @@ export const BooleanRatingScale: Story = {
             key={value}
             variant="boolean"
             size="md"
-            role="radio"
-            aria-checked={rating === value}
             isSelected={rating === value}
             isFullWidth
             hasMinWidth={false}
@@ -283,11 +281,10 @@ export const BooleanRatingScale: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const options = canvas.getAllByRole("radio");
+    const options = within(canvas.getByRole("group")).getAllByRole("button");
     await expect(options).toHaveLength(4);
     for (const option of options) {
-      await expect(option).toHaveAttribute("aria-checked", "false");
-      await expect(option).not.toHaveAttribute("aria-pressed");
+      await expect(option).toHaveAttribute("aria-pressed", "false");
     }
   },
 };
