@@ -202,7 +202,7 @@ const STATE_STYLES = {
     background: COMMON_STYLES.bgDefault,
     border: COMMON_STYLES.borderDisabled,
     shadow: COMMON_STYLES.shadowBase,
-    input: `${COMMON_STYLES.bgDefault} text-secondary-icon ${COMMON_STYLES.textPlaceholder} cursor-not-allowed`,
+    input: `${COMMON_STYLES.bgDefault} text-secondary-icon ${COMMON_STYLES.textPlaceholder} cursor-not-allowed select-none`,
     autofill: COMMON_STYLES.autofillDisabled,
     label: "text-secondary-icon",
     caption: COMMON_STYLES.textCaption,
