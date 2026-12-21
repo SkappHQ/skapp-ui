@@ -24,6 +24,31 @@ const MIN_WIDTH_BY_SIZE: Record<ButtonSize, string> = {
   sm: "min-w-[100px]",
 };
 
+const RING_FOCUS_STYLES = "focus:outline-none focus:ring-2 focus:ring-inset";
+
+const FOCUS_STYLES_BY_VARIANT: Record<ButtonVariant, string> = {
+  primary: RING_FOCUS_STYLES,
+  secondary: RING_FOCUS_STYLES,
+  tertiary: RING_FOCUS_STYLES,
+  error: RING_FOCUS_STYLES,
+  line: RING_FOCUS_STYLES,
+  boolean: "",
+};
+
+const BOOLEAN_STYLES: Record<
+  "enabled" | "disabled",
+  Record<"off" | "on", string>
+> = {
+  enabled: {
+    off: "bg-white text-black outline-1 outline-secondary-accent outline-offset-[-1px] hover:bg-tertiary-background hover:outline-2 hover:outline-offset-[-2px] focus-visible:bg-tertiary-background focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-secondary-icon cursor-pointer transition-none",
+    on: "bg-primary-background text-primary-text outline-1 outline-primary-accent outline-offset-[-1px] hover:outline-2 hover:outline-offset-[-2px] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary-text cursor-pointer transition-none",
+  },
+  disabled: {
+    off: "bg-tertiary-background text-disabled-text outline-1 outline-secondary-accent outline-offset-[-1px] cursor-not-allowed",
+    on: "bg-primary-background text-primary-text outline-1 outline-primary-accent outline-offset-[-1px] opacity-50 cursor-not-allowed",
+  },
+};
+
 interface ButtonProps
   extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "className"> {
   variant?: ButtonVariant;
@@ -62,11 +87,9 @@ const Button: React.FC<ButtonProps> = ({
   isSelected = false,
   ...rest
 }) => {
-  const baseStyles = `flex items-center justify-center rounded-[8px] transition-[background-color] duration-200 ease-in-out whitespace-nowrap outline-1 ${
-    variant === "boolean"
-      ? ""
-      : "focus:outline-none focus:ring-2 focus:ring-inset"
-  } ${isFullWidth ? "w-full" : ""}`;
+  const baseStyles = `flex items-center justify-center rounded-[8px] transition-[background-color] duration-200 ease-in-out whitespace-nowrap outline-1 ${FOCUS_STYLES_BY_VARIANT[variant]} ${
+    isFullWidth ? "w-full" : ""
+  }`;
 
   const disabledStyles =
     "bg-gray-100 text-disabled-text outline-none cursor-not-allowed";
@@ -74,15 +97,10 @@ const Button: React.FC<ButtonProps> = ({
   let variantStyles = "";
 
   if (variant === "boolean") {
-    if (rest?.disabled || isLoading) {
-      variantStyles = isSelected
-        ? "bg-primary-background text-primary-text outline-1 outline-primary-accent outline-offset-[-1px] opacity-50 cursor-not-allowed"
-        : "bg-tertiary-background text-disabled-text outline-1 outline-secondary-accent outline-offset-[-1px] cursor-not-allowed";
-    } else {
-      variantStyles = isSelected
-        ? "bg-primary-background text-primary-text outline-1 outline-primary-accent outline-offset-[-1px] hover:outline-2 hover:outline-offset-[-2px] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary-text cursor-pointer transition-none"
-        : "bg-white text-black outline-1 outline-secondary-accent outline-offset-[-1px] hover:bg-tertiary-background hover:outline-2 hover:outline-offset-[-2px] focus-visible:bg-tertiary-background focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-secondary-icon cursor-pointer transition-none";
-    }
+    variantStyles =
+      BOOLEAN_STYLES[rest?.disabled || isLoading ? "disabled" : "enabled"][
+        isSelected ? "on" : "off"
+      ];
   } else if (rest?.disabled || isLoading) {
     variantStyles = disabledStyles;
   } else {
