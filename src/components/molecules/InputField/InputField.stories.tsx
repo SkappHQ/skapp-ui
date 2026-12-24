@@ -1,7 +1,7 @@
 import React, { ChangeEvent, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import InputField from "./InputField";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, screen, userEvent, within } from "storybook/test";
 import {
   InfoIcon,
   PlusIcon,
@@ -276,7 +276,7 @@ export const DefaultWithTooltip: Story = {
 
     // Hover to show tooltip
     await userEvent.hover(tooltipButton);
-    const tooltip = await canvas.findByText(args.tooltipContent ?? "");
+    const tooltip = await screen.findByText(args.tooltipContent ?? "");
     await expect(tooltip).toBeVisible();
   },
 };

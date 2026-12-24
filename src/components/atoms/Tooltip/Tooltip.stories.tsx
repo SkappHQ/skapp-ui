@@ -1,6 +1,6 @@
 import React from "react";
 import type { Meta, StoryObj } from "@storybook/react";
-import { expect, fn, userEvent, within, waitFor } from "storybook/test";
+import { expect, fn, screen, userEvent, within, waitFor } from "storybook/test";
 import Tooltip from "./Tooltip";
 import Button from "../Button/Button";
 import { InfoIcon } from "../../../icons";
@@ -69,7 +69,7 @@ export const Default: Story = {
     await userEvent.hover(trigger);
     await waitFor(
       async () => {
-        const tooltip = canvas.getByText("This is a helpful tooltip");
+        const tooltip = screen.getByText("This is a helpful tooltip");
         await expect(tooltip).toBeVisible();
       },
       { timeout: 500 },
@@ -79,7 +79,7 @@ export const Default: Story = {
     await userEvent.unhover(trigger);
     await waitFor(
       async () => {
-        const tooltip = canvas.queryByText("This is a helpful tooltip");
+        const tooltip = screen.queryByText("This is a helpful tooltip");
         await expect(tooltip).not.toBeInTheDocument();
       },
       { timeout: 500 },
@@ -115,7 +115,7 @@ export const WithFocusInteraction: Story = {
 
     await waitFor(
       async () => {
-        const tooltip = canvas.getByText("Focus tooltip content");
+        const tooltip = screen.getByText("Focus tooltip content");
         await expect(tooltip).toBeVisible();
       },
       { timeout: 300 },
@@ -127,7 +127,7 @@ export const WithFocusInteraction: Story = {
 
     await waitFor(
       async () => {
-        const tooltip = canvas.queryByText("Focus tooltip content");
+        const tooltip = screen.queryByText("Focus tooltip content");
         await expect(tooltip).not.toBeInTheDocument();
       },
       { timeout: 300 },
@@ -162,14 +162,14 @@ export const Disabled: Story = {
     await userEvent.hover(trigger);
     await new Promise((resolve) => setTimeout(resolve, 200));
 
-    const tooltip = canvas.queryByText("This tooltip should not appear");
+    const tooltip = screen.queryByText("This tooltip should not appear");
     await expect(tooltip).not.toBeInTheDocument();
 
     // Test that tooltip doesn't appear on focus when disabled
     await userEvent.click(trigger);
     await new Promise((resolve) => setTimeout(resolve, 200));
 
-    const tooltipAfterFocus = canvas.queryByText(
+    const tooltipAfterFocus = screen.queryByText(
       "This tooltip should not appear",
     );
     await expect(tooltipAfterFocus).not.toBeInTheDocument();
@@ -202,13 +202,13 @@ export const WithDelay: Story = {
     await userEvent.hover(trigger);
     await new Promise((resolve) => setTimeout(resolve, 200));
 
-    const tooltipEarly = canvas.queryByText("Delayed tooltip");
+    const tooltipEarly = screen.queryByText("Delayed tooltip");
     await expect(tooltipEarly).not.toBeInTheDocument();
 
     // Test that tooltip appears after delay
     await waitFor(
       async () => {
-        const tooltip = canvas.getByText("Delayed tooltip");
+        const tooltip = screen.getByText("Delayed tooltip");
         await expect(tooltip).toBeVisible();
       },
       { timeout: 800 },
@@ -288,7 +288,7 @@ export const Positions: Story = {
       await userEvent.hover(trigger);
       await waitFor(
         async () => {
-          const tooltip = canvas.getByText(content);
+          const tooltip = screen.getByText(content);
           await expect(tooltip).toBeVisible();
         },
         { timeout: 500 },
@@ -297,7 +297,7 @@ export const Positions: Story = {
       await userEvent.unhover(trigger);
       await waitFor(
         async () => {
-          const tooltip = canvas.queryByText(content);
+          const tooltip = screen.queryByText(content);
           await expect(tooltip).not.toBeInTheDocument();
         },
         { timeout: 500 },
@@ -333,7 +333,7 @@ export const WithButton: Story = {
     await userEvent.hover(button);
     await waitFor(
       async () => {
-        const tooltip = canvas.getByText(
+        const tooltip = screen.getByText(
           "Click this button to perform an action",
         );
         await expect(tooltip).toBeVisible();
@@ -348,7 +348,7 @@ export const WithButton: Story = {
     await userEvent.unhover(button);
     await waitFor(
       async () => {
-        const tooltip = canvas.queryByText(
+        const tooltip = screen.queryByText(
           "Click this button to perform an action",
         );
         await expect(tooltip).not.toBeInTheDocument();
@@ -397,7 +397,7 @@ export const KeyboardNavigation: Story = {
 
     await waitFor(
       async () => {
-        const tooltip = canvas.getByText("First tooltip");
+        const tooltip = screen.getByText("First tooltip");
         await expect(tooltip).toBeVisible();
       },
       { timeout: 500 },
@@ -411,7 +411,7 @@ export const KeyboardNavigation: Story = {
     // First tooltip should disappear
     await waitFor(
       async () => {
-        const firstTooltip = canvas.queryByText("First tooltip");
+        const firstTooltip = screen.queryByText("First tooltip");
         await expect(firstTooltip).not.toBeInTheDocument();
       },
       { timeout: 500 },
@@ -420,7 +420,7 @@ export const KeyboardNavigation: Story = {
     // Second tooltip should appear
     await waitFor(
       async () => {
-        const secondTooltip = canvas.getByText("Second tooltip");
+        const secondTooltip = screen.getByText("Second tooltip");
         await expect(secondTooltip).toBeVisible();
       },
       { timeout: 500 },
@@ -432,7 +432,7 @@ export const KeyboardNavigation: Story = {
 
     await waitFor(
       async () => {
-        const thirdTooltip = canvas.getByText("Third tooltip");
+        const thirdTooltip = screen.getByText("Third tooltip");
         await expect(thirdTooltip).toBeVisible();
       },
       { timeout: 500 },
@@ -473,7 +473,7 @@ export const QuickHoverTest: Story = {
     // Wait for tooltip to appear
     await waitFor(
       async () => {
-        const tooltip = canvas.getByText("Quick hover tooltip");
+        const tooltip = screen.getByText("Quick hover tooltip");
         await expect(tooltip).toBeVisible();
       },
       { timeout: 500 },
@@ -483,7 +483,7 @@ export const QuickHoverTest: Story = {
     await userEvent.unhover(trigger);
     await waitFor(
       async () => {
-        const tooltip = canvas.queryByText("Quick hover tooltip");
+        const tooltip = screen.queryByText("Quick hover tooltip");
         await expect(tooltip).not.toBeInTheDocument();
       },
       { timeout: 500 },
@@ -515,6 +515,32 @@ export const FullWidth: Story = {
           Full-width row
         </div>
       </Tooltip>
+    </div>
+  ),
+};
+
+export const InsideScrollContainer: Story = {
+  args: {
+    content: "Shown in full outside the scrolling list",
+    position: "bottom",
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "The tooltip is drawn on the document body, so a scrolling or clipping parent does not cut it off.",
+      },
+    },
+  },
+  render: (args) => (
+    <div className="p-8">
+      <div className="border-secondary-accent h-10 w-60 overflow-auto rounded-lg border">
+        <Tooltip {...args}>
+          <button type="button" className="body3 h-9 px-4">
+            Row in a short list
+          </button>
+        </Tooltip>
+      </div>
     </div>
   ),
 };
