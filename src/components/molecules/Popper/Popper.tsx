@@ -22,6 +22,8 @@ export type PopperPosition =
   | "top-start"
   | "top";
 
+type PopperSide = "bottom" | "left" | "right" | "top";
+
 type PositionStrategy = "absolute" | "fixed" | "relative" | "sticky";
 
 export interface PopperProps {
@@ -63,13 +65,56 @@ export interface PopperProps {
   disableAutoFocus?: boolean;
   /** Called once the popper is open and positioned, i.e. when its content becomes focusable */
   onOpened?: () => void;
+  /** Show an arrow pointing at the anchor element. Put the border and background in `wrapperClassName`, because the arrow sits on the wrapper's edge (default: false) */
+  hasArrow?: boolean;
 }
 
 interface CalculatedPosition {
   top?: number;
   left?: number;
   transform?: string;
+  side?: PopperSide;
+  arrowShift?: number;
 }
+
+interface ArrowStyles {
+  arrow: string;
+  border: string;
+  background: string;
+}
+
+const ARROW_EDGE_GAP_PX = 12;
+
+const ARROW_STYLES: Record<PopperSide, ArrowStyles> = {
+  top: {
+    arrow: "top-full left-1/2 -translate-x-1/2",
+    border:
+      "border-l-transparent border-r-transparent border-b-transparent border-t-gray-400",
+    background:
+      "border-l-transparent border-r-transparent border-b-transparent border-t-white top-0 left-1/2 -translate-x-1/2",
+  },
+  bottom: {
+    arrow: "bottom-full left-1/2 -translate-x-1/2",
+    border:
+      "border-l-transparent border-r-transparent border-t-transparent border-b-gray-400",
+    background:
+      "border-l-transparent border-r-transparent border-t-transparent border-b-white bottom-0 left-1/2 -translate-x-1/2",
+  },
+  left: {
+    arrow: "left-full top-1/2 -translate-y-1/2",
+    border:
+      "border-t-transparent border-b-transparent border-r-transparent border-l-gray-400",
+    background:
+      "border-t-transparent border-b-transparent border-r-transparent border-l-white left-0 top-1/2 -translate-y-1/2",
+  },
+  right: {
+    arrow: "right-full top-1/2 -translate-y-1/2",
+    border:
+      "border-t-transparent border-b-transparent border-l-transparent border-r-gray-400",
+    background:
+      "border-t-transparent border-b-transparent border-l-transparent border-r-white right-0 top-1/2 -translate-y-1/2",
+  },
+};
 
 const Popper = ({
   anchorEl,
@@ -91,6 +136,7 @@ const Popper = ({
   positionStrategy = "absolute",
   disableAutoFocus = false,
   onOpened,
+  hasArrow = false,
 }: PopperProps): JSX.Element | null => {
   const popperRef = useRef<HTMLDivElement>(null);
   const previousActiveElement = useRef<Element | null>(null);
@@ -114,7 +160,10 @@ const Popper = ({
     const scrollX = -parentRect.left;
     const pos: CalculatedPosition = {};
 
-    const [placement, alignment] = position.split("-") as [string, string?];
+    const [placement, alignment] = position.split("-") as [PopperSide, string?];
+    const isSidePlacement = placement === "left" || placement === "right";
+    const isFixedCentered = isFixed && !alignment;
+    pos.side = placement;
 
     switch (placement) {
       case "bottom":
@@ -163,12 +212,47 @@ const Popper = ({
         break;
     }
 
+    if (
+      isFixedCentered &&
+      typeof pos.left === "number" &&
+      typeof pos.top === "number"
+    ) {
+      delete pos.transform;
+      if (isSidePlacement) {
+        pos.top -= popperRect.height / 2;
+      } else {
+        pos.left -= popperRect.width / 2;
+      }
+    }
+
     const boundaryWidth = isFixed
       ? window.innerWidth
       : document.documentElement.scrollWidth;
     const boundaryOffsetX = isFixed ? scrollX : 0;
 
-    if (isFlip && popperRect.height > 0 && pos.top !== undefined) {
+    if (isFixedCentered && isSidePlacement && typeof pos.top === "number") {
+      const spaceLeft = anchorRect.left;
+      const spaceRight = window.innerWidth - anchorRect.right;
+      const requiredSpace = popperRect.width + offset;
+
+      const chosenSpace = placement === "left" ? spaceLeft : spaceRight;
+
+      if (isFlip && chosenSpace < requiredSpace) {
+        pos.side = spaceLeft > spaceRight ? "left" : "right";
+      }
+
+      pos.left =
+        pos.side === "left"
+          ? anchorRect.left - requiredSpace + scrollX
+          : anchorRect.right + offset + scrollX;
+      pos.top = Math.max(
+        Math.min(
+          pos.top,
+          window.innerHeight - popperRect.height - viewportPadding + scrollY,
+        ),
+        viewportPadding + scrollY,
+      );
+    } else if (isFlip && popperRect.height > 0 && pos.top !== undefined) {
       const boundaryHeight = isFixed
         ? window.innerHeight
         : document.documentElement.scrollHeight;
@@ -176,8 +260,10 @@ const Popper = ({
 
       if (boundaryTop < 0) {
         pos.top = anchorRect.bottom + offset + scrollY;
+        if (!isSidePlacement) pos.side = "bottom";
       } else if (boundaryTop + popperRect.height > boundaryHeight) {
         pos.top = anchorRect.top - popperRect.height - offset + scrollY;
+        if (!isSidePlacement) pos.side = "top";
       }
     }
 
@@ -192,8 +278,39 @@ const Popper = ({
       }
     }
 
+    if (
+      hasArrow &&
+      typeof pos.left === "number" &&
+      typeof pos.top === "number"
+    ) {
+      const popperSize = isSidePlacement ? popperRect.height : popperRect.width;
+      const popperStart = isSidePlacement
+        ? pos.top - scrollY
+        : pos.left - scrollX;
+      const popperCenter = pos.transform
+        ? popperStart
+        : popperStart + popperSize / 2;
+      const anchorCenter = isSidePlacement
+        ? anchorRect.top + anchorRect.height / 2
+        : anchorRect.left + anchorRect.width / 2;
+      const maxShift = Math.max(popperSize / 2 - ARROW_EDGE_GAP_PX, 0);
+
+      pos.arrowShift = Math.max(
+        Math.min(anchorCenter - popperCenter, maxShift),
+        -maxShift,
+      );
+    }
+
     return pos;
-  }, [anchorEl, position, isFlip, offset, viewportPadding, positionStrategy]);
+  }, [
+    anchorEl,
+    position,
+    isFlip,
+    offset,
+    viewportPadding,
+    positionStrategy,
+    hasArrow,
+  ]);
 
   useEffect(() => {
     if (open && anchorEl) {
@@ -294,6 +411,12 @@ const Popper = ({
     popperTabIndex = 0;
   }
 
+  const { side, arrowShift } = popperPosition;
+  const arrowShiftStyle =
+    side === "left" || side === "right"
+      ? { marginTop: arrowShift }
+      : { marginLeft: arrowShift };
+
   return (
     <div
       ref={popperRef}
@@ -333,6 +456,18 @@ const Popper = ({
       >
         {children}
       </div>
+      {hasArrow && side && (
+        <div
+          className={`absolute ${ARROW_STYLES[side].arrow}`}
+          style={arrowShiftStyle}
+          aria-hidden="true"
+        >
+          <div className={`h-0 w-0 border-4 ${ARROW_STYLES[side].border}`} />
+          <div
+            className={`absolute h-0 w-0 border-[3px] ${ARROW_STYLES[side].background}`}
+          />
+        </div>
+      )}
     </div>
   );
 };
