@@ -496,12 +496,15 @@ const AutoCompleteDropdown: React.FC<AutoCompleteDropdownProps> = ({
             className={`focus-within:bg-primary-background inline-flex items-center justify-start gap-2.5 self-stretch rounded-lg p-2 ${
               isDisabled
                 ? "cursor-not-allowed opacity-50"
-                : "hover:bg-secondary-background"
+                : "hover:bg-secondary-background cursor-pointer"
             } ${isHighlighted ? "bg-primary-background" : ""}`}
-            onClick={(e) => e.stopPropagation()}
+            onClick={(e) => handleItemClick(item, e)}
             tabIndex={-1}
             onKeyDown={(e) => {
-              if (e.key === "Escape") {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                handleItemClick(item);
+              } else if (e.key === "Escape") {
                 e.preventDefault();
                 // Return focus to input
                 const inputElement =
@@ -517,7 +520,6 @@ const AutoCompleteDropdown: React.FC<AutoCompleteDropdownProps> = ({
               checked={item.isSelected || false}
               disabled={isDisabled}
               ariaLabel={item.ariaLabel}
-              onChange={() => handleItemClick(item)}
             />
             <div className="flex-1">{item.content}</div>
           </div>
