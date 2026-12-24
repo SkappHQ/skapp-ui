@@ -13,7 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
-- `Tooltip`: a scrolling parent no longer cuts it off or gains a scrollbar. It closes when the page or a parent scrolls.
+- `Tooltip`: a scrolling parent no longer cuts it off or gains a scrollbar. It closes when the page or a parent scrolls, or the window is resized.
 
 ## [1.0.2] - 2026-12-17
 

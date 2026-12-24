@@ -127,11 +127,17 @@ const Tooltip: React.FC<TooltipProps> = ({
   useEffect(() => {
     if (!isVisible) return;
     window.addEventListener("scroll", hideTooltip, true);
-    return () => window.removeEventListener("scroll", hideTooltip, true);
-  }, [isVisible, hideTooltip]);
+    window.addEventListener("resize", hideTooltip);
+    return () => {
+      window.removeEventListener("scroll", hideTooltip, true);
+      window.removeEventListener("resize", hideTooltip);
+    };
+  }, [isVisible]);
 
   const placeOverTrigger = useCallback((box: HTMLDivElement | null) => {
     if (!box || !triggerRef.current) return;
+    box.style.left = "";
+    box.style.top = "";
     const origin = box.getBoundingClientRect();
     const trigger = triggerRef.current.getBoundingClientRect();
     box.style.left = `${trigger.left - origin.left}px`;
