@@ -124,6 +124,28 @@ const Tooltip: React.FC<TooltipProps> = ({
     };
   }, []);
 
+  useEffect(() => {
+    if (!isVisible) return;
+    window.addEventListener("scroll", hideTooltip, true);
+    window.addEventListener("resize", hideTooltip);
+    return () => {
+      window.removeEventListener("scroll", hideTooltip, true);
+      window.removeEventListener("resize", hideTooltip);
+    };
+  }, [isVisible]);
+
+  const placeOverTrigger = useCallback((box: HTMLDivElement | null) => {
+    if (!box || !triggerRef.current) return;
+    box.style.left = "";
+    box.style.top = "";
+    const origin = box.getBoundingClientRect();
+    const trigger = triggerRef.current.getBoundingClientRect();
+    box.style.left = `${trigger.left - origin.left}px`;
+    box.style.top = `${trigger.top - origin.top}px`;
+    box.style.width = `${trigger.width}px`;
+    box.style.height = `${trigger.height}px`;
+  }, []);
+
   // Memoize tooltip styles
   const tooltipStyles = useMemo(
     () => ({
@@ -154,21 +176,28 @@ const Tooltip: React.FC<TooltipProps> = ({
 
       {isVisible && (
         <div
-          ref={tooltipRef}
-          id={tooltipId}
-          role="tooltip"
-          className={`absolute z-50 rounded-lg border border-gray-400 bg-white px-3 py-2 text-xs font-normal whitespace-normal text-gray-700 shadow-lg ${positionConfig.tooltip} ${className}`}
-          style={tooltipStyles}
+          ref={placeOverTrigger}
+          className="pointer-events-none fixed top-0 left-0 z-50"
         >
-          {content}
           <div
-            className={`absolute ${positionConfig.arrow}`}
-            aria-hidden="true"
+            ref={tooltipRef}
+            id={tooltipId}
+            role="tooltip"
+            className={`absolute rounded-lg border border-gray-400 bg-white px-3 py-2 text-xs font-normal whitespace-normal text-gray-700 shadow-lg ${positionConfig.tooltip} ${className}`}
+            style={tooltipStyles}
           >
-            <div className={`h-0 w-0 border-4 ${positionConfig.arrowBorder}`} />
+            {content}
             <div
-              className={`absolute h-0 w-0 border-[3px] ${positionConfig.arrowBackground}`}
-            />
+              className={`absolute ${positionConfig.arrow}`}
+              aria-hidden="true"
+            >
+              <div
+                className={`h-0 w-0 border-4 ${positionConfig.arrowBorder}`}
+              />
+              <div
+                className={`absolute h-0 w-0 border-[3px] ${positionConfig.arrowBackground}`}
+              />
+            </div>
           </div>
         </div>
       )}
