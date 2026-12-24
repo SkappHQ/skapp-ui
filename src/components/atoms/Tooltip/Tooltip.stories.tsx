@@ -518,28 +518,3 @@ export const FullWidth: Story = {
     </div>
   ),
 };
-
-export const InsideScrollContainer: Story = {
-  args: {
-    content: "Shown in full outside the scrolling list",
-    position: "bottom",
-  },
-  parameters: {
-    docs: {
-      description: {
-        story: "A scrolling parent does not cut the tooltip off.",
-      },
-    },
-  },
-  render: (args) => (
-    <div className="p-8">
-      <div className="border-secondary-accent h-10 w-60 overflow-auto rounded-lg border">
-        <Tooltip {...args}>
-          <button type="button" className="body3 h-9 px-4">
-            Row in a short list
-          </button>
-        </Tooltip>
-      </div>
-    </div>
-  ),
-};

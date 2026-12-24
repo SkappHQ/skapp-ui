@@ -57,11 +57,6 @@ const meta: Meta<typeof Popper> = {
       description:
         "Called once the popper is open and positioned, i.e. when its content becomes focusable",
     },
-    hasArrow: {
-      control: { type: "boolean" },
-      description:
-        "Show an arrow pointing at the anchor element. Put the border and background in `wrapperClassName`",
-    },
   },
 };
 
@@ -335,44 +330,6 @@ export const FlipComparison: Story = {
       description: {
         story:
           "Side-by-side comparison of isFlip behavior. The left popper (isFlip=true) will automatically reposition to stay within the viewport, while the right one (isFlip=false) maintains its position even if it overflows.",
-      },
-    },
-  },
-};
-
-const WithArrowWrapper = () => {
-  const [anchorEl, setAnchorEl] = useState<HTMLDivElement | null>(null);
-
-  return (
-    <div className="p-16">
-      <div ref={setAnchorEl} className="body3 inline-block">
-        Anchor
-      </div>
-      <Popper
-        anchorEl={anchorEl}
-        open
-        id="popper-with-arrow"
-        position="right"
-        positionStrategy="fixed"
-        ariaRole="tooltip"
-        isFlip
-        disableAutoFocus
-        hasArrow
-        wrapperClassName="body3 border-secondary-accent rounded-lg border bg-white px-3 py-2"
-      >
-        Points at the anchor
-      </Popper>
-    </div>
-  );
-};
-
-export const WithArrow: Story = {
-  render: () => <WithArrowWrapper />,
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "The arrow follows the anchor when the popper flips or is moved to stay inside the viewport.",
       },
     },
   },
