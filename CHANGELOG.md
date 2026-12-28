@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
-- `InputField`: the value of a disabled field can no longer be selected.
+- `InputField` (and every component built on it, such as `PasswordInputField`, `SearchInputField`, `SingleDateField` and the number field of `ContactNumberInput`): the value of a disabled field can no longer be selected. For a display-only value that should stay copyable, use `readOnly` instead of `disabled`.
 
 ## [1.0.2] - 2026-12-17
 
