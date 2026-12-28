@@ -93,6 +93,7 @@ const Tooltip: React.FC<TooltipProps> = ({
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const tooltipRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLDivElement>(null);
+  const boxRef = useRef<HTMLDivElement | null>(null);
   const generatedId = useId();
   const tooltipId = id || `tooltip-${generatedId}`;
 
@@ -124,17 +125,8 @@ const Tooltip: React.FC<TooltipProps> = ({
     };
   }, []);
 
-  useEffect(() => {
-    if (!isVisible) return;
-    window.addEventListener("scroll", hideTooltip, true);
-    window.addEventListener("resize", hideTooltip);
-    return () => {
-      window.removeEventListener("scroll", hideTooltip, true);
-      window.removeEventListener("resize", hideTooltip);
-    };
-  }, [isVisible]);
-
   const placeOverTrigger = useCallback((box: HTMLDivElement | null) => {
+    boxRef.current = box;
     if (!box || !triggerRef.current) return;
     box.style.left = "";
     box.style.top = "";
@@ -145,6 +137,32 @@ const Tooltip: React.FC<TooltipProps> = ({
     box.style.width = `${trigger.width}px`;
     box.style.height = `${trigger.height}px`;
   }, []);
+
+  useEffect(() => {
+    if (!isVisible || !triggerRef.current) return;
+
+    const handleScroll = (): void => placeOverTrigger(boxRef.current);
+    window.addEventListener("scroll", handleScroll, true);
+    window.addEventListener("resize", hideTooltip);
+
+    let visibilityObserver: IntersectionObserver | null = null;
+    if ("IntersectionObserver" in window) {
+      visibilityObserver = new IntersectionObserver((entries) => {
+        const latestEntry = entries[entries.length - 1];
+        if (!boxRef.current) return;
+        boxRef.current.style.visibility = latestEntry.isIntersecting
+          ? "visible"
+          : "hidden";
+      });
+      visibilityObserver.observe(triggerRef.current);
+    }
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll, true);
+      window.removeEventListener("resize", hideTooltip);
+      visibilityObserver?.disconnect();
+    };
+  }, [isVisible]);
 
   // Memoize tooltip styles
   const tooltipStyles = useMemo(
