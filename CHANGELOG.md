@@ -11,6 +11,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `ButtonV2`: new `field` size, 41px high like a small `Dropdown`, for buttons that sit next to form fields.
 - `ButtonV2`: `boolean` variant, an on/off toggle button. `isSelected` switches it between Off (white with a grey border) and On (blue) and sets `aria-pressed`. Hover and keyboard focus thicken the border to 2px; focus is not shown after a mouse click. Disabled keeps the Off or On look: Off turns grey and On fades to 50% opacity.
 
+### Fixed
+
+- `AutoCompleteDropdown`: in multi-select mode, clicking anywhere on an option row selects or unselects it, not only the checkbox.
+
 ## [1.0.2] - 2026-12-17
 
 ### Added
