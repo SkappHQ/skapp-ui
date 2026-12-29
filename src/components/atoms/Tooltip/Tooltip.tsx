@@ -93,7 +93,7 @@ const Tooltip: React.FC<TooltipProps> = ({
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const tooltipRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLDivElement>(null);
-  const boxRef = useRef<HTMLDivElement | null>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
   const generatedId = useId();
   const tooltipId = id || `tooltip-${generatedId}`;
 
@@ -138,31 +138,37 @@ const Tooltip: React.FC<TooltipProps> = ({
     box.style.height = `${trigger.height}px`;
   }, []);
 
+  const handleReposition = useCallback((): void => {
+    placeOverTrigger(boxRef.current);
+  }, [placeOverTrigger]);
+
+  const handleTriggerVisibility = useCallback(
+    (entries: IntersectionObserverEntry[]): void => {
+      if (!boxRef.current) return;
+      const latestEntry = entries[entries.length - 1];
+      boxRef.current.style.visibility = latestEntry.isIntersecting
+        ? "visible"
+        : "hidden";
+    },
+    [],
+  );
+
   useEffect(() => {
     if (!isVisible || !triggerRef.current) return;
 
-    const handleScroll = (): void => placeOverTrigger(boxRef.current);
-    window.addEventListener("scroll", handleScroll, true);
-    window.addEventListener("resize", hideTooltip);
-
-    let visibilityObserver: IntersectionObserver | null = null;
-    if ("IntersectionObserver" in window) {
-      visibilityObserver = new IntersectionObserver((entries) => {
-        const latestEntry = entries[entries.length - 1];
-        if (!boxRef.current) return;
-        boxRef.current.style.visibility = latestEntry.isIntersecting
-          ? "visible"
-          : "hidden";
-      });
-      visibilityObserver.observe(triggerRef.current);
-    }
+    window.addEventListener("scroll", handleReposition, true);
+    window.addEventListener("resize", handleReposition);
+    const visibilityObserver = new IntersectionObserver(
+      handleTriggerVisibility,
+    );
+    visibilityObserver.observe(triggerRef.current);
 
     return () => {
-      window.removeEventListener("scroll", handleScroll, true);
-      window.removeEventListener("resize", hideTooltip);
-      visibilityObserver?.disconnect();
+      window.removeEventListener("scroll", handleReposition, true);
+      window.removeEventListener("resize", handleReposition);
+      visibilityObserver.disconnect();
     };
-  }, [isVisible]);
+  }, [isVisible, handleReposition, handleTriggerVisibility]);
 
   // Memoize tooltip styles
   const tooltipStyles = useMemo(

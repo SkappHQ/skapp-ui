@@ -13,7 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
-- `Tooltip`: a scrolling parent no longer cuts it off or gains a scrollbar. It follows its trigger when the page or a parent scrolls, is hidden while the trigger is scrolled out of view, and closes when the window is resized.
+- `Tooltip`: a scrolling parent no longer cuts it off or gains a scrollbar. It follows its trigger when the page or a parent scrolls or the window is resized, and is hidden while the trigger is scrolled out of view.
 - `AutoCompleteDropdown`: in multi-select mode, clicking anywhere on an option row selects or unselects it, not only the checkbox.
 
 ## [1.0.2] - 2026-12-17
