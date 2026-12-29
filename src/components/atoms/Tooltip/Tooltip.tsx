@@ -138,20 +138,17 @@ const Tooltip: React.FC<TooltipProps> = ({
     box.style.height = `${trigger.height}px`;
   }, []);
 
-  const handleReposition = useCallback((): void => {
-    placeOverTrigger(boxRef.current);
-  }, [placeOverTrigger]);
+  const handleReposition = (): void => placeOverTrigger(boxRef.current);
 
-  const handleTriggerVisibility = useCallback(
-    (entries: IntersectionObserverEntry[]): void => {
-      if (!boxRef.current) return;
-      const latestEntry = entries[entries.length - 1];
-      boxRef.current.style.visibility = latestEntry.isIntersecting
-        ? "visible"
-        : "hidden";
-    },
-    [],
-  );
+  const handleTriggerVisibility = (
+    entries: IntersectionObserverEntry[],
+  ): void => {
+    if (!boxRef.current) return;
+    const latestEntry = entries[entries.length - 1];
+    boxRef.current.style.visibility = latestEntry.isIntersecting
+      ? "visible"
+      : "hidden";
+  };
 
   useEffect(() => {
     if (!isVisible || !triggerRef.current) return;
@@ -168,7 +165,7 @@ const Tooltip: React.FC<TooltipProps> = ({
       window.removeEventListener("resize", handleReposition);
       visibilityObserver.disconnect();
     };
-  }, [isVisible, handleReposition, handleTriggerVisibility]);
+  }, [isVisible]);
 
   // Memoize tooltip styles
   const tooltipStyles = useMemo(
