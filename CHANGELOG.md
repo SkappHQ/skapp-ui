@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.0.3] - 2026-12-29
+
 ### Changed
 
 - `InputField` (and every component built on it, such as `PasswordInputField`, `SearchInputField`, `SingleDateField` and the number field of `ContactNumberInput`): the value of a disabled field can no longer be selected. For a display-only value that should stay copyable, use `readOnly` instead of `disabled`.
@@ -62,6 +64,7 @@ Earlier versions were published privately as `@rootcodelabs/skapp-ui`. To move t
 
 Check the entries marked **breaking** under Changed before you upgrade.
 
-[Unreleased]: https://github.com/SkappHQ/skapp-ui/compare/v1.0.2...develop
+[Unreleased]: https://github.com/SkappHQ/skapp-ui/compare/v1.0.3...develop
+[1.0.3]: https://github.com/SkappHQ/skapp-ui/compare/v1.0.2...v1.0.3
 [1.0.2]: https://github.com/SkappHQ/skapp-ui/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/SkappHQ/skapp-ui/releases/tag/v1.0.1
