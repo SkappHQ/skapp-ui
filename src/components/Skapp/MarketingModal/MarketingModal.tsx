@@ -15,7 +15,8 @@ type MarketingModalSize = "small" | "large";
  * Where the stage (animation or image) sits.
  * - `topStage`: stage above the caption (small and large)
  * - `sideStage`: stage beside the caption (large only)
- * - `fullBleedStage`: stage fills the modal, caption on a dark gradient (large only)
+ * - `fullBleedStage`: stage fills the modal, caption on a dark gradient (large only).
+ *   The close button is black with no background, so the stage needs a light top-right corner
  * - `textOnly`: no stage (small only)
  *
  * A slide without a `stage` always renders the text-only layout.
