@@ -61,6 +61,12 @@ interface MarketingModalCaptionText {
   body: string;
 }
 
+/** Layout classes for the full-bleed caption row and its text. */
+interface MarketingModalFullBleedCaptionLayout {
+  container: string;
+  text: string;
+}
+
 /**
  * Props for MarketingModal. More than one slide switches to Carousel mode, which adds
  * pagination dots and a Next button; the last slide shows `primaryButton`, or no
@@ -150,7 +156,7 @@ const FULL_BLEED_CAPTION_PADDING = "px-8 pt-6 pb-13.5";
 /** Full-bleed caption: actions sit beside the text, or below it in a carousel. */
 const FULL_BLEED_CAPTION_LAYOUT: Record<
   "single" | "carousel",
-  { container: string; text: string }
+  MarketingModalFullBleedCaptionLayout
 > = {
   single: {
     container: "md:flex-row md:items-end",
