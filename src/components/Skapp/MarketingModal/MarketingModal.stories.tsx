@@ -249,7 +249,7 @@ export const BlurBackdrop: Story = {
 /**
  * Every user-facing string comes from `labels`, so screen readers announce the
  * consumer's translation: the close button, the pagination group and each dot.
- * Tab moves through the close button, the primary button and the dots; Escape
+ * Tab moves through the close button, the dots and the primary button; Escape
  * closes the modal; slide changes are announced through a polite live region.
  */
 export const Accessibility: Story = {

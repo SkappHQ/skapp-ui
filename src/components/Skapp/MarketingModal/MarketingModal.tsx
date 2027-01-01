@@ -15,7 +15,8 @@ type MarketingModalSize = "small" | "large";
  * Where the stage (animation or image) sits.
  * - `topStage`: stage above the caption (small and large)
  * - `sideStage`: stage beside the caption (large only)
- * - `fullBleedStage`: stage fills the modal, caption on a dark gradient (large only)
+ * - `fullBleedStage`: stage fills the modal, caption on a dark gradient (large only).
+ *   The close button is black with no background, so the stage needs a light top-right corner
  * - `textOnly`: no stage (small only)
  *
  * A slide without a `stage` always renders the text-only layout.
@@ -58,6 +59,12 @@ interface MarketingModalLabels {
 interface MarketingModalCaptionText {
   title: string;
   body: string;
+}
+
+/** Layout classes for the full-bleed caption row and its text. */
+interface MarketingModalFullBleedCaptionLayout {
+  container: string;
+  text: string;
 }
 
 /**
@@ -115,9 +122,10 @@ const CAROUSEL_FOOTER_MIN_HEIGHT: Record<MarketingModalSize, string> = {
   small: "min-h-11",
 };
 
+/** Offsets are set for the close icon's cropped viewBox; update together. */
 const CLOSE_BUTTON_POSITION: Record<MarketingModalSize, string> = {
-  large: "top-5 right-5",
-  small: "top-3 right-3",
+  large: "top-4.5 right-4.5",
+  small: "top-2.5 right-2.5",
 };
 
 /** Caption text on a light surface, or on the full-bleed scrim. */
@@ -143,9 +151,18 @@ const PAGINATION_DOT: Record<"active" | "inactive", string> = {
   inactive: "bg-secondary-accent w-2 group-hover:bg-secondary-icon",
 };
 
-const PAGINATION_POSITION: Record<"withActions" | "withoutActions", string> = {
-  withActions: "",
-  withoutActions: "ml-auto",
+const FULL_BLEED_CAPTION_PADDING = "px-8 pt-6 pb-13.5";
+
+/** Full-bleed caption: actions sit beside the text, or below it in a carousel. */
+const FULL_BLEED_CAPTION_LAYOUT: Record<
+  "single" | "carousel",
+  MarketingModalFullBleedCaptionLayout
+> = {
+  single: {
+    container: "md:flex-row md:items-end",
+    text: "min-w-0 md:flex-1",
+  },
+  carousel: { container: "", text: "" },
 };
 
 const STAGE_CONTAINER =
@@ -208,6 +225,8 @@ const MarketingModal: React.FC<MarketingModalProps> = ({
     : "textOnly";
   const isFullBleed = layoutVariant === "fullBleedStage";
   const captionPadding = CAPTION_PADDING[size];
+  const fullBleedCaptionLayout =
+    FULL_BLEED_CAPTION_LAYOUT[isCarousel ? "carousel" : "single"];
   const textColors = CAPTION_TEXT[isFullBleed ? "onScrim" : "onSurface"];
   const captionGap =
     CAPTION_GAP[layoutVariant === "sideStage" ? "sideStage" : "default"];
@@ -262,8 +281,8 @@ const MarketingModal: React.FC<MarketingModalProps> = ({
       {slide.tag && (
         <Badge
           size="sm"
-          backgroundColor="bg-semantic-amber-background"
-          textColor="text-semantic-amber-text"
+          backgroundColor="bg-semantic-purple-background"
+          textColor="text-semantic-purple-text"
           className="whitespace-nowrap"
         >
           {slide.tag}
@@ -294,11 +313,20 @@ const MarketingModal: React.FC<MarketingModalProps> = ({
     </div>
   );
 
-  // When `primaryButton` is set, the primary button stays the first child of the same
-  // wrapper on every slide, so React keeps its DOM node (and keyboard focus) when Next
-  // turns into the last slide's action. Without it, focus moves to the active dot.
+  // The secondary button never renders in a carousel, so with `primaryButton` set the
+  // primary button stays this wrapper's only child on every slide and React keeps its DOM
+  // node (and keyboard focus) when Next turns into the last slide's action. Without
+  // `primaryButton`, focus moves to the active dot.
   const actions = hasActions && (
-    <div className="flex flex-wrap items-center gap-3">
+    <div className="ml-auto flex flex-wrap items-center justify-end gap-3">
+      {visibleSecondaryButton && (
+        <ButtonV2
+          variant="tertiary"
+          size={buttonSize}
+          hasMinWidth={false}
+          {...visibleSecondaryButton}
+        />
+      )}
       {primaryButtonProps && (
         <ButtonV2
           variant="primary"
@@ -308,29 +336,14 @@ const MarketingModal: React.FC<MarketingModalProps> = ({
           {...primaryButtonProps}
         />
       )}
-      {visibleSecondaryButton && (
-        <ButtonV2
-          variant="tertiary"
-          size={buttonSize}
-          hasMinWidth={false}
-          {...visibleSecondaryButton}
-        />
-      )}
     </div>
   );
 
   const footer = isCarousel ? (
     <div
-      className={`flex w-full flex-wrap items-center justify-between gap-3 ${CAROUSEL_FOOTER_MIN_HEIGHT[size]}`}
+      className={`flex w-full flex-wrap items-end gap-3 ${CAROUSEL_FOOTER_MIN_HEIGHT[size]}`}
     >
-      {actions}
-      <div
-        className={`flex items-center ${
-          PAGINATION_POSITION[hasActions ? "withActions" : "withoutActions"]
-        }`}
-        role="group"
-        aria-label={labels.slides}
-      >
+      <div className="flex" role="group" aria-label={labels.slides}>
         {slides.map((dotSlide, index) => {
           const isActive = index === currentIndex;
           return (
@@ -343,7 +356,7 @@ const MarketingModal: React.FC<MarketingModalProps> = ({
               aria-current={isActive ? "step" : undefined}
               aria-label={labels.goToSlide(index + 1, dotSlide.title)}
               onClick={() => goToSlide(index)}
-              className="group flex min-h-6 min-w-6 cursor-pointer items-center justify-center focus:outline-none"
+              className="group flex min-h-6 min-w-6 cursor-pointer items-end justify-center focus:outline-none"
             >
               <span
                 aria-hidden="true"
@@ -355,6 +368,7 @@ const MarketingModal: React.FC<MarketingModalProps> = ({
           );
         })}
       </div>
+      {actions}
     </div>
   ) : (
     actions
@@ -395,9 +409,9 @@ const MarketingModal: React.FC<MarketingModalProps> = ({
               aria-hidden="true"
             />
             <div
-              className={`relative flex w-full flex-col items-start gap-3 ${captionPadding}`}
+              className={`relative flex w-full flex-col gap-3 ${FULL_BLEED_CAPTION_PADDING} ${fullBleedCaptionLayout.container}`}
             >
-              {caption}
+              <div className={fullBleedCaptionLayout.text}>{caption}</div>
               {footer}
             </div>
           </div>
@@ -439,9 +453,9 @@ const MarketingModal: React.FC<MarketingModalProps> = ({
       {isCloseButtonVisible && (
         <div className={`absolute z-10 ${CLOSE_BUTTON_POSITION[size]}`}>
           <IconButton
-            icon={<CloseIcon className="text-black" />}
+            icon={<CloseIcon className="text-black" viewBox="4 4 16 16" />}
             shape="rounded"
-            variant={isFullBleed ? "default" : "no-background"}
+            variant="no-background"
             onClick={onClose}
             aria-label={labels.close}
           />
