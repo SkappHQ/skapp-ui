@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
-- `MarketingModal`: the action buttons now sit at the bottom right with the secondary button before the primary one, and the carousel dots sit at the bottom left. On the large full-bleed layout a single slide shows its buttons beside the text. The tag is purple instead of amber, and the close button has no background on any layout.
+- `MarketingModal`: the action buttons now sit at the bottom right with the secondary button before the primary one, and the carousel dots sit at the bottom left. On the large full-bleed layout a single slide shows its buttons beside the text. The tag is purple instead of amber, and the close button has no background on any layout. The DOM and Tab order follow the new positions: the secondary button comes before the primary one, and the carousel dots come before the primary button, so check any tests that rely on the old order.
 
 ## [1.0.3] - 2026-12-29
 

@@ -115,6 +115,7 @@ const CAROUSEL_FOOTER_MIN_HEIGHT: Record<MarketingModalSize, string> = {
   small: "min-h-11",
 };
 
+/** Offsets are set for the close icon's cropped viewBox; update together. */
 const CLOSE_BUTTON_POSITION: Record<MarketingModalSize, string> = {
   large: "top-4.5 right-4.5",
   small: "top-2.5 right-2.5",
@@ -143,10 +144,18 @@ const PAGINATION_DOT: Record<"active" | "inactive", string> = {
   inactive: "bg-secondary-accent w-2 group-hover:bg-secondary-icon",
 };
 
+const FULL_BLEED_CAPTION_PADDING = "px-8 pt-6 pb-13.5";
+
 /** Full-bleed caption: actions sit beside the text, or below it in a carousel. */
-const FULL_BLEED_CAPTION_LAYOUT: Record<"single" | "carousel", string> = {
-  single: "md:flex-row md:items-end",
-  carousel: "",
+const FULL_BLEED_CAPTION_LAYOUT: Record<
+  "single" | "carousel",
+  { container: string; text: string }
+> = {
+  single: {
+    container: "md:flex-row md:items-end",
+    text: "min-w-0 md:flex-1",
+  },
+  carousel: { container: "", text: "" },
 };
 
 const STAGE_CONTAINER =
@@ -209,6 +218,8 @@ const MarketingModal: React.FC<MarketingModalProps> = ({
     : "textOnly";
   const isFullBleed = layoutVariant === "fullBleedStage";
   const captionPadding = CAPTION_PADDING[size];
+  const fullBleedCaptionLayout =
+    FULL_BLEED_CAPTION_LAYOUT[isCarousel ? "carousel" : "single"];
   const textColors = CAPTION_TEXT[isFullBleed ? "onScrim" : "onSurface"];
   const captionGap =
     CAPTION_GAP[layoutVariant === "sideStage" ? "sideStage" : "default"];
@@ -295,9 +306,10 @@ const MarketingModal: React.FC<MarketingModalProps> = ({
     </div>
   );
 
-  // When `primaryButton` is set, the primary button keeps the same position in the same
-  // wrapper on every slide, so React keeps its DOM node (and keyboard focus) when Next
-  // turns into the last slide's action. Without it, focus moves to the active dot.
+  // The secondary button never renders in a carousel, so with `primaryButton` set the
+  // primary button stays this wrapper's only child on every slide and React keeps its DOM
+  // node (and keyboard focus) when Next turns into the last slide's action. Without
+  // `primaryButton`, focus moves to the active dot.
   const actions = hasActions && (
     <div className="ml-auto flex flex-wrap items-center justify-end gap-3">
       {visibleSecondaryButton && (
@@ -381,7 +393,7 @@ const MarketingModal: React.FC<MarketingModalProps> = ({
 
       case "fullBleedStage":
         return (
-          <div className="relative flex h-[40.4375rem] w-full flex-col justify-end pb-7.5">
+          <div className="relative flex h-[40.4375rem] w-full flex-col justify-end">
             <div className={`absolute inset-0 ${STAGE_CONTAINER}`}>
               {slide.stage}
             </div>
@@ -390,11 +402,9 @@ const MarketingModal: React.FC<MarketingModalProps> = ({
               aria-hidden="true"
             />
             <div
-              className={`relative flex w-full flex-col gap-3 ${captionPadding} ${
-                FULL_BLEED_CAPTION_LAYOUT[isCarousel ? "carousel" : "single"]
-              }`}
+              className={`relative flex w-full flex-col gap-3 ${FULL_BLEED_CAPTION_PADDING} ${fullBleedCaptionLayout.container}`}
             >
-              <div className="min-w-0 md:flex-1">{caption}</div>
+              <div className={fullBleedCaptionLayout.text}>{caption}</div>
               {footer}
             </div>
           </div>
